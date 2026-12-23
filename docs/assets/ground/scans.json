@@ -1,0 +1,751 @@
+{
+ "layers": {
+  "sandDry": {
+   "asset": "aerial_beach_01",
+   "set": "ground",
+   "what": "dry upper beach, wind ripples running along x",
+   "metres": 30.0,
+   "spin": 0.06,
+   "grid": false,
+   "a": 0.816,
+   "b": 0.342,
+   "slope": 0.6187,
+   "tint": 0.15,
+   "axis": [
+    -0.3632,
+    0.007,
+    1.0
+   ],
+   "mean": [
+    0.2829,
+    0.2374,
+    0.1959
+   ],
+   "hex": "#91867a",
+   "bytes": {
+    "1024": 309672,
+    "512": 86342
+   },
+   "q": [
+    16,
+    12
+   ]
+  },
+  "sandSmooth": {
+   "asset": "aerial_beach_02",
+   "set": "ground",
+   "what": "wet, firm lower beach with a few drifts",
+   "metres": 20.0,
+   "spin": 0.1,
+   "grid": false,
+   "a": 0.6727,
+   "b": 0.7037,
+   "slope": 0.3,
+   "tint": 0.15,
+   "axis": [
+    -0.5816,
+    0.0719,
+    1.0
+   ],
+   "mean": [
+    0.156,
+    0.1167,
+    0.0946
+   ],
+   "hex": "#6e6057",
+   "bytes": {
+    "1024": 278506,
+    "512": 88792
+   },
+   "q": [
+    19,
+    40
+   ]
+  },
+  "sandTrod": {
+   "asset": "aerial_sand",
+   "set": "ground",
+   "what": "beach walked and driven over, tracks along z",
+   "metres": 15.0,
+   "spin": 0.06,
+   "grid": false,
+   "a": 0.3472,
+   "b": 1.0147,
+   "slope": 0.5725,
+   "tint": 0.3252,
+   "axis": [
+    -0.4057,
+    0.0197,
+    1.0
+   ],
+   "mean": [
+    0.353,
+    0.2629,
+    0.2238
+   ],
+   "hex": "#a08c82",
+   "bytes": {
+    "1024": 308964,
+    "512": 88110
+   },
+   "q": [
+    18,
+    12
+   ]
+  },
+  "sandStony": {
+   "asset": "coast_sand_01",
+   "set": "ground",
+   "what": "sand with pebbles, wrack and shells; car parks, dune slacks",
+   "metres": 15.0,
+   "spin": 1.0,
+   "grid": false,
+   "a": 0.3969,
+   "b": 1.0609,
+   "slope": 1.0109,
+   "tint": 0.3766,
+   "axis": [
+    -0.4499,
+    0.0328,
+    1.0
+   ],
+   "mean": [
+    0.2278,
+    0.1746,
+    0.1105
+   ],
+   "hex": "#83745d",
+   "bytes": {
+    "1024": 312530,
+    "512": 83026
+   },
+   "q": [
+    12,
+    16
+   ]
+  },
+  "sandFine": {
+   "asset": "dense_sand",
+   "set": "ground",
+   "what": "close-up partner of the sands",
+   "metres": 1.8,
+   "spin": 1.0,
+   "grid": false,
+   "a": 0.6724,
+   "b": 0.5433,
+   "slope": 0.7858,
+   "tint": 0.15,
+   "axis": [
+    -0.4955,
+    0.0463,
+    1.0
+   ],
+   "mean": [
+    0.2938,
+    0.2187,
+    0.1271
+   ],
+   "hex": "#938164",
+   "bytes": {
+    "512": 83492
+   },
+   "q": [
+    19
+   ]
+  },
+  "shingle": {
+   "asset": "low_tide_rocks",
+   "set": "ground",
+   "what": "pebbles and shell grit",
+   "metres": 2.17,
+   "spin": 1.0,
+   "grid": false,
+   "a": 0.1674,
+   "b": 2.1838,
+   "slope": 1.6636,
+   "tint": 0.6773,
+   "axis": [
+    -0.4921,
+    0.0453,
+    1.0
+   ],
+   "mean": [
+    0.1517,
+    0.1183,
+    0.079
+   ],
+   "hex": "#6d614f",
+   "bytes": {
+    "512": 123184
+   },
+   "q": [
+    12
+   ]
+  },
+  "rockWorn": {
+   "asset": "coast_land_rocks_01",
+   "set": "ground",
+   "what": "low, worn shore rock breaking through soil",
+   "metres": 20.0,
+   "spin": 1.0,
+   "grid": false,
+   "a": 0.4677,
+   "b": 1.5413,
+   "slope": 1.3085,
+   "tint": 0.6055,
+   "axis": [
+    -0.4361,
+    0.0287,
+    1.0
+   ],
+   "mean": [
+    0.0918,
+    0.062,
+    0.032
+   ],
+   "hex": "#554632",
+   "bytes": {
+    "1024": 295818,
+    "512": 84732
+   },
+   "q": [
+    12,
+    16
+   ]
+  },
+  "slabs": {
+   "asset": "rocky_terrain",
+   "set": "ground",
+   "what": "sandstone ledges and blocks in vegetation, bedding along x",
+   "metres": 90.0,
+   "spin": 0.08,
+   "grid": false,
+   "a": 0.3075,
+   "b": 1.4445,
+   "slope": 2.2671,
+   "tint": 0.5505,
+   "axis": [
+    -0.2647,
+    0.1796,
+    -1.0
+   ],
+   "mean": [
+    0.1544,
+    0.0866,
+    0.0354
+   ],
+   "hex": "#6e5335",
+   "bytes": {
+    "1024": 315560,
+    "512": 87196
+   },
+   "q": [
+    37,
+    31
+   ]
+  },
+  "boulders": {
+   "asset": "aerial_rocks_01",
+   "set": "ground",
+   "what": "boulders strewn over scrub",
+   "metres": 80.0,
+   "spin": 1.0,
+   "grid": false,
+   "a": 0.1489,
+   "b": 1.6861,
+   "slope": 2.3645,
+   "tint": 0.7028,
+   "axis": [
+    -0.075,
+    -0.0787,
+    1.0
+   ],
+   "mean": [
+    0.2279,
+    0.2007,
+    0.1186
+   ],
+   "hex": "#837c61",
+   "bytes": {
+    "1024": 298580,
+    "512": 82406
+   },
+   "q": [
+    16,
+    19
+   ]
+  },
+  "crags": {
+   "asset": "aerial_rocks_04",
+   "set": "ground",
+   "what": "broken crags and heath on a mountainside",
+   "metres": 80.0,
+   "spin": 1.0,
+   "grid": false,
+   "a": 0.1328,
+   "b": 2.1529,
+   "slope": 2.1739,
+   "tint": 0.6055,
+   "axis": [
+    -0.0642,
+    -0.0819,
+    1.0
+   ],
+   "mean": [
+    0.1373,
+    0.0912,
+    0.0321
+   ],
+   "hex": "#685532",
+   "bytes": {
+    "1024": 300562,
+    "512": 87852
+   },
+   "q": [
+    19,
+    21
+   ]
+  },
+  "cliff": {
+   "asset": "marble_cliff_05",
+   "set": "ground",
+   "what": "bare cracked rock face",
+   "metres": 20.002,
+   "spin": 0.15,
+   "grid": false,
+   "a": 0.2602,
+   "b": 1.0288,
+   "slope": 1.3985,
+   "tint": 0.3351,
+   "axis": [
+    -0.5953,
+    0.076,
+    1.0
+   ],
+   "mean": [
+    0.301,
+    0.2724,
+    0.2368
+   ],
+   "hex": "#958e86",
+   "bytes": {
+    "1024": 308948,
+    "512": 87986
+   },
+   "q": [
+    24,
+    24
+   ]
+  },
+  "rockFine": {
+   "asset": "rock_face_03",
+   "set": "ground",
+   "what": "close-up partner of the rocks",
+   "metres": 2.7,
+   "spin": 1.0,
+   "grid": false,
+   "a": 0.4668,
+   "b": 1.1048,
+   "slope": 1.3963,
+   "tint": 0.3218,
+   "axis": [
+    -0.7359,
+    0.1178,
+    1.0
+   ],
+   "mean": [
+    0.2334,
+    0.1462,
+    0.0843
+   ],
+   "hex": "#856b52",
+   "bytes": {
+    "512": 85370
+   },
+   "q": [
+    24
+   ]
+  },
+  "scrub": {
+   "asset": "coast_sand_rocks_02",
+   "set": "ground",
+   "what": "low green clumps, stones and bare ground: fynbos floor",
+   "metres": 15.0,
+   "spin": 1.0,
+   "grid": false,
+   "a": 0.3472,
+   "b": 1.6145,
+   "slope": 1.6092,
+   "tint": 0.4463,
+   "axis": [
+    -0.2759,
+    0.183,
+    -1.0
+   ],
+   "mean": [
+    0.0754,
+    0.0618,
+    0.0303
+   ],
+   "hex": "#4e4631",
+   "bytes": {
+    "1024": 309328,
+    "512": 88924
+   },
+   "q": [
+    19,
+    18
+   ]
+  },
+  "soil": {
+   "asset": "aerial_ground_rock",
+   "set": "ground",
+   "what": "bare stony earth, gravel roads, firebreaks",
+   "metres": 20.0,
+   "spin": 1.0,
+   "grid": false,
+   "a": 0.2909,
+   "b": 1.5896,
+   "slope": 0.6217,
+   "tint": 0.2891,
+   "axis": [
+    -0.5738,
+    0.0696,
+    1.0
+   ],
+   "mean": [
+    0.2224,
+    0.1495,
+    0.1097
+   ],
+   "hex": "#826c5d",
+   "bytes": {
+    "1024": 303082,
+    "512": 88696
+   },
+   "q": [
+    19,
+    28
+   ]
+  },
+  "stubble": {
+   "asset": "withered_grass",
+   "set": "ground",
+   "what": "dry grass and stubble; close-up partner of scrub and soil",
+   "metres": 2.0,
+   "spin": 1.0,
+   "grid": false,
+   "a": 0.4485,
+   "b": 1.0219,
+   "slope": 1.639,
+   "tint": 0.3171,
+   "axis": [
+    -0.9075,
+    0.1688,
+    1.0
+   ],
+   "mean": [
+    0.43,
+    0.3086,
+    0.2054
+   ],
+   "hex": "#af977d",
+   "bytes": {
+    "512": 99342
+   },
+   "q": [
+    12
+   ]
+  },
+  "asphalt": {
+   "asset": "aerial_asphalt_01",
+   "set": "ground",
+   "what": "old tar with cracks and tyre marks",
+   "metres": 30.0,
+   "spin": 0.06,
+   "grid": false,
+   "a": 0.4136,
+   "b": 1.4651,
+   "slope": 0.3,
+   "tint": 0.1525,
+   "axis": [
+    -0.6138,
+    0.0815,
+    1.0
+   ],
+   "mean": [
+    0.1419,
+    0.1304,
+    0.1447
+   ],
+   "hex": "#69656a",
+   "bytes": {
+    "1024": 368424,
+    "512": 80578
+   },
+   "q": [
+    12,
+    24
+   ]
+  },
+  "roofTile": {
+   "asset": "roof_09",
+   "set": "built",
+   "what": "profiled clay or concrete tiles, courses along x, +z is down the slope",
+   "metres": 4.0,
+   "spin": 0.0,
+   "grid": true,
+   "a": 0.1497,
+   "b": 1.498,
+   "slope": 3.8124,
+   "tint": 0.3542,
+   "axis": [
+    -1.0,
+    0.204,
+    0.9238
+   ],
+   "mean": [
+    0.2559,
+    0.1876,
+    0.131
+   ],
+   "hex": "#8a7865",
+   "bytes": {
+    "512": 56342,
+    "256": 20122
+   },
+   "q": [
+    38,
+    47
+   ]
+  },
+  "roofGrey": {
+   "asset": "grey_roof_tiles",
+   "set": "built",
+   "what": "grey concrete tiles with lichen",
+   "metres": 3.0,
+   "spin": 0.0,
+   "grid": true,
+   "a": 0.1242,
+   "b": 1.6436,
+   "slope": 2.8639,
+   "tint": 0.428,
+   "axis": [
+    -0.3747,
+    0.0104,
+    1.0
+   ],
+   "mean": [
+    0.1269,
+    0.114,
+    0.0798
+   ],
+   "hex": "#645f50",
+   "bytes": {
+    "512": 54298,
+    "256": 20182
+   },
+   "q": [
+    29,
+    40
+   ]
+  },
+  "roofSlate": {
+   "asset": "grey_roof_01",
+   "set": "built",
+   "what": "small slates or shingles",
+   "metres": 8.0,
+   "spin": 0.0,
+   "grid": true,
+   "a": 0.2053,
+   "b": 1.6879,
+   "slope": 1.0375,
+   "tint": 0.1822,
+   "axis": [
+    -0.4857,
+    0.0434,
+    1.0
+   ],
+   "mean": [
+    0.1101,
+    0.1068,
+    0.0979
+   ],
+   "hex": "#5d5c58",
+   "bytes": {
+    "512": 70966,
+    "256": 21848
+   },
+   "q": [
+    12,
+    12
+   ]
+  },
+  "thatch": {
+   "asset": "reed_roof_04",
+   "set": "built",
+   "what": "Cape reed thatch, stalks along z",
+   "metres": 1.859,
+   "spin": 0.03,
+   "grid": false,
+   "a": 0.1822,
+   "b": 1.6177,
+   "slope": 1.5317,
+   "tint": 0.5756,
+   "axis": [
+    -0.3722,
+    0.0097,
+    1.0
+   ],
+   "mean": [
+    0.3546,
+    0.2616,
+    0.1537
+   ],
+   "hex": "#a18c6d",
+   "bytes": {
+    "512": 113102,
+    "256": 22834
+   },
+   "q": [
+    12,
+    12
+   ]
+  },
+  "iron": {
+   "asset": "corrugated_iron_02",
+   "set": "built",
+   "what": "corrugated iron, ribs along z",
+   "metres": 2.7,
+   "spin": 0.0,
+   "grid": true,
+   "a": 0.8067,
+   "b": 0.3978,
+   "slope": 0.7258,
+   "tint": 0.1717,
+   "axis": [
+    -0.5845,
+    0.0728,
+    1.0
+   ],
+   "mean": [
+    0.0997,
+    0.0981,
+    0.0831
+   ],
+   "hex": "#595851",
+   "bytes": {
+    "512": 54404,
+    "256": 18562
+   },
+   "q": [
+    45,
+    76
+   ]
+  },
+  "ironBox": {
+   "asset": "box_profile_metal_sheet",
+   "set": "built",
+   "what": "box-rib roof sheet with screws, ribs along z",
+   "metres": 2.0,
+   "spin": 0.0,
+   "grid": true,
+   "a": 0.8318,
+   "b": 1.3502,
+   "slope": 1.6771,
+   "tint": 0.4821,
+   "axis": [
+    -0.9326,
+    0.1763,
+    1.0
+   ],
+   "mean": [
+    0.1448,
+    0.0192,
+    0.0087
+   ],
+   "hex": "#6a2617",
+   "bytes": {
+    "512": 49392,
+    "256": 12574
+   },
+   "q": [
+    86,
+    86
+   ]
+  },
+  "plaster": {
+   "asset": "painted_plaster_wall",
+   "set": "built",
+   "what": "painted plaster, lightly stained",
+   "metres": 2.0,
+   "spin": 0.0,
+   "grid": false,
+   "a": 0.8337,
+   "b": 0.2531,
+   "slope": 0.3,
+   "tint": 0.15,
+   "axis": [
+    -0.6123,
+    0.0811,
+    1.0
+   ],
+   "mean": [
+    0.4083,
+    0.3673,
+    0.352
+   ],
+   "hex": "#aba3a0",
+   "bytes": {
+    "512": 58204,
+    "256": 18190
+   },
+   "q": [
+    12,
+    38
+   ]
+  },
+  "plasterOld": {
+   "asset": "plastered_wall_03",
+   "set": "built",
+   "what": "patchy weathered plaster or raw screed",
+   "metres": 4.0,
+   "spin": 0.0,
+   "grid": false,
+   "a": 0.8423,
+   "b": 0.358,
+   "slope": 0.3,
+   "tint": 0.15,
+   "axis": [
+    -0.7099,
+    0.1101,
+    1.0
+   ],
+   "mean": [
+    0.2486,
+    0.2057,
+    0.1683
+   ],
+   "hex": "#897d72",
+   "bytes": {
+    "512": 50386,
+    "256": 19120
+   },
+   "q": [
+    35,
+    61
+   ]
+  }
+ },
+ "sizes": {
+  "ground": [
+   1024,
+   512
+  ],
+  "built": [
+   512,
+   256
+  ]
+ },
+ "licence": "CC0 1.0, scans by Poly Haven (polyhaven.com)"
+}

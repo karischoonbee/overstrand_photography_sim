@@ -23,7 +23,7 @@ function curve(pts) {
 const W0 = [.93, .93, .91];
 const SPECIES = {
   cape_gannet: {
-    span: 1.78, aH: .20, aN: .34, a0: .42, hz: 3.6, seed: 11,
+    span: 1.78, glow: .06, aH: .20, aN: .34, a0: .42, hz: 3.6, seed: 11,
     body: [[0, .002, .002, .002, -.007], [.03, .007, .007, .008, -.003], [.07, .0105, .012, .0135, 0], [.10, .0145, .0175, .018, 0], [.117, .022, .0235, .0225, .001], [.145, .0315, .0315, .031, .003], [.175, .034, .0325, .034, .002], [.21, .034, .032, .035, 0], [.27, .044, .039, .046, -.002], [.34, .066, .053, .064, -.004], [.42, .083, .063, .08, -.006], [.50, .084, .061, .078, -.006], [.58, .068, .052, .062, -.003], [.66, .043, .036, .040, 0], [.73, .021, .018, .018, .003], [.78, .004, .004, .004, .004]],
     neck: [[[.047, .002], [.094, .004], [.14, .004], -.03], [[.06, .04], [.05, .12], [.085, .165], .02], [[.05, .002], [.10, -.005], [.13, -.035], -.75]],
     wing: { x: .052, y: .028, z: .035, L: .84, fw: .40, le: [[0, .055], [.2, .075], [.38, .098], [.5, .085], [.68, .028], [.85, -.062], [1, -.185]], te: [[0, -.125], [.2, -.108], [.4, -.098], [.6, -.122], [.8, -.165], [.93, -.198], [1, -.20]], cov: .52, sec: 16, prim: 10, pw: .034, sharp: .85 },
@@ -49,7 +49,7 @@ const SPECIES = {
     paint(a, p, h, m) { const base = mix3(srgb('#20262a'), srgb('#2f4140'), clamp(m * 1.2 - .2)); if (a < .05) return mix3(srgb('#3a3c3c'), srgb('#191b1c'), smooth(.2, .6, h)); let c = mix3(base, srgb('#e39b2c'), smooth(.077, .068, a - h * .004) * smooth(.30, .05, h)); return mix3(c, srgb('#3a322c'), smooth(-.2, -.8, h) * smooth(.1, .16, a) * .4); },
   },
   kelp_gull: {
-    span: 1.35, aH: .115, aN: .185, a0: .27, hz: 3.0, seed: 13,
+    span: 1.35, aH: .115, aN: .185, a0: .27, hz: 3.0, seed: 13, glow: .045,
     body: [[0, .0025, .003, .003, -.008], [.012, .0045, .007, .005, -.003], [.035, .006, .0085, .011, 0], [.052, .0095, .0125, .0125, .001], [.068, .0215, .0225, .021, .003], [.09, .0275, .0265, .0265, .003], [.115, .0285, .026, .029, .001], [.15, .039, .033, .041, -.002], [.185, .053, .042, .054, -.004], [.25, .069, .051, .069, -.007], [.32, .069, .049, .067, -.006], [.39, .051, .039, .049, -.002], [.45, .027, .023, .025, .003], [.49, .004, .004, .004, .004]],
     neck: [[[.024, .002], [.047, .006], [.07, .008], -.02], [[.03, .025], [.03, .055], [.05, .085], 0], [[.024, 0], [.045, -.004], [.064, -.018], -.6]],
     wing: { x: .044, y: .026, z: .03, L: .63, fw: .41, le: [[0, .045], [.2, .074], [.39, .105], [.52, .09], [.7, .035], [.86, -.04], [1, -.145]], te: [[0, -.115], [.2, -.098], [.41, -.078], [.6, -.098], [.8, -.135], [.93, -.158], [1, -.16]], cov: .56, sec: 14, prim: 10, pw: .029, sharp: .7 },
@@ -69,7 +69,7 @@ const SPECIES = {
     paint(a, p, h, m) { if (a < .070) return mix3(srgb('#ea4322'), srgb('#f3823c'), smooth(.02, 0, a) * .7 + smooth(.05, .066, a) * .15); return mix3(srgb('#17181a'), srgb('#26262a'), m * .7); },
   },
   great_white_pelican: {
-    span: 2.95, aH: .50, aN: .95, a0: 1.17, hz: 1.9, seed: 15,
+    span: 2.95, glow: .07, aH: .50, aN: .95, a0: 1.17, hz: 1.9, seed: 15,
     body: [[0, .007, .005, .006, -.010], [.012, .012, .006, .009, -.003], [.05, .014, .0065, .013, 0], [.18, .018, .009, .032, 0], [.31, .024, .014, .052, .003], [.375, .032, .024, .052, .008], [.41, .043, .038, .050, .012], [.45, .048, .044, .046, .012], [.50, .044, .041, .045, .006], [.60, .044, .044, .044, 0], [.78, .058, .056, .058, 0], [.95, .112, .10, .12, 0], [1.10, .158, .122, .155, -.004], [1.28, .155, .118, .148, -.004], [1.44, .108, .086, .10, .004], [1.55, .056, .046, .05, .014], [1.63, .008, .008, .008, .018]],
     neck: [[[.40, -.13], [-.16, .13], [.13, .165], -.12], [[.38, -.02], [-.12, .22], [.10, .40], -.35], [[.3, -.1], [.1, .2], [.25, .25], -.6]],
     wing: { x: .10, y: .05, z: .05, L: 1.375, fw: .44, le: [[0, .10], [.2, .135], [.43, .185], [.55, .17], [.75, .10], [.9, .015], [1, -.09]], te: [[0, -.30], [.2, -.275], [.44, -.225], [.65, -.235], [.85, -.23], [.95, -.20], [1, -.13]], cov: .52, sec: 24, prim: 10, pw: .058, sharp: .45, finger: 1 },
@@ -79,7 +79,7 @@ const SPECIES = {
     paint(a, p, h, m) { const white = mix3([.965, .945, .905], srgb('#f4d3bd'), clamp(.25 + (m - .5) * .5)); if (a < .39 - .012 * h) { const up = mix3(srgb('#8fa5b4'), srgb('#c9a79c'), smooth(.35, .8, h)); let c = mix3(srgb('#f1b63a'), srgb('#e59a35'), m * .6), k = smooth(.05, .16, h); c = mix3(c, up, k); return mix3(c, srgb('#d8602f'), smooth(.02, .008, a)); } let c = mix3(white, srgb('#f0b795'), smooth(.428, .41, a) * smooth(.75, .45, Math.abs(h - .25)) * .85); return mix3(c, srgb('#e8c272'), smooth(.10, 0, Math.abs(a - 1.0)) * smooth(.1, -.7, h) * .5); },
   },
   greater_flamingo: {
-    span: 1.55, aH: .165, aN: .785, a0: .97, hz: 3.7, seed: 16,
+    span: 1.55, glow: .06, aH: .165, aN: .785, a0: .97, hz: 3.7, seed: 16,
     body: [[0, .003, .004, .004, -.060], [.025, .008, .011, .011, -.050], [.055, .012, .017, .015, -.026], [.085, .0135, .018, .016, -.008], [.11, .019, .021, .021, 0], [.135, .023, .0245, .025, 0], [.165, .0175, .019, .0205, -.004], [.24, .0148, .015, .0155, 0], [.5, .0158, .016, .0165, 0], [.67, .023, .022, .026, 0], [.785, .056, .05, .062, -.006], [.87, .098, .078, .105, -.014], [.97, .116, .09, .122, -.014], [1.08, .096, .078, .096, -.004], [1.18, .046, .04, .045, .01], [1.24, .006, .006, .006, .015]],
     neck: [[[.2, .015], [.42, .0], [.615, -.05], -.10], [[.34, -.06], [-.17, .40], [.10, .50], -.28], [[.34, .06], [.36, -.36], [.14, -.665], -2.65]],
     wing: { x: .072, y: .035, z: .03, L: .70, fw: .42, le: [[0, .06], [.2, .082], [.41, .108], [.55, .095], [.74, .04], [.88, -.025], [1, -.13]], te: [[0, -.185], [.2, -.170], [.42, -.142], [.62, -.158], [.82, -.175], [.94, -.175], [1, -.15]], cov: .60, sec: 18, prim: 10, pw: .038, sharp: .6 },
@@ -89,7 +89,7 @@ const SPECIES = {
     paint(a, p, h, m) { const body = mix3(srgb('#f8d9d0'), srgb('#f0b0aa'), clamp((m - .4) * 1.4)), neck = mix3(srgb('#f7cdc5'), srgb('#efa5a2'), clamp(m * .8)); if (a < .10) { const pk = mix3(srgb('#ef9ca6'), srgb('#f3c7c3'), smooth(.08, .1, a)); return mix3(pk, [.05, .045, .05], smooth(.047, .036, a)); } return mix3(neck, body, smooth(.7, .82, a)); },
   },
   blue_crane: {
-    span: 1.95, aH: .15, aN: .52, a0: .70, hz: 2.9, seed: 17,
+    span: 1.95, glow: .04, aH: .15, aN: .52, a0: .70, hz: 2.9, seed: 17,
     body: [[0, .0025, .003, .003, -.003], [.03, .0055, .006, .006, 0], [.07, .009, .0095, .009, 0], [.085, .017, .0165, .0145, .002], [.108, .027, .0285, .023, .003], [.13, .028, .026, .024, .001], [.15, .0205, .018, .0195, -.003], [.21, .0165, .0165, .0165, 0], [.32, .019, .019, .019, 0], [.43, .029, .028, .031, 0], [.52, .062, .054, .068, -.006], [.60, .096, .076, .102, -.012], [.71, .108, .084, .112, -.012], [.82, .088, .07, .088, -.002], [.92, .045, .038, .044, .01], [.98, .006, .006, .006, .014]],
     neck: [[[.12, .008], [.25, .004], [.368, -.01], -.04], [[.15, .03], [.0, .22], [.05, .345], -.08], [[.18, .05], [.24, -.16], [.13, -.30], -1.55]],
     wing: { x: .066, y: .035, z: .035, L: .905, fw: .47, le: [[0, .07], [.2, .096], [.45, .13], [.58, .12], [.78, .07], [.92, .005], [1, -.07]], te: [[0, -.25], [.2, -.225], [.46, -.175], [.65, -.175], [.85, -.165], [.95, -.14], [1, -.10]], cov: .55, sec: 18, prim: 10, pw: .042, sharp: .4, finger: 1 },
@@ -254,14 +254,14 @@ void birdPose(inout vec3 p, inout vec3 n){
   p.y-=amp*sin(ph)*uSh.w*.055*(1.-iB.x);
 }`;
 function makeMaterials(S, map) {
-  const N = S.neck, L = S.legs, W = S.wing, u = { uNk: { value: N.flatMap(q => [new THREE.Vector4(q[0][0], q[0][1], q[1][0], q[1][1]), new THREE.Vector4(q[2][0], q[2][1], q[3], 0)]) }, uSh: { value: new THREE.Vector4(W.x, W.y, W.z, W.L) }, uWr: { value: new THREE.Vector4(W.fw, curve(W.le)(W.fw) * .6, 0, 0) }, uHip: { value: new THREE.Vector4(0, L.y, L.z, L.trail || 1.62) }, uLg: { value: new THREE.Vector4(L.l1, L.l2, L.tuck === 1 ? 0 : 1, S.stand || 0) }, uN0: { value: V(0, 0, S.a0 - S.aN) }, uSunDirB: U.uSunDir, uSunColB: U.uSunColor };
+  const N = S.neck, L = S.legs, W = S.wing, u = { uNk: { value: N.flatMap(q => [new THREE.Vector4(q[0][0], q[0][1], q[1][0], q[1][1]), new THREE.Vector4(q[2][0], q[2][1], q[3], 0)]) }, uSh: { value: new THREE.Vector4(W.x, W.y, W.z, W.L) }, uWr: { value: new THREE.Vector4(W.fw, curve(W.le)(W.fw) * .6, 0, 0) }, uHip: { value: new THREE.Vector4(0, L.y, L.z, L.trail || 1.62) }, uLg: { value: new THREE.Vector4(L.l1, L.l2, L.tuck === 1 ? 0 : 1, S.stand || 0) }, uN0: { value: V(0, 0, S.a0 - S.aN) }, uSunDirB: U.uSunDir, uSunColB: U.uSunColor, uGlowB: { value: S.glow ?? .022 } };
   const m = new THREE.MeshStandardMaterial({ map, vertexColors: true, roughness: S.rough ?? .74, metalness: 0, side: THREE.DoubleSide });
   m.onBeforeCompile = s => {
     Object.assign(s.uniforms, u);
     s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\n' + POSE + '\nattribute vec3 aU; varying vec3 vUnder; varying float vThin;').replace('#include <beginnormal_vertex>', 'vec3 objectNormal = vec3(normal), bP = vec3(position); birdPose(bP, objectNormal);').replace('#include <begin_vertex>', 'vec3 transformed = bP;')
       .replace('#include <color_vertex>', '#include <color_vertex>\n float own = 1. + (iC.w - .5) * .16; vColor *= own; vUnder = aU * own; vThin = (aB.x > 1.5 && aB.x < 2.5) ? smoothstep(-.02, .06, abs(position.x) - uSh.x) : 0.;');
-    s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec3 vUnder; varying float vThin; uniform vec3 uSunDirB, uSunColB;').replace('#include <color_fragment>', 'diffuseColor.rgb *= gl_FrontFacing ? vColor : vUnder;')
-      .replace('#include <opaque_fragment>', `{ vec3 lv = normalize((viewMatrix * vec4(uSunDirB, 0.)).xyz); float th = max(0., -dot(normal, lv)); outgoingLight += diffuseColor.rgb * mix(vec3(1.), diffuseColor.rgb, .4) * uSunColB * (th * .13 * vThin + .022 * (1. - .6 * dot(normal, lv))); }\n#include <opaque_fragment>`); // light through the vanes
+    s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec3 vUnder; varying float vThin; uniform vec3 uSunDirB, uSunColB; uniform float uGlowB;').replace('#include <color_fragment>', 'diffuseColor.rgb *= gl_FrontFacing ? vColor : vUnder;')
+      .replace('#include <opaque_fragment>', `{ vec3 lv = normalize((viewMatrix * vec4(uSunDirB, 0.)).xyz); float th = max(0., -dot(normal, lv)); outgoingLight += diffuseColor.rgb * mix(vec3(1.), diffuseColor.rgb, .4) * uSunColB * (th * .13 * vThin + uGlowB * (1. - .6 * dot(normal, lv))); }\n#include <opaque_fragment>`); // light through the vanes
   };
   m.customProgramCacheKey = () => 'bird1';
   const dm = new THREE.MeshDepthMaterial({ depthPacking: THREE.RGBADepthPacking, side: THREE.DoubleSide }); dm.onBeforeCompile = s => { Object.assign(s.uniforms, u); s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\n' + POSE).replace('#include <begin_vertex>', 'vec3 transformed = vec3(position), bN = vec3(0., 1., 0.); birdPose(transformed, bN);'); }; dm.customProgramCacheKey = () => 'birdDepth1';
@@ -325,7 +325,7 @@ export async function create(ctx) {
       choose() { const f = _v.set(0, 0, -1).applyQuaternion(camera.quaternion); let bs = -1e9, best = null; if (it.birds) for (const b of it.birds) { if (b.hide) continue; const dx = b.x - camera.position.x, dy = b.y - camera.position.y, dz = b.z - camera.position.z, d = Math.sqrt(dx * dx + dy * dy + dz * dz), c = (dx * f.x + dy * f.y + dz * f.z) / d, s = -Math.acos(clamp(c, -1, 1)) * 60 - d * .004 + (b === it.best ? .12 : 0) + (b.star || 0); if (s > bs) { bs = s; best = b; } } return it.best = best; },
       points() { const b = it.choose(); if (!b) { for (const p of LP) p.copy(it.center); return LP; } return birdPoints(b, S); },
       facing(out = V()) { const b = it.best || it.birds?.[0]; return b ? out.set(Math.sin(b.h), 0, Math.cos(b.h)) : out.set(0, 0, 1); },
-      update(dt, t, env) { const P = pools[id]; if (it.quiet > 0) it.quiet -= dt; if (!P.ready()) return; if (!it.birds) { it.birds = []; it.start(t, env); it.count = it.birds.length; } it.run(dt, t, env); for (const b of it.birds) P.draw(b, it.shade ?? 3); } };
+      update(dt, t, env) { const P = pools[id]; if (it.quiet > 0) it.quiet -= dt; if (!P.ready()) return; if (!it.birds) { if (it.shy && Math.abs(terrain.shoreAt(x, z)) === 1000) return; /* shy: at the water's edge, which is only known once the ground there has loaded */ it.birds = []; it.start(t, env); if (!it.birds.length) { it.birds = null; return; } it.count = it.birds.length; } it.run(dt, t, env); for (const b of it.birds) P.draw(b, it.shade ?? 3); } };
     items.push(it); return it;
   }
   const middle = it => { let x = 0, y = 0, z = 0, n = 0; for (const b of it.birds) if (!b.hide) { x += b.x; y += b.y; z += b.z; n++; } if (n) it.center.set(x / n, y / n, z / n); };
@@ -364,26 +364,26 @@ export async function create(ctx) {
 
   // ================= Cape cormorants =================
   // knots along the coast, measured seaward from the line the aeroplane flies
-  function coastLine(s0, dir, len, off) {
-    const p = V(), K = []; for (let d = -900; d <= len; d += 30) { const s = clamp(s0 + dir * d, 100, flight.TURN - 100), h = flight.headingAt(s, 200); flight.path(s, p); K.push([p.x + Math.cos(h) * off, p.z - Math.sin(h) * off]); }
+  function coastLine(s0, len, off) {
+    const home = s0 > flight.TURN, p = V(), K = []; for (let d = -900; d <= len; d += 30) { const s = clamp(s0 + d, home ? flight.TURN + 100 : 100, home ? flight.LEN - 100 : flight.TURN - 100), h = flight.headingAt(s, 200); flight.path(s, p); K.push([p.x + Math.cos(h) * off, p.z - Math.sin(h) * off]); }
     for (let k = 0; k < 40; k++) for (let i = 1; i < K.length - 1; i++) { K[i][0] += ((K[i - 1][0] + K[i + 1][0]) / 2 - K[i][0]) * .6; K[i][1] += ((K[i - 1][1] + K[i + 1][1]) / 2 - K[i][1]) * .6; }
     const out = [[K[0][0], K[0][1], 0]]; for (let i = 1; i < K.length; i++) { const a = out[out.length - 1], l = Math.hypot(K[i][0] - a[0], K[i][1] - a[1]); if (l > 2) out.push([K[i][0], K[i][1], a[2] + l]); } return out;
   }
   // keep the part of the line still ahead of the birds well outside the rocks (the shore is only known near the aeroplane)
   function seaward(K, from) {
     let i0 = 1; while (i0 < K.length - 2 && K[i0][2] < from) i0++; let moved = false; const push = new Float32Array(K.length);
-    for (let i = i0; i < K.length - 1; i++) { const a = K[i - 1], b = K[i + 1], l = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1, nx = -(b[1] - a[1]) / l * K.side, nz = (b[0] - a[0]) / l * K.side; let p = 0; while (p < 1600 && terrain.shoreAt(K[i][0] + nx * p, K[i][1] + nz * p) > -130) p += 40; if (p) moved = true; push[i] = p; K[i][3] = nx; K[i][4] = nz; }
+    for (let i = i0; i < K.length - 1; i++) { const a = K[i - 1], b = K[i + 1], l = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1, nx = -(b[1] - a[1]) / l * K.side, nz = (b[0] - a[0]) / l * K.side; let p = 0; while (p < 1600 && terrain.shoreAt(K[i][0] + nx * p, K[i][1] + nz * p) > -85) p += 40; if (p) moved = true; push[i] = p; K[i][3] = nx; K[i][4] = nz; }
     if (!moved) return; for (let k = 0; k < 14; k++) { for (let i = i0; i < K.length - 1; i++) push[i] = Math.max(push[i], (push[i - 1] + push[i + 1]) / 2 - .5); } for (let k = 0; k < 6; k++) for (let i = i0 + 1; i < K.length - 1; i++) push[i] = (push[i - 1] + push[i] * 2 + push[i + 1]) / 4;
     for (let i = i0; i < K.length - 1; i++) { K[i][0] += K[i][3] * push[i]; K[i][1] += K[i][4] * push[i]; } for (let k = 0; k < 10; k++) for (let i = i0 + 1; i < K.length - 1; i++) for (const c of [0, 1]) K[i][c] = (K[i - 1][c] + K[i][c] * 2 + K[i + 1][c]) / 4; for (let i = i0; i < K.length; i++) K[i][2] = K[i - 1][2] + Math.hypot(K[i][0] - K[i - 1][0], K[i][1] - K[i - 1][1]);
   }
   const lk = [0, 0, 0]; let ki = 0;
   function onLine(K, s) { while (ki > 0 && K[ki][2] > s) ki--; while (ki < K.length - 2 && K[ki + 1][2] < s) ki++; const a = K[ki], b = K[ki + 1], t = (s - a[2]) / (b[2] - a[2]); lk[0] = lerp(a[0], b[0], t); lk[1] = lerp(a[1], b[1], t); lk[2] = Math.atan2(b[0] - a[0], b[1] - a[1]); return lk; }
-  function cormorants(sKm, n, off = 310) {
-    const p0 = coastLine(sKm * 1000, 1, 100, off), m = p0[Math.min(p0.length - 1, 30)];
+  function cormorants(sKm, n, off = 215) {
+    const p0 = coastLine(sKm * 1000, 100, off), m = p0[Math.min(p0.length - 1, 30)];
     const it = flock('cape_cormorant', m[0], m[1], { y: 2, n: Math.round(n * Math.max(.6, Qn)), reach: 3400, hs: sKm * 1000, awake: -9,
       start() { for (let i = 0, d = 0; i < it.n; i++) { d += (1.25 + .9 * r()) * (r() < .035 ? 7 : 1); it.birds.push(bird({ id: r(), d, jl: (r() - .5) * 1.1, jy: (r() - .5) * .5, ph: r() * 9, rate: .95 + .1 * r(), sc: .95 + .1 * r(), amp: .5 })); } it.long = it.birds[it.n - 1].d; },
       run(dt, t) {
-        if (t - it.awake > 20 || !it.K) { it.dir = flight.outward ? 1 : -1; it.K = coastLine(it.hs, it.dir, 7000, off); it.K.side = it.dir; seaward(it.K, 0); it.fix = 1; const o = it.dir > 0, q = flight.nearest(m[0], m[1], o ? 0 : flight.TURN, o ? flight.TURN : flight.LEN); it.s = clamp(900 + flight.s - q.s + 1300, 60 + it.long, it.K[it.K.length - 1][2] - 2500); it.seed = r() * 50; } it.awake = t; it.s += 16.2 * dt; if ((it.fix -= dt) < 0) { it.fix = 1.5; seaward(it.K, it.s + 90); } if (it.s > it.K[it.K.length - 1][2] - 60) it.s = 60 + it.long;
+        if (t - it.awake > 20 || !it.K) { const o = flight.outward, q = flight.nearest(m[0], m[1], o ? 0 : flight.TURN, o ? flight.TURN : flight.LEN); it.K = coastLine(q.s, 7000, o ? off : 190); it.K.side = o ? 1 : -1; seaward(it.K, 0); it.fix = 1; it.s = clamp(900 + flight.s - q.s + clamp(q.s - flight.s, 380, 1300) + it.long * .4, 60 + it.long, it.K[it.K.length - 1][2] - 2500); it.seed = r() * 50; } it.awake = t; it.s += 16.2 * dt; if ((it.fix -= dt) < 0) { it.fix = 1.5; seaward(it.K, it.s + 90); } if (it.s > it.K[it.K.length - 1][2] - 60) it.s = 60 + it.long;
         const S = SPECIES.cape_cormorant, sd = it.seed; ki = 1e9; ki = it.K.length - 2; let mx = 0, mz = 0;
         for (const b of it.birds) {
           const s = Math.max(1, it.s - b.d), q = onLine(it.K, s), h0 = q[2], lat = (noise2(b.d * .012 + sd, t * .06) - .5) * 26 + (noise2(b.d * .07 + sd, 5 + t * .11) - .5) * 5 + b.jl, cx = Math.cos(h0), cz = -Math.sin(h0), x = q[0] + cx * lat, z = q[1] + cz * lat;
@@ -400,7 +400,7 @@ export async function create(ctx) {
   const ground = (x, z) => Math.max(0, terrain.heightAt(x, z));
   function oystercatchers(place, inland = 3) {
     const S = SPECIES.african_oystercatcher, leg = S.legs.l1 + S.legs.l2 - S.legs.y - .004;
-    const it = flock('african_oystercatcher', place.x, place.z, { y: 1, reach: 2600, shade: 5, air: -1, next: 5, side: 1,
+    const it = flock('african_oystercatcher', place.x, place.z, { y: 1, reach: 2600, shy: 1, shade: 5, air: -1, next: 5, side: 1,
       start() { it.home = waterline({ x: place.x, z: place.z }, inland); it.spot = { ...it.home }; for (let i = 0; i < 2; i++) it.birds.push(bird({ id: r(), k: i, x: it.home.x + i * 1.6, z: it.home.z + (r() - .5) * 2, h: r() * TAU, legs: 1, up: 1, fold: 1, sc: i ? 1.04 : .98, tx: 0, tz: 0, tm: 0, rest: 0 })); },
       run(dt, t) {
         const near = camD(it.spot.x, it.spot.z); it.next -= dt; if (it.air < 0 && it.next < 0 && near < 1250) { // away low over the wash, a long curve, and down again further on
@@ -435,20 +435,20 @@ export async function create(ctx) {
     const S = SPECIES.greater_flamingo, leg = S.legs.l1 + S.legs.l2 - S.legs.y, T = 44, rx = o.rx ?? 34, rz = o.rz ?? 20, la = o.la ?? 175, lb = o.lb ?? 80, turn = o.turn ?? 0, ct = Math.cos(turn), st = Math.sin(turn);
     const loop = (tau, out) => { // out and round over the water and back to the same place, starting and ending at a run
       const a = tau < 3 ? tau * tau / 6 : tau > T - 3 ? T - 3 - (T - tau) * (T - tau) / 6 : tau - 1.5, u = clamp(a / (T - 3)), th = u * TAU, x = Math.sin(th) * lb, z = (1 - Math.cos(th)) * la; out[0] = x * ct + z * st; out[1] = z * ct - x * st; out[2] = u; return out; }, L = [0, 0, 0];
-    const it = flock('greater_flamingo', place.x, place.z, { y: 1, n: Math.round(n * Qn), reach: 3800, shade: 9, lift: -1, next: 5,
+    const it = flock('greater_flamingo', place.x, place.z, { y: 1, n: Math.round(n * Qn), reach: 3800, shy: 1, shade: 9, lift: -1, next: 5,
       start() { const m = 5; const hubs = Array.from({ length: m }, () => [(r() + r() - 1) * rx, (r() + r() - 1) * rz, 5 + r() * 9]); let tries = 0; for (let i = 0; i < it.n && tries < 6000; tries++) { const q = hubs[r() * m | 0], a = r() * TAU, k = Math.sqrt(r()) * q[2] * 1.5, X = q[0] + Math.cos(a) * k * 1.5, Z = q[1] + Math.sin(a) * k, x = X * ct + Z * st, z = Z * ct - X * st; if (terrain.shoreAt(place.x + x, place.z + z) > -8 || it.birds.some(b => (b.ox - x) ** 2 + (b.oz - z) ** 2 < .75)) continue; it.birds.push(bird({ id: r(), ox: x, oz: z, wait: smooth(-rx * 1.3, rx * 1.3, X) * 3.2 + r() * 1.1, jy: r() * 9, jl: (r() - .5) * 8, h: r() * TAU, ph: r() * 9, rate: .94 + .12 * r(), legs: 1, fold: 1, sc: .9 + .17 * r(), tm: r() * 6, mode: r() < .7 ? 0 : 1, wade: .12 + .1 * r(), g: ground(place.x + x, place.z + z) })); i++; } },
       run(dt, t) {
-        const near = camD(place.x, place.z); it.next -= dt; if (it.lift < 0 && (it.feet = (it.feet || 0) - dt) < 0) { it.feet = 2; it.base = ground(place.x, place.z); for (const b of it.birds) b.g = ground(place.x + b.ox, place.z + b.oz); } if (it.lift < 0 && it.next < 0 && near < (o.near ?? 850)) { it.lift = 0; say('flamingo', sp.set(place.x, 2, place.z), 1); } let up = 0; if (it.lift >= 0) { it.lift += dt; if (it.lift > T + 6) { it.lift = -1; it.next = 15 + 9 * Math.random(); } }
+        const near = camD(place.x, place.z); it.next -= dt; if (it.lift < 0 && (it.feet = (it.feet || 0) - dt) < 0) { it.feet = 2; it.base = ground(place.x, place.z); for (const b of it.birds) b.g = ground(place.x + b.ox, place.z + b.oz); } if (it.lift < 0 && it.next < 0 && near < (o.near ?? 560)) { it.lift = 0; say('flamingo', sp.set(place.x, 2, place.z), 1); } let up = 0; if (it.lift >= 0) { it.lift += dt; if (it.lift > T + 6) { it.lift = -1; it.next = 15 + 9 * Math.random(); } }
         for (const b of it.birds) {
           const tau = it.lift - b.wait * (1), fly = it.lift >= 0 && tau > 0 && tau < T;
-          if (fly) { up++; loop(tau, L); const k = smooth(0, .16, L[2]) * smooth(1, .84, L[2]), x = place.x + b.ox * (1 - .42 * k) + L[0] + b.jl * k, z = place.z + b.oz * (1 - .3 * k) + L[1], alt = (13 + b.jy) * smooth(.02, .22, L[2]) * smooth(.985, .78, L[2]) + (noise2(t * .3, b.id * 50) - .5) * 1.6 * k, y = b.g + alt + leg - b.wade * (1 - smooth(0, .03, L[2])), vx = (x - b.x) / dt, vz = (z - b.z) / dt, v = Math.hypot(vx, vz), h = Math.atan2(vx, vz); if (dt > 0 && v > .3) { const om = clamp(angleDelta(b.h, h) / dt, -2, 2); b.h += angleDelta(b.h, h) * Math.min(1, dt * 5); b.ro = damp(b.ro, clamp(bankFor(v, om * .8), -.6, .6), 3, dt); }
+          if (fly) { up++; loop(tau, L); const k = smooth(0, .16, L[2]) * smooth(1, .84, L[2]), x = place.x + b.ox * (1 - .42 * k) + L[0] + b.jl * k, z = place.z + b.oz * (1 - .3 * k) + L[1], alt = (19 + b.jy) * smooth(.02, .22, L[2]) * smooth(.985, .78, L[2]) + (noise2(t * .3, b.id * 50) - .5) * 1.6 * k, y = b.g + alt + leg - b.wade * (1 - smooth(0, .03, L[2])), vx = (x - b.x) / dt, vz = (z - b.z) / dt, v = Math.hypot(vx, vz), h = Math.atan2(vx, vz); if (dt > 0 && v > .3) { const om = clamp(angleDelta(b.h, h) / dt, -2, 2); b.h += angleDelta(b.h, h) * Math.min(1, dt * 5); b.ro = damp(b.ro, clamp(bankFor(v, om * .8), -.6, .6), 3, dt); }
             b.pi = damp(b.pi, clamp((y - b.y) / Math.max(dt, .001) / 13, -.25, .4), 3, dt); b.x = x; b.z = z; b.y = y; const run = alt < .35 && tau < 6, land = tau > T - 5.5; b.fold = damp(b.fold, 0, 8, dt); b.amp = damp(b.amp, run ? .72 : land ? .5 : .40, 5, dt); b.ph += dt * TAU * S.hz * b.rate; b.legs = damp(b.legs, run || land && alt < 6 ? 1 : 0, run ? 6 : 2.4, dt); b.up = damp(b.up, land ? .25 : 0, 3, dt); b.down = damp(b.down, 0, 7, dt); b.yaw = damp(b.yaw, 0, 5, dt); b.stride = run ? 1.1 : damp(b.stride, 0, 5, dt); b.walk += dt * 14; b.dih = .03;
             if ((run || land && alt < .3) && near < 1500 && (b.kick = (b.kick || 0) - dt) < 0) { b.kick = .26; for (let i = 0; i < 2; i++) fx.drop(b.x + (Math.random() - .5) * .3, b.g, b.z + (Math.random() - .5) * .3, Math.random() - .5, 1 + Math.random(), Math.random() - .5, .45, .08, .26, .4); if (b.id > .6 && b.g < .1) fx.mark('ring', b.x, b.z, .3, .3, 2, { grow: 1.5, opacity: .35 }); } }
           else { // wading, heads down, sweeping from side to side; a few stand and look
             b.tm -= dt; if (b.tm < 0) { b.tm = 4 + 9 * Math.random(); b.mode = Math.random() < .68 ? 0 : 1; b.th = b.h + (Math.random() - .5) * 1.6; } const alarm = it.lift >= 0 && tau <= 0 || it.next < 1.6 && near < 850 && it.lift < 0; const feed = b.mode === 0 && !alarm ? 1 : 0; if (it.lift >= 0 && tau >= T || !b.on) { b.x = place.x + b.ox; b.z = place.z + b.oz; b.on = 1; }
             const v = feed ? .10 : 0; b.ox += Math.sin(b.h) * v * dt * (b.back || 1); b.oz += Math.cos(b.h) * v * dt * (b.back || 1); b.x = place.x + b.ox; b.z = place.z + b.oz; b.h += clamp(angleDelta(b.h, b.th ?? b.h), -1, 1) * dt * .35; b.walk += dt * (feed ? 1.5 : 0); b.stride = damp(b.stride, feed ? .30 : 0, 3, dt); b.down = damp(b.down, feed, 2.2, dt); b.up = damp(b.up, 1, 3, dt); b.yaw = damp(b.yaw, feed ? Math.sin(t * 1.5 + b.id * 60) * .5 : (noise2(t * .3, b.id * 90) - .5) * 1.6, 3, dt); b.fold = damp(b.fold, 1, 3.5, dt); b.legs = damp(b.legs, 1, 6, dt); b.amp = damp(b.amp, 0, 5, dt); b.ro = damp(b.ro, 0, 5, dt); b.pi = damp(b.pi, 0, 5, dt); b.y = b.g + leg - b.wade; }
         }
-        it.special = it.lift > .6 && it.lift < 13; if (up > it.n * .6) middle(it); else it.center.set(place.x, 1.2 + (it.base || 0), place.z); if (near < 1400) voice(it, 'flamingo', it.center.x, 2, it.center.z, up ? .7 : .35, up ? 3.5 : 8);
+        it.special = it.lift > .6 && it.lift < 16; if (up > it.n * .6) middle(it); else it.center.set(place.x, 1.2 + (it.base || 0), place.z); if (near < 1400) voice(it, 'flamingo', it.center.x, 2, it.center.z, up ? .7 : .35, up ? 3.5 : 8);
       } }); return it;
   }
 
@@ -468,20 +468,52 @@ export async function create(ctx) {
       } }); return it;
   }
 
+  // ================= flights on the move =================
+  // Small parties going the same way as the aeroplane, a little below it and off to one side. They are slower, so we draw level, look, and leave them behind.
+  const TRAVEL = { // v m/s, spacing behind and beside the next bird, share of birds on the long arm, flap: strength; glide: how much they coast
+    cape_gannet: { v: 17, back: 2.7, lat: 1.1, long: .8, amp: .5, coast: .52, cry: 'gull' }, cape_cormorant: { v: 16.5, back: 1.35, lat: .75, long: .72, amp: .52, coast: .74, cry: 'cormorant' }, great_white_pelican: { v: 15, back: 2.6, lat: 1.9, long: .5, amp: .42, cry: 'pelican' },
+    greater_flamingo: { v: 16.5, back: 1.75, lat: 1.0, long: .7, amp: .42, coast: .8, cry: 'flamingo' }, blue_crane: { v: 16, back: 2.9, lat: 2.0, long: .6, amp: .40, coast: .7, cry: 'crane' } };
+  const HN = 128, lane = { x: 0, y: 0, z: 0, h: 0 }, hs = [0, 0, 0, 0, 0];
+  function passing(id, [km, off, below, n]) {
+    const S = SPECIES[id], T = TRAVEL[id], s0 = km * 1000, home = s0 > flight.TURN, lo = home ? flight.TURN + 200 : 200, hi = home ? flight.LEN - 200 : flight.TURN - 200, p = V();
+    const onLane = s => { s = clamp(s, lo, hi); const h = flight.headingAt(s, 150); flight.path(s, p); lane.x = p.x + Math.cos(h) * off; lane.z = p.z - Math.sin(h) * off; lane.y = p.y - below; lane.h = h + PI; return lane; }; onLane(s0); const c = { ...lane };
+    const it = flock(id, c.x, c.z, { y: c.y, n: Math.max(3, Math.round(n * (.5 + .5 * Qn))), reach: 2600, shade: 4, seen: -99, fs: 0, clock: r() * 20,
+      start() { let a = 0, b = 0; for (let i = 0; i < it.n; i++) { const arm = !i ? 0 : r() < T.long ? 1 : -1, k = arm > 0 ? ++a : arm < 0 ? ++b : 0; it.birds.push(bird({ id: r(), k, back: k * T.back * (.92 + .16 * r()), lat: arm * k * T.lat + (r() - .5) * .5, jy: (r() - .5) * .9, ph: r() * 9, rate: .95 + .1 * r(), sc: .94 + .1 * r() })); }
+        it.H = Array.from({ length: 5 }, () => new Float64Array(HN)); },
+      put() { it.x = c.x; it.z = c.z; it.ly = c.y; it.lh = c.h; it.om = 0; it.u = s0; it.v = T.v; it.head = 0; it.run1 = 0; const [X, Y, Z, H, O] = it.H; for (let i = 0; i < HN; i++) { const d = (HN - i) % HN; X[i] = c.x - Math.sin(c.h) * d; Z[i] = c.z - Math.cos(c.h) * d; Y[i] = c.y; H[i] = c.h; O[i] = 0; } },
+      run(dt, t) {
+        if (t - it.seen > 8 || Math.abs(flight.s - it.fs) > 300) it.put(); it.seen = t; it.fs = flight.s; const orb = flight.orbit, go = !orb && flight.outward !== home && flight.s > s0 - 760 && flight.s < s0 + 2600; let want, y;
+        if (go) { if (!it.going) it.u = flight.nearest(it.x, it.z, Math.max(lo, s0 - 1500), Math.min(hi, s0 + 4000)).s; for (let i = 0; i < 2; i++) { onLane(it.u); it.u = clamp(it.u + (it.x - lane.x) * Math.sin(lane.h) + (it.z - lane.z) * Math.cos(lane.h), lo, hi); } y = onLane(it.u + 55).y; const w = (noise2(t * .05, s0) - .5) * 24; want = Math.atan2(lane.x + Math.cos(lane.h) * w - it.x, lane.z - Math.sin(lane.h) * w - it.z); }
+        else { if (it.going !== false) { it.ox = orb ? orb.x : c.x; it.oz = orb ? orb.z : c.z; } y = it.ly; const dx = it.x - it.ox, dz = it.z - it.oz, d = Math.hypot(dx, dz); want = Math.atan2(dx, dz) + PI / 2 + clamp((d - 80) / 60, -1.2, 1.3); } // going round with us, or waiting for us
+        it.going = go; it.om = damp(it.om, clamp(angleDelta(it.lh, want) * .8, -.26, .26), 1.6, dt); it.lh += it.om * dt; y = Math.max(y, ground(it.x, it.z) + 16); it.ly += clamp((y - it.ly) * .2, -1.6, 1.6) * dt; const v = it.v = damp(it.v, go && camD(it.x, it.z) < 420 && (it.x - flight.pos.x) * Math.sin(it.lh) + (it.z - flight.pos.z) * Math.cos(it.lh) < 120 ? T.v + 7 : T.v, .5, dt); it.x += Math.sin(it.lh) * v * dt; it.z += Math.cos(it.lh) * v * dt; it.run1 += v * dt; // a tail wind while we are beside them
+        const [X, Y, Z, H, O] = it.H; while (it.run1 >= 1) { it.run1 -= 1; it.head = (it.head + 1) % HN; X[it.head] = it.x - Math.sin(it.lh) * it.run1; Z[it.head] = it.z - Math.cos(it.lh) * it.run1; Y[it.head] = it.ly; H[it.head] = it.lh; O[it.head] = it.om; }
+        it.clock += dt; const beatT = it.clock % 17; let flapping = 0;
+        for (const b of it.birds) {
+          const w = noise2(t * .16 + b.id * 40, b.k) - .5, w2 = noise2(t * .19 + b.id * 70, 7) - .5, back = b.back + 1.2 + w2 * 1.6, f = clamp(back - it.run1, 0, HN - 2), i = f | 0, k = f - i, i0 = (it.head - i + HN) % HN, i1 = (i0 - 1 + HN) % HN; for (let j = 0; j < 5; j++) hs[j] = lerp(it.H[j][i0], it.H[j][i1], k);
+          const lat = b.lat + w * 1.5; b.x = hs[0] - Math.cos(hs[3]) * lat; b.z = hs[2] + Math.sin(hs[3]) * lat; b.y = hs[1] + b.jy + w2 * 1.8; b.h = hs[3] + w * .05; b.ro = bankFor(T.v, hs[4]) + w * .16; b.pi = .02 + w2 * .05;
+          if (id === 'great_white_pelican') { const fl = beatT - b.k * .5, on = fl > 0 && fl < 5.5; flapping += on ? 1 : 0; b.dih = damp(b.dih, on ? .05 : .085, 2, dt); b.amp = damp(b.amp, on ? T.amp : .012, on ? 3 : 2.2, dt); b.ph += dt * TAU * S.hz * b.rate; }
+          else beat(b, S, dt, t, noise2(t * .45 + b.id * 63, b.k * .3) > T.coast ? 0 : 1, T.amp);
+          if (id === 'cape_gannet') { b.down = damp(b.down, .3, 2, dt); b.tuck = .06; } }
+        middle(it); if (id === 'great_white_pelican') it.special = flapping < it.n * .25; else if (id === 'cape_cormorant') { const dx = it.center.x - camPos.x, dz = it.center.z - camPos.z; it.special = (dx * sun.x + dz * sun.z) / ((Math.hypot(dx, dz) || 1) * (Math.hypot(sun.x, sun.z) || 1)) > .72; }
+        if (camD(it.center.x, it.center.z) < 600) voice(it, T.cry, it.center.x, it.center.y, it.center.z, .35, 7);
+      } }); return it;
+  }
+
   // ================= kelp gulls: ambient, not in the notebook =================
   const gullS = SPECIES.kelp_gull, gulls = [], newGull = (o) => { const b = bird({ id: r(), ph: r() * 9, rate: .92 + .16 * r(), sc: .93 + .13 * r(), dir: r() < .5 ? 1 : -1, v: 11.5, ...o }); gulls.push(b); return b; };
   // places where they always hang about
   const haunts = [[-34.1641, 18.8590, 14], [-34.3743, 18.8948, 18], [-34.3456, 19.0137, 9], [-34.4336, 19.2252, 18], [-34.4205, 19.2440, 9], [-34.5869, 19.3430, 20], [-34.6162, 19.3555, 10], [-34.6829, 19.4170, 26], [-34.7806, 19.6396, 8], [-34.8003, 20.0580, 20], [-34.6663, 20.2322, 12]].map(([a, o, n]) => ({ ...ll(a, o), n: Math.round(n * Math.max(.5, Qn)), birds: null, quiet: 3 }));
-  const boats = new Map(), strays = [], escort = { next: 22, on: 0, birds: [], quiet: 0 }, far = V(), fwd = V(), right = V(); let scan = 0, strayT = 0;
+  const FISHING = new Set(['skiboat', 'chukkie', 'cageboat']), boats = new Map(), strays = [], escort = { next: 22, on: 0, birds: [], quiet: 0 }, far = V(), fwd = V(), right = V(); let scan = 0, strayT = 0;
   function runGulls(dt, t, env) {
     const P = pools.kelp_gull; if (!P.ready()) return; const fly = flight.airborne !== false && flight.s > 14000 && flight.s < flight.LEN - 14000;
     for (const h of haunts) { const d = camD(h.x, h.z); if (d > 2600) continue; h.birds ??= Array.from({ length: h.n }, () => { const R = 18 + 70 * r(), a = r() * TAU; return bird({ id: r(), ph: r() * 9, rate: .92 + .16 * r(), sc: .93 + .13 * r(), dir: r() < .5 ? 1 : -1, v: 11, R, H: 7 + 34 * r() * r(), x: h.x + Math.sin(a) * R, z: h.z + Math.cos(a) * R, y: 20 }); }); if ((h.quiet -= dt) < 0 && d < 900) { h.quiet = 4 + 7 * Math.random(); say('gull', sp.set(h.x, 10, h.z), .5); } for (const b of h.birds) { soar(b, gullS, dt, t, h.x, b.H, h.z, b.R, 10.5, { wander: 1.5, turn: .8, hv: 9 }); P.draw(b); } }
     // behind the fishing boats: a loose, swirling cloud that keeps up with the stern
-    if ((scan -= dt) < 0) { scan = 1; for (const o of ctx.items) if (o.id === 'fishing_boat' && !boats.has(o)) boats.set(o, { o, birds: null, last: V().copy(o.center), v: V(), quiet: 1 }); }
+    if ((scan -= dt) < 0) { scan = 1; for (const o of ctx.boats || []) if (!boats.has(o) && o.item && FISHING.has(o.kind)) boats.set(o, { o: o.item, rec: o, birds: null, last: V().copy(o.item.center), v: V(), quiet: 1 }); }
     for (const g of boats.values()) {
-      const c = g.o.center, d = camD(c.x, c.z); if (d > 2400) { g.last.copy(c); continue; } if (dt > 0) { g.v.x = damp(g.v.x, clamp((c.x - g.last.x) / dt, -15, 15), 1, dt); g.v.z = damp(g.v.z, clamp((c.z - g.last.z) / dt, -15, 15), 1, dt); g.last.copy(c); } const sp0 = Math.hypot(g.v.x, g.v.z), hx = sp0 > .4 ? g.v.x / sp0 : Math.sin(g.o.group?.rotation.y || 0), hz = sp0 > .4 ? g.v.z / sp0 : Math.cos(g.o.group?.rotation.y || 0);
+      const c = g.o.center, d = camD(c.x, c.z); if (d > 2400) { g.rec.gulls = 0; g.last.copy(c); continue; } const jx = c.x - g.last.x, jz = c.z - g.last.z; if (jx * jx + jz * jz > 400) { g.last.copy(c); if (g.birds) for (const b of g.birds) { b.x += jx; b.z += jz; } } /* a boat is put on its course when first seen: the gulls go with it */ if (dt > 0) { g.v.x = damp(g.v.x, clamp((c.x - g.last.x) / dt, -15, 15), 1, dt); g.v.z = damp(g.v.z, clamp((c.z - g.last.z) / dt, -15, 15), 1, dt); g.last.copy(c); } const sp0 = Math.hypot(g.v.x, g.v.z), hx = sp0 > .4 ? g.v.x / sp0 : Math.sin(g.rec.yaw || 0), hz = sp0 > .4 ? g.v.z / sp0 : Math.cos(g.rec.yaw || 0);
       g.birds ??= Array.from({ length: Math.round((14 + 16 * r()) * Math.max(.6, Qn)) }, (_, i) => bird({ id: r(), k: i, ph: r() * 9, rate: .95 + .2 * r(), sc: .93 + .13 * r(), dir: r() < .5 ? 1 : -1, v: 11, R: 5 + 17 * r(), H: 2 + 11 * r() * r() + 1, back: 8 + 26 * r(), x: c.x + (r() - .5) * 40, z: c.z + (r() - .5) * 40, y: 6 }));
       if ((g.quiet -= dt) < 0 && d < 1000) { g.quiet = 2.5 + 4 * Math.random(); say('gull', sp.set(c.x, 6, c.z), .55); }
+      g.rec.gulls = sp0 > .6 ? g.birds.length : 5; // people.js reads this: gulls behind the boat are its special moment
       for (const b of g.birds) { soar(b, gullS, dt, t, c.x - hx * b.back, b.H, c.z - hz * b.back, b.R, 10, { wander: 1.6, turn: 1.5, hv: 5, climb: 3.5, amp: .58, wx: g.v.x * .8, wz: g.v.z * .8 }); if (b.k < (sp0 > .6 ? 99 : 5)) P.draw(b); }
     }
     // strays along the surf line, met again and again
@@ -500,12 +532,14 @@ export async function create(ctx) {
 
   // ================= where they are =================
   const whales = ctx.items.filter(o => o.id === 'brydes_whale' && o.center).filter(o => !SITES.gannets.some(g => Math.hypot(g[0] - o.center.x, g[1] - o.center.z) < 1500));
-  for (const [x, z, n] of SITES.gannets) gannets({ x, z }, n); for (const o of whales) gannets({ x: o.center.x, z: o.center.z }, 45, o);
-  for (const [x, z, n] of SITES.cormorants) cormorants(flight.nearest(x, z, 0, flight.TURN).s / 1000, n);
-  for (const [x, z] of SITES.oystercatchers) oystercatchers({ x, z });
-  for (const [x, z, n, o] of SITES.pelicans) pelicans({ x, z }, n, o);
-  for (const [x, z, n, o] of SITES.flamingos) flamingos({ x, z }, n, o);
-  for (const [x, z, n] of SITES.cranes) cranes({ x, z }, n);
+  const spot = (km, off) => { const p = flight.path(km * 1000, V()), h = flight.headingAt(km * 1000, 100); return { x: p.x + Math.cos(h) * off, z: p.z - Math.sin(h) * off, h }; };
+  for (const [x, z, n] of SITES.gannets) gannets({ x, z }, n); for (const [km, off, n] of SITES.plunges) gannets(spot(km, off), n); for (const o of whales) gannets({ x: o.center.x, z: o.center.z }, 45, o);
+  for (const [x, z, n] of SITES.cormorants) cormorants(flight.nearest(x, z, 0, flight.TURN).s / 1000, n); for (const [km, n] of SITES.skeins) cormorants(km, n);
+  for (const [km, off] of SITES.oystercatchers) oystercatchers(spot(km, off));
+  for (const [km, off, n, o] of SITES.pelicans) pelicans(spot(km, off), n, o);
+  for (const [km, off, n, o] of SITES.flamingos) { const q = spot(km, off); flamingos(q, n, { turn: Math.atan2(-Math.cos(q.h), Math.sin(q.h)), ...o }); }
+  cranes({ x: -60830, z: -41950 }, 4); for (const [km, off, n] of SITES.cranes) cranes(spot(km, off), n);
+  for (const id in SITES.passing) for (const f of SITES.passing[id]) passing(id, f);
 
   // one species is built at a time, a few milliseconds per frame
   let job = null, warmed = 0; const queue = () => Object.values(pools).find(p => p.want && !p.meshes);
@@ -517,18 +551,31 @@ export async function create(ctx) {
   }
   prepare = () => { fresh = true; camPos.copy(camera.position); _pv.multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse); frustum.setFromProjectionMatrix(_pv); for (const k in pools) if (pools[k].meshes) pools[k].begin(); };
   const stats = { worst: 0, total: 0 }; prepare();
-  return { items, update, pools, stats, escort, strays, haunts };
+  return { items, update, pools, stats, escort, strays, haunts, boats };
 }
 
 // ------------------------------------------------------------------ places ------------------------------------------------------------------
 // world metres. The gannets hunt over the shoals of life/fish.js (BAITBALLS) and wherever life/whales.js has put a Bryde's whale.
 const SITES = {
   gannets: [[-60400, -8260, 60], [-12510, 18410, 110], [26980, 38200, 60], [44180, 43660, 90]],
-  cormorants: [[-58199, -19736, 60], [-53566, -4337, 110], [-28620, 808, 80], [-12445, 20171, 70], [-5015, 29024, 190], [15524, 39557, 90], [47090, 44638, 120], [66000, 29700, 60]],
-  oystercatchers: [[-56180, -4654], [-14348, 2224], [224, 26587], [48652, 44868], [69917, 27269]],
-  pelicans: [[-35640, -6470, 24, { y: 150, ax: 60, az: 50 }], [-16030, -330, 15, { y: 150, dir: -1, ax: 60, az: 50 }], [59480, 31130, 18, { y: 125, dir: -1, ax: 60, az: 50 }]],
-  flamingos: [[-35750, -6560, 170, { turn: .955, rx: 24, rz: 46, la: 190, lb: 80 }], [-15860, -520, 70, { turn: 2.2, rx: 20, rz: 30, la: 150, lb: 65 }], [58230, 31440, 55, { turn: 1.2, rx: 12, rz: 34, la: 150, lb: 50, near: 1700 }]],
-  cranes: [[-60830, -41950, 4], [59380, 30690, 4], [58430, 30540, 12]],
+  cormorants: [[-58199, -19736, 60], [-28620, 808, 80], [-5015, 29024, 190], [66000, 29700, 60]],
+  skeins: [[61, 90], [89, 70], [111, 80], [149, 90], [183, 90], [206, 110]], // [km, number]
+  // the rest is measured from the line of flight, because what counts is how near we pass: [km along the route (over 238: on the way home), metres to the right of it (- left), number]
+  plunges: [[186, 260, 45], [312, 210, 55], [352, 200, 45], [424, 210, 60]],
+  // Hangklip, Klein River mouth, the lagoon shore, Pearly Beach, Suiderstrand
+  oystercatchers: [[53.2, 55], [98, -70], [100, -130], [147, -115], [204.1, 129]],
+  // Bot River lagoon, Klein River lagoon, De Mond
+  pelicans: [[75.4, -240, 22, { y: 118, ax: 45, az: 35 }], [100.2, -270, 15, { y: 105, dir: -1, ax: 45, az: 35 }], [223.4, -240, 15, { y: 88, dir: -1, ax: 45, az: 35 }]],
+  flamingos: [[74.9, -205, 170, { rx: 46, rz: 24, la: 85, lb: 110 }], [99.9, -290, 80, { rx: 34, rz: 20, la: 80, lb: 105 }], [223, -125, 55, { rx: 30, rz: 14, la: 60, lb: 110 }]],
+  // the farm below the Helderberg, the Struisbaai plain, the flats at De Mond
+  cranes: [[219, -165, 6], [223, -238, 8]],
+  passing: { // [km, metres right, metres below us, number]
+    cape_gannet: [[112, 92, 42, 9], [176, 88, 42, 11], [330, 85, 38, 13], [440, 90, 38, 11]],
+    cape_cormorant: [[62, 82, 54, 24], [192, 80, 56, 26], [335, 78, 50, 30], [418, 80, 54, 26]],
+    great_white_pelican: [[74.8, -150, 40, 11], [99.6, -150, 36, 9], [394, 135, 42, 13]],
+    greater_flamingo: [[73.6, -130, 52, 15], [222.2, -120, 44, 11], [259, 115, 46, 13]],
+    blue_crane: [[215.5, -115, 46, 4], [226.5, -115, 44, 5]],
+  },
 };
 
 // ------------------------------------------------------------------ for the studio ------------------------------------------------------------------

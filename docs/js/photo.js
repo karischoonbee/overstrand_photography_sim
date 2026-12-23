@@ -8,7 +8,7 @@ import { P as L } from './render/palette.js';
 const v = new THREE.Vector3(), fw = new THREE.Vector3(), ASPECT = 1.5; // photographs are 3:2
 export function createPhotographer({ camera, view, items }) {
   let live = null, veiled = null, busy = false, focus = 300, wantFocus = 300, settled = 0, shake = 0;
-  const lastQ = new THREE.Quaternion(), inv = new THREE.Quaternion(), drift = new THREE.Vector3(1, 0, 0), smear = { x: 1, y: 0 }; // smear: which way the view was moving on screen
+  let held = null, fresh = false; const inv = new THREE.Quaternion(), mark = new THREE.Vector3(), seen = new THREE.Vector3(), rel = new THREE.Vector3(), smear = { x: 1, y: 0 }; // smear: which way the view was moving on screen
   // frame height is the full screen height on wide screens; narrower screens crop to 3:2
   const frame = () => { const h = Math.min(1, camera.aspect / ASPECT); return { h, w: h * ASPECT / camera.aspect }; };
 
@@ -44,32 +44,37 @@ export function createPhotographer({ camera, view, items }) {
   return {
     get subject() { return live; }, get focus() { return focus; }, get shake() { return shake; }, smear, frame,
     get state() { return !live ? 'none' : settled < .5 ? 'focusing' : 'locked'; },
-    update(dt, up) {
-      if (!up) { live = null; settled = 0; lastQ.copy(camera.quaternion); return; }
+    update(dt, up, aim) {
+      if (!up) { live = null; settled = 0; fresh = false; shake = 0; return; }
       acc += dt; if (acc > .12) { acc = 0; look(); }
       const err = Math.abs(1 / focus - 1 / wantFocus) * Math.min(focus, wantFocus);
       focus = 1 / damp(1 / focus, 1 / wantFocus, 7, dt); settled = err < .06 ? settled + dt * 3 : 0;
-      const w = 2 * Math.acos(clamp(Math.abs(camera.quaternion.dot(lastQ)))) / Math.max(dt, .001);
-      drift.set(0, 0, -1).applyQuaternion(lastQ).applyQuaternion(inv.copy(camera.quaternion).invert()); const l = Math.hypot(drift.x, drift.y); if (l > 1e-5) { smear.x = drift.x / l; smear.y = -drift.y / l; } lastQ.copy(camera.quaternion);
+      // Blur is how fast the subject slides across the picture. Swinging the lens along with it, as the aeroplane passes, costs nothing.
+      inv.copy(camera.quaternion).invert(); const moving = live && live.a === held && byId[live.id].kind !== 'places' ? live.a.center : null; let w = 0;
+      if (dt > 0 && fresh) { rel.copy(moving || mark).sub(camera.position).applyQuaternion(inv).normalize().sub(seen); const l = rel.length(); w = Math.min(l / dt, 1.5); if (l > 1e-6) { smear.x = rel.x / l; smear.y = -rel.y / l; } }
+      held = live?.a; mark.copy(moving || held?.center && byId[live.id].kind !== 'places' && held.center || aim); seen.copy(mark).sub(camera.position).applyQuaternion(inv).normalize(); fresh = true;
       shake = damp(shake, w / (camera.fov * Math.PI / 180), 10, dt); // frame-heights per second
     },
     async judge() { // call right after capture
-      const sharp = clamp(1.15 - shake * .8) * (settled > 0 ? 1 : .55); const r = await test() || { m: live, veil: veiled }, m = r.m;
+      const still = clamp(1.15 - shake * .8), at = focus; const r = await test() || { m: live, veil: veiled }, m = r.m;
       if (!m && r.veil) return { ok: false, why: 'hidden', id: r.veil.id };
       if (!m || m.size < .018) return { ok: false, why: m ? 'far' : 'empty', id: m?.id };
-      const s = byId[m.id], small = s.kind === 'places' ? .42 : s.size < 1 ? .10 : s.size < 1.6 ? .15 : s.size < 3.2 ? .20 : .36;
+      const s = byId[m.id], small = s.kind === 'places' ? .42 : s.size < 1 ? .08 : s.size < 1.6 ? .115 : s.size < 3.2 ? .15 : .36; // what counts as a good size, in half pictures: a penguin at 300 m can never fill the frame
       if (m.clear < .3) return { ok: false, why: 'hidden', id: m.id };
-      const size = smooth(.012, small, m.size) * (1 - smooth(1.05, 1.9, m.size) * .5);
+      const fl = .012 / Math.tan(camera.fov * Math.PI / 360), soft = fl * fl / 5.8 * Math.abs(1 / at - 1 / m.dist) / .024, sharp = still * (1 - .8 * smooth(.002, .010, soft)); // soft: the blur disc of a thin lens, in picture heights
+      let size = smooth(.012, small, m.size) * (1 - smooth(1.05, 1.9, m.size) * .5); const crowd = m.a.count || 1;
+      if (crowd > 4 && s.kind !== 'places') size = Math.max(size, .8 * smooth(.012, small * .7, m.size)); // a flock or a pod is a picture before one of them is
+      if (s.id === 'beach_morning') size *= .5 + .5 * smooth(.02, .15, .85 / (m.dist * Math.tan(camera.fov * Math.PI / 360) * frame().h)); // and people have to be people, not dots with shadows
       const off = Math.min(Math.hypot(m.hx, m.hy), ...[-1, 1].flatMap(a => [-1, 1].map(b => Math.hypot(m.hx - a / 3, m.hy - b / 3) + .05)), Math.hypot(m.cx, m.cy));
       const framing = (m.headIn ? 1 : .35) * (1 - smooth(.35, .95, off) * .7) * (.55 + .45 * m.inside), clear = smooth(.25, .95, m.clear), pose = smooth(-.9, .1, m.face), special = m.special, n = m.a.count || 1, light = L.elev < .30 ? 1 : .6;
-      const score = Math.round(clamp(size * .36 + framing * .17 + clear * .15 + sharp * .14 + pose * .06 + light * .05 + (special ? .12 : s.special ? 0 : .08)) * (.7 + .3 * smooth(0, .5, size)) * (m.headIn ? 1 : .75) * (.7 + .3 * smooth(0, .6, sharp)) * 100); // a speck, a cut-off head or a smear never makes a good picture, whatever else is right
+      const score = Math.round(clamp(size * .36 + framing * .17 + clear * .15 + sharp * .14 + pose * .06 + light * .05 + (special ? .12 : s.special ? 0 : .08)) * (.48 + .52 * smooth(0, .4, size)) * (m.headIn ? 1 : .75) * (.6 + .4 * smooth(0, .4, framing)) * (.7 + .3 * smooth(0, .6, sharp)) * 100); // a speck, a cut-off head or a smear never makes a good picture, whatever else is right
       const stars = score >= 86 ? 5 : score >= 74 ? 4 : score >= 58 ? 3 : score >= 38 ? 2 : 1;
       const notes = [];
       if (special && s.special) notes.push(s.special);
       if (m.size > 1.05) notes.push('Very tight, zoom out a little'); else if (size <= .5) notes.push('Zoom in, or ask Tannie Bets to circle'); // what to do better comes first, the card shows three
-      if (!m.headIn) notes.push('Cut off at the edge'); if (sharp < .6) notes.push('A little blurred, hold still'); if (clear < .7) notes.push('Something in the way'); if (pose < .4) notes.push('Facing away'); if (m.sun > .75) notes.push('Against the light'); else if (m.sun < -.5 && light === 1) notes.push('Golden light'); if (n > 20) notes.push('A whole crowd of them');
+      if (!m.headIn) notes.push('Cut off at the edge'); if (sharp < .6) notes.push(still < .7 ? 'A little blurred, hold still' : 'Not in focus yet, wait for the green frame'); if (clear < .7) notes.push('Something in the way'); if (pose < .4) notes.push('Facing away'); if (m.sun > .75) notes.push('Against the light'); else if (m.sun < -.5 && light === 1) notes.push('Golden light'); if (n > 20) notes.push('A whole crowd of them');
       if (m.size <= 1.05 && size > .5) notes.push(size > .85 ? 'Fills the frame' : 'Good size'); if (sharp > .92) notes.push('Pin sharp'); if (m.headIn && framing > .88 && size > .5) notes.push('Well composed');
-      return { ok: true, id: m.id, title: m.a.title, score, stars, special, notes, dist: m.dist, parts: { size, framing, clear, sharp, pose } };
+      return { ok: true, id: m.id, title: m.a.title, score, stars, special, notes, dist: m.dist, ms: +m.size.toFixed(3), parts: { size, framing, clear, sharp, pose } };
     },
   };
 }

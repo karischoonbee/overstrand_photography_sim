@@ -248,7 +248,7 @@ const rightSteer = (p, w, i, dt) => { if (i === 0) { const f = p.clock * .012; w
 // where they are. leg 'out' or 'home' and kilometres along the route; right: metres to the right of the aeroplane's line (home: towards the coast); off: at least this far from the beach
 const SITES = [
   { id: 'humpback_whale', leg: 'home', s: 428.5, right: 270, off: 330 }, { id: 'humpback_whale', leg: 'home', s: 403.5, right: 250, off: 380 }, { id: 'humpback_whale', leg: 'home', s: 336.6, right: 260, off: 330 },
-  { id: 'brydes_whale', leg: 'home', s: 437.2, right: 300, off: 330 }, { id: 'brydes_whale', leg: 'home', s: 385.6, right: 300, off: 330 }, { id: 'brydes_whale', leg: 'home', s: 374.4, right: 300, off: 330 }, { id: 'brydes_whale', leg: 'home', s: 350.2, right: 320, off: 330 }, { id: 'brydes_whale', leg: 'home', s: 283.5, right: 280, off: 340 },
+  { id: 'brydes_whale', leg: 'home', s: 437.2, right: 300, off: 330 }, { id: 'brydes_whale', leg: 'home', s: 385.6, right: 300, off: 330 }, { id: 'brydes_whale', leg: 'home', s: 374.4, right: 300, off: 330 }, { id: 'brydes_whale', leg: 'home', s: 354.6, right: 300, off: 330 }, { id: 'brydes_whale', leg: 'home', s: 283.5, right: 280, off: 340 },
   { id: 'southern_right_whale', leg: 'out', s: 112.6, right: 290, off: 165 },
 ];
 export async function create(ctx) {

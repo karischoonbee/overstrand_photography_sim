@@ -10,12 +10,33 @@
 <link rel="icon" href="icons/icon-192.png"><link rel="apple-touch-icon" href="icons/icon-192.png"><link rel="manifest" href="manifest.webmanifest">
 <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Big+Shoulders+Display:wght@600;800;900&family=Instrument+Sans:wght@400;500;600;700&display=swap" media="print" onload="this.media='all'">
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.169.0/build/three.module.min.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.169.0/examples/jsm/"}}</script>
 </head>
 <body>
 <canvas id="view" aria-label="The coast, seen from the aeroplane"></canvas>
 <div id="ui"></div>
+<div id="boot"><h1>Cape of <span>Good Shots</span></h1><i><b></b></i><p role="status">Opening the hangar</p></div>
 <div id="fail" hidden role="alert"><h1>Grounded</h1><p></p><button type="button">Reload</button></div>
-<script type="module" src="js/main.js"></script>
+<script>
+// Runs before anything else is fetched: says so when the browser cannot fly this, when the line is slow, and when it breaks.
+(function () {
+  var $ = function (q) { return document.querySelector(q); }, note = $('#boot p'), bar = $('#boot b'), t0 = Date.now(), last = t0, timer, over = false;
+  var B = window.BOOT = {
+    // p: 0..1; the page's own bar takes over once the interface is up
+    step: function (p) { last = Date.now(); bar.style.width = p * 100 + '%'; },
+    done: function () { clearInterval(timer); $('#boot').hidden = true; },
+    fail: function (text) { if (over) return; over = true; clearInterval(timer); var f = $('#fail'); f.hidden = false; f.querySelector('p').textContent = text; f.querySelector('button').onclick = function () { location.reload(); }; f.querySelector('button').focus(); },
+    lost: function () { B.fail(navigator.onLine === false ? 'You are offline, and this browser has not kept a copy of the game yet. Connect once, and after that it also starts without a connection.' : 'Part of the game did not arrive. Check the connection and reload.'); }
+  };
+  var gl = null; try { gl = document.createElement('canvas').getContext('webgl2'); } catch (e) {}
+  if (!gl) { window.NOGO = true; return B.fail('This game needs WebGL 2, and this browser does not offer it. Turn on hardware acceleration in the browser settings, update the browser, or try another one.'); }
+  var x = gl.getExtension('WEBGL_lose_context'); if (x) x.loseContext();
+  if (performance.setResourceTimingBufferSize) performance.setResourceTimingBufferSize(3000); // the offline copy is made from this list
+  B.step(.12); var n = .12; timer = setInterval(function () { n += (.8 - n) * .05; if (!over) bar.style.width = n * 100 + '%'; if (navigator.onLine === false && Date.now() - t0 > 6000) return B.lost(); if (Date.now() - t0 > 9000) note.textContent = 'A slow line today. Still loading'; }, 400);
+})();
+</script>
+<script type="module" src="js/main.js" onerror="BOOT.lost()"></script>
+<noscript><p style="position:fixed;inset:0;display:grid;place-content:center">This game needs JavaScript.</p></noscript>
 </body>
 </html>

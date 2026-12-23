@@ -33,6 +33,7 @@ export function createView({ canvas, scene, camera, cabin }) { // cabin: a secon
   const sun = new THREE.DirectionalLight(0xffffff, 1), hemi = new THREE.HemisphereLight(0xffffff, 0x223311, .5); sun.castShadow = true; scene.add(sun, sun.target, hemi);
   const cabSun = new THREE.DirectionalLight(0xffffff, 1), cabHemi = new THREE.HemisphereLight(0xffffff, 0x303030, .5), cabCam = new THREE.PerspectiveCamera(60, 1, .04, 40); cabin?.add(cabSun, cabHemi);
   const F32 = renderer.extensions.has('EXT_color_buffer_float');
+  const groundSink = { value: .3 }; // metres the ground is lowered in the shadow map, see terrain.js
   let level = -1, cfg, sky, post, main, W = 1, H = 1, vw = innerWidth, vh = innerHeight, step = 0, frame = 0, lens = null, hour = 7, clock = 0, clearAir = 0, box = 200;
   const focusAt = new THREE.Vector3(); // where the shadow box is centred; main.js moves it to what the player looks at
 
@@ -40,7 +41,7 @@ export function createView({ canvas, scene, camera, cabin }) { // cabin: a secon
     if (sky) { scene.remove(sky.dome); sky.dispose(); post.dispose(); }
     level = l; cfg = CFG[l]; renderer.shadowMap.type = l ? THREE.PCFSoftShadowMap : THREE.PCFShadowMap;
     sky = createSky({ renderer, level: l }); post = createPost({ renderer, level: l, bytes: !F32 }); scene.add(sky.dome);
-    const s = sun.shadow; s.map?.dispose(); s.map = null; s.mapSize.set(cfg.sm, cfg.sm); s.camera.near = 1; s.normalBias = .05; s.bias = -.00006;
+    const s = sun.shadow; s.map?.dispose(); s.map = null; s.camera.right = 0; /* placeSun sets the box again */ s.mapSize.set(cfg.sm, cfg.sm); s.camera.near = 1; s.normalBias = .05; s.bias = -.00006;
   }
   function size(w, h) {
     W = Math.max(64, w | 0); H = Math.max(64, h | 0); main?.depthTexture.dispose(); main?.dispose();
@@ -53,7 +54,7 @@ export function createView({ canvas, scene, camera, cabin }) { // cabin: a secon
   function placeSun() { // the box sits on what the camera looks at, grows with the view, and moves in whole texels so shadow edges never crawl
     const want = Math.min(900, Math.max(45, camera.position.distanceTo(focusAt) * Math.tan(camera.fov * Math.PI / 360) * Math.max(1, camera.aspect) * 1.5)), snap = Math.pow(1.25, Math.ceil(Math.log(want) / Math.log(1.25)));
     if (Math.abs(Math.log(snap / box)) > .3 || snap > box) box = snap;
-    const s = sun.shadow.camera; if (s.right !== box) { Object.assign(s, { left: -box, right: box, top: box, bottom: -box, far: 1200 + box * 4 }); s.updateProjectionMatrix(); sun.shadow.normalBias = .02 + box * .0006; }
+    const s = sun.shadow.camera; if (s.right !== box) { Object.assign(s, { left: -box, right: box, top: box, bottom: -box, far: 1200 + box * 4 }); s.updateProjectionMatrix(); sun.shadow.normalBias = .02 + box * .0006; groundSink.value = .06 + box * 5 / cfg.sm; }
     const d = P.lightDir, tx = box * 2 / cfg.sm; lx.crossVectors(UP, d).normalize(); ly.crossVectors(d, lx); const a = focusAt.dot(lx), b = focusAt.dot(ly), e = focusAt.dot(d);
     c.set(0, 0, 0).addScaledVector(lx, Math.round(a / tx) * tx).addScaledVector(ly, Math.round(b / tx) * tx).addScaledVector(d, Math.round(e)); sun.target.position.copy(c); sun.position.copy(c).addScaledVector(d, 600 + box * 2); sun.updateMatrixWorld(); sun.target.updateMatrixWorld();
   }
@@ -117,7 +118,7 @@ export function createView({ canvas, scene, camera, cabin }) { // cabin: a secon
   function warm(root, into = scene) { for (const m of renderer.compile(root, camera, into)) pending.add(m); }
   async function warmed(progress) { const n = pending.size; for (;;) { for (const m of pending) if (isReady(m)) pending.delete(m); progress?.(1 - pending.size / (n || 1)); if (!pending.size) return; await nap(); } }
   return {
-    open, warm, warmed, renderer, setHour, render, resize, capture, probe, adapt, focusAt, setLens: l => { lens = l; },
+    open, warm, warmed, renderer, groundSink, setHour, render, resize, capture, probe, adapt, focusAt, setLens: l => { lens = l; },
     setQuality(l) { l = Math.max(0, Math.min(2, l | 0)); if (l === level) { if (step) { step = ceiling = regret = 0; resize(); } return; } step = ceiling = regret = 0; build(l); resize(); setHour(hour); },
     get stats() { return { level, step, W, H, calls: renderer.info.render.calls, tris: renderer.info.render.triangles, tex: renderer.info.memory.textures, geo: renderer.info.memory.geometries }; }, sun, gl,
   };

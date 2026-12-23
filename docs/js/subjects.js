@@ -19,7 +19,7 @@ export const SUBJECTS = [
   { id: 'african_oystercatcher', kind: 'birds', name: 'African oystercatcher', size: .85, level: 3, where: 'the water\'s edge on quiet beaches', special: 'A pair in flight' },
   { id: 'great_white_pelican', kind: 'birds', name: 'Great white pelican', size: 2.8, level: 2, where: 'the lagoons at Bot River and Klein River', special: 'Soaring in formation' },
   { id: 'greater_flamingo', kind: 'birds', name: 'Greater flamingo', size: 1.5, level: 2, where: 'the shallows of the Bot River lagoon', special: 'Taking to the air' },
-  { id: 'blue_crane', kind: 'birds', name: 'Blue crane', size: 1.2, level: 3, where: 'the pale stubble fields behind Agulhas and Arniston', special: 'Dancing' },
+  { id: 'blue_crane', kind: 'birds', name: 'Blue crane', size: 1.2, level: 3, where: 'the stubble fields near Stellenbosch and Caledon, and behind Agulhas and Arniston', special: 'Dancing' },
   { id: 'clarence_drive', kind: 'places', name: 'Clarence Drive', size: 260, level: 1, where: 'between Gordon\'s Bay and Rooiels' },
   { id: 'hangklip_light', kind: 'places', name: 'Cape Hangklip lighthouse', size: 24, level: 2, where: 'the south-western corner of the Kogelberg' },
   { id: 'old_harbour', kind: 'places', name: 'Hermanus Old Harbour', size: 90, level: 1, where: 'the cliffs below the town of Hermanus' },

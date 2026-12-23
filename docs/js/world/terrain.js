@@ -6,6 +6,7 @@
 import * as THREE from 'three';
 import { quality, clamp, lerp } from '../shared.js';
 import { surfaceMaterial, blank } from './surface.js';
+import { createBaker } from './bake.js';
 
 const S0 = 4096, S1 = 1024, S2 = 256, G = 129, DATA = new URL('../../data/', import.meta.url).href;
 const key = (i, j) => i + '_' + j;
@@ -43,8 +44,15 @@ export async function createTerrain({ scene, camera, view }) {
   const parseH = b => { const n = G * G; return { h: undelta16(new Int16Array(b.buffer, 0, n)), hz: [0, 1, 2].map(i => undelta8(b.subarray(n * 2 + n * i, n * 3 + n * i))), s: undelta8(b.subarray(n * 5, n * 6)) }; };
   function toCard(r) {
     const t = new THREE.Texture(r.bmp); t.flipY = false; t.generateMipmaps = r.kind !== 'x'; t.minFilter = t.generateMipmaps ? THREE.LinearMipmapLinearFilter : THREE.LinearFilter; t.magFilter = THREE.LinearFilter; t.anisotropy = r.kind === 'x' ? 1 : aniso; t.premultiplyAlpha = false; t.needsUpdate = true;
-    t.userData.w = r.bmp.width; view.renderer.initTexture(t); r.bmp.close?.(); r.bmp = null; r.tex = t; r.t = performance.now();
+    t.userData.w = r.bmp.width; if (r.kind === 'c' || r.kind === 'x') arrived(r); view.renderer.initTexture(t); r.bmp.close?.(); r.bmp = null; r.tex = t; r.t = performance.now();
   }
+
+  // ---- pictures made from the pictures (bake.js): done again when a neighbour arrives, one per frame ----
+  const baker = createBaker(view.renderer), NEAR = [5000, 7000, 9000][L], soon = new Set(), P9 = new Array(9); let far = null;
+  const around = (kind, i, j) => { for (let k = 0; k < 9; k++) P9[k] = store.get(kind + '/' + key(i + k % 3 - 1, j + (k / 3 | 0) - 1))?.tex || null; return P9; };
+  function arrived(r) { if (!r.id) return; const [i, j] = k_(r).split('_').map(Number); for (let b = -1; b < 2; b++) for (let a = -1; a < 2; a++) { const q = store.get(r.kind + '/' + key(i + a, j + b)); if (q && (q.tex || q === r) && (r.kind === 'c' || q.baked)) soon.add(q); } }
+  function bake() { let r = null; for (const q of soon) if (!r || !q.baked && r.baked || !q.baked === !r.baked && q.urgency < r.urgency) r = q; if (!r) return; soon.delete(r); if (!r.tex || store.get(r.id) !== r) return; const [i, j] = k_(r).split('_').map(Number), T = farUV(i * S0, j * S0, S0);
+    r.baked = r.kind === 'x' ? baker.shore(i, j, around('x', i, j), far.aux, T, r.baked) : baker.water(around('c', i, j), far.tex, T, r.tex.userData.w, r.baked); }
 
   // ---- shapes ----
   const topo = new Map();
@@ -64,12 +72,14 @@ export async function createTerrain({ scene, camera, view }) {
     const c = new THREE.Vector3(size / 2, (lo + hi) / 2, size / 2); g.boundingSphere = new THREE.Sphere(c, Math.hypot(size * .7072, (hi - lo) / 2 + 40)); g.boundingBox = new THREE.Box3(new THREE.Vector3(0, lo, 0), new THREE.Vector3(size, hi, size)); return g;
   }
   const bil = (a, fx, fy, n = G) => { fx = clamp(fx, 0, n - 1.0001); fy = clamp(fy, 0, n - 1.0001); const x = fx | 0, y = fy | 0, u = fx - x, v = fy - y, i = y * n + x; return (a[i] * (1 - u) + a[i + 1] * u) * (1 - v) + (a[i + n] * (1 - u) + a[i + n + 1] * u) * v; };
+  // In the sun's depth map the ground lies a little lower than it is. A low sun rakes over it and it would speckle itself with shadow; what stands on it is not affected
+  const casts = new THREE.MeshDepthMaterial({ depthPacking: THREE.RGBADepthPacking }); casts.onBeforeCompile = s => { s.uniforms.uLower = view.groundSink; s.vertexShader = 'uniform float uLower;\n' + s.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\ntransformed.y -= uLower + 1.6 * smoothstep(6., 3., transformed.y);'); };
   const flat = () => 0, noHz = (x, y, o) => { o[0] = o[1] = o[2] = 0; };
 
-  function make(size, x, z, geo, order) { const m = new THREE.Mesh(geo, surfaceMaterial()); m.material.uniforms.uSize.value = size; m.position.set(x, 0, z); m.updateMatrixWorld(); m.matrixAutoUpdate = false; m.receiveShadow = true; m.castShadow = false; m.renderOrder = order; group.add(m); return m; }
+  function make(size, x, z, geo, order) { const m = new THREE.Mesh(geo, surfaceMaterial()); m.material.uniforms.uSize.value = size; m.position.set(x, 0, z); m.updateMatrixWorld(); m.matrixAutoUpdate = false; m.receiveShadow = true; m.castShadow = false; m.customDepthMaterial = casts; m.renderOrder = order; group.add(m); return m; }
 
   // ---- the far sheet ----
-  const farI = index.far; let far = null;
+  const farI = index.far;
   {
     const [b, bmp, bx] = await Promise.all([bytes('far.bin'), picture('far.webp'), picture('farx.webp')]), { w, h, step, x0, z0 } = farI, n = w * h, H = undelta16(new Int16Array(b.buffer, 0, n)), hz = [0, 1, 2].map(i => undelta8(b.subarray(n * 2 + n * i, n * 3 + n * i)));
     const r = { bmp, kind: 'c' }, rx = { bmp: bx, kind: 'x' }; toCard(r); toCard(rx); const cut = 32, W = (w - 1) * step, D = (h - 1) * step; far = { tex: r.tex, aux: rx.tex, H, hz, meshes: [] };
@@ -111,7 +121,7 @@ export async function createTerrain({ scene, camera, view }) {
   const wanted = new Set(); let made = 0;
   function want(level, i, j, d) {
     const id = level + ':' + i + '_' + j, size = [S0, S1, S2][level]; wanted.add(id); let t = tiles.get(id); const det = level === 0 ? (d < 5000 ? 0 : d < 10000 ? 1 : 2) + (L === 0 ? 1 : 0) : level === 1 ? (d < 1500 ? 0 : 1) : 0;
-    if (level === 0) { if (has.h.has(key(i, j))) get('h', key(i, j), d - 3000, 'bin'); if (has.c.has(key(i, j))) { get('c', key(i, j), d, 'webp'); get('x', key(i, j), d, 'webp'); } }
+    if (level === 0) { if (has.h.has(key(i, j))) get('h', key(i, j), d - 3000, 'bin'); if (has.c.has(key(i, j))) { get('c', key(i, j), d, 'webp'); const x = get('x', key(i, j), d, 'webp'); if (x.tex) { if (d < NEAR) { if (!x.baked) soon.add(x); } else if (x.baked && d > NEAR + 3000) { x.baked.dispose(); x.baked = null; } } } }
     if (level === 1) { if (has.g?.has(key(i, j))) get('g', key(i, j), d - 200, 'webp'); if (has.f.has(key(i, j))) get('f', key(i, j), d - 1000, 'bin'); if (photos && has.f.has(key(i, j))) get('a', key(i, j), d + 200, 'webp'); }
     if (level === 2 && photos) get('b', key(i, j), d + 300, 'webp');
     if ((!t || t.det !== det) && made < 2) { const n = build(level, i, j, det); if (n) { made++; if (t) { group.remove(t.mesh); t.mesh.geometry.dispose(); t.mesh.material.dispose(); } n.born = t?.born ?? performance.now(); tiles.set(id, t = n); } }
@@ -120,7 +130,8 @@ export async function createTerrain({ scene, camera, view }) {
   function paint(t) { // give the tile the best pictures there are
     const u = t.mesh.material.uniforms, I = Math.floor((t.x + 1) / S0), J = Math.floor((t.z + 1) / S0), pk = key(I, J), s = t.size / S0, ox = (t.x - I * S0) / S0, oz = (t.z - J * S0) / S0, c = store.get('c/' + pk), x = store.get('x/' + pk); if (c) c.used = stamp; if (x) x.used = stamp; const hh = store.get('h/' + pk); if (hh) hh.used = stamp;
     if (c?.tex) { u.tB.value = c.tex; u.uTB.value.set(s, s, ox, oz); } else { u.tB.value = far.tex; u.uTB.value.set(...farUV(t.x, t.z, t.size)); }
-    if (x?.tex) { u.tAux.value = x.tex; u.uTX.value.set(s, s, ox, oz); u.uOpen.value = 0; } else if (has.c.has(pk)) { u.tAux.value = far.aux; u.uTX.value.set(...farUV(t.x, t.z, t.size)); u.uOpen.value = 0; } else u.uOpen.value = 1;
+    if (c?.baked) { const [k, o] = baker.waterT; u.tBody.value = c.baked.texture; u.uTW.value.set(s * k, s * k, ox * k + o, oz * k + o); u.uBody.value = 1; } else u.uBody.value = 0;
+    if (x?.baked) { const [k, o] = baker.shoreT; u.tAux.value = x.baked.texture; u.uTX.value.set(s * k, s * k, ox * k + o, oz * k + o); u.uOpen.value = 0; } else if (x?.tex) { u.tAux.value = x.tex; u.uTX.value.set(s, s, ox, oz); u.uOpen.value = 0; } else if (has.c.has(pk)) { u.tAux.value = far.aux; u.uTX.value.set(...farUV(t.x, t.z, t.size)); u.uOpen.value = 0; } else u.uOpen.value = 1;
     if (t.level) { const i = Math.floor((t.x + 1) / S1), j = Math.floor((t.z + 1) / S1), q = store.get('g/' + key(i, j)); if (q) q.used = stamp; if (q?.tex) { u.tG.value = q.tex; u.uTG.value.set(t.size / S1, t.size / S1, (t.x - i * S1) / S1, (t.z - j * S1) / S1); u.uPaint.value = 1; } else u.uPaint.value = 0; }
     let a = null, T = null; if (t.level === 2) { a = store.get('b/' + key(t.i, t.j)); T = [1, 1, 0, 0]; } if (t.level && !a?.tex) { const i = Math.floor((t.x + 1) / S1), j = Math.floor((t.z + 1) / S1), q = store.get('a/' + key(i, j)); if (q) { q.used = stamp; a = q; T = [t.size / S1, t.size / S1, (t.x - i * S1) / S1, (t.z - j * S1) / S1]; } }
     if (a?.tex) { u.tA.value = a.tex; u.uTA.value.set(...T); u.uFine.value = 1; u.uBlur.value = Math.log2(90 * a.tex.userData.w / (a.kind === 'b' ? S2 : S1)); u.uRes.value = Math.log2(90 * (c?.tex ? c.tex.userData.w / S0 : 1 / 64));  u.uMix.value = clamp((performance.now() - a.t) / 700); } else u.uFine.value = 0;
@@ -139,10 +150,10 @@ export async function createTerrain({ scene, camera, view }) {
     }
     for (const [id, t] of tiles) if (!wanted.has(id)) { group.remove(t.mesh); t.mesh.geometry.dispose(); t.mesh.material.dispose(); tiles.delete(id); }
     if (ready.length) { ready.sort((a, b) => a.urgency - b.urgency); const n = zoom > 1.5 ? 1 : 2; for (let k = 0; k < n && ready.length; k++) toCard(ready.shift()); }
-    if (++tick % 60 === 0) { const keep = [150, 260, 420][L]; if (store.size > keep) for (const [id, r] of [...store].sort((a, b) => a[1].used - b[1].used)) { if (store.size <= keep || stamp - r.used < 200) break; if (r.wait || (!r.tex && !r.data)) continue; r.tex?.dispose(); store.delete(id); } }
+    bake(); if (++tick % 60 === 0) { const keep = [150, 260, 420][L]; if (store.size > keep) for (const [id, r] of [...store].sort((a, b) => a[1].used - b[1].used)) { if (store.size <= keep || stamp - r.used < 200) break; if (r.wait || (!r.tex && !r.data)) continue; r.tex?.dispose(); r.baked?.dispose(); store.delete(id); } }
     pump();
   }
   // resolves when everything around the camera has arrived (used before the first picture, and by tests)
-  async function settle(ms = 20000, progress) { await Promise.race([first, new Promise(r => setTimeout(r, 2500))]); const end = performance.now() + ms; let calm = 0, most = 1; while (performance.now() < end) { update(0); const left = queue.length + flying + ready.length; most = Math.max(most, left); progress?.(1 - left / most); if (!left && !made) { if (++calm > 3) return true; } else calm = 0; await new Promise(r => setTimeout(r, 8)); } return false; }
-  return { group, update, has, S1, get photos() { return photos; }, settle, heightAt, shoreAt, index, get busy() { return queue.length + flying + ready.length; }, get stats() { return { tiles: tiles.size, files: store.size, queue: queue.length, flying }; }, bytes, tileAt: (x, z) => fine(Math.floor(x / S1), Math.floor(z / S1)), pictureOf(i, j) { return store.get('a/' + key(i, j))?.tex || null; } };
+  async function settle(ms = 20000, progress) { await Promise.race([first, new Promise(r => setTimeout(r, 2500))]); const end = performance.now() + ms; let calm = 0, most = 1; while (performance.now() < end) { update(0); const left = queue.length + flying + ready.length + soon.size; most = Math.max(most, left); progress?.(1 - left / most); if (!left && !made) { if (++calm > 3) return true; } else calm = 0; await new Promise(r => setTimeout(r, 8)); } return false; }
+  return { group, update, has, S1, get photos() { return photos; }, settle, heightAt, shoreAt, index, get busy() { return queue.length + flying + ready.length + soon.size; }, get stats() { return { tiles: tiles.size, files: store.size, queue: queue.length, flying }; }, bytes, tileAt: (x, z) => fine(Math.floor(x / S1), Math.floor(z / S1)), pictureOf(i, j) { return store.get('a/' + key(i, j))?.tex || null; } };
 }

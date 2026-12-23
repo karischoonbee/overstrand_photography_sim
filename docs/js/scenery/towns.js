@@ -8,7 +8,7 @@ import { SEA_GLSL, seaUniforms } from '../world/sea.js';
 import { HORIZON_GLSL, blank } from '../world/surface.js';
 
 const S = 1024, key = (i, j) => i + '_' + j, NB = 8, BS = S / NB; // tiles are drawn in 8 x 8 blocks of 128 m
-const WALL = 0, ROOF = 1, TRIM = 2, STONE = 3, WOOD = 4, GLASS = 5, FLAT = 6;
+const WALL = 0, ROOF = 1, TRIM = 2, STONE = 3, WOOD = 4, GLASS = 5, FLAT = 6, LAWN = 7, POOL = 8;
 
 // ---- light and photograph, shared with scatter.js ----
 // The picture and the light are those of world/surface.js, so that a roof or a tree sits in the ground it stands on.
@@ -20,6 +20,7 @@ vec3 photoAt(vec2 uv, float lod) { vec3 w0 = linA(textureLod(tB, uv * uTB.xy + u
   return mix(w0, w1 * min(a0 / a1, vec3(5.)), uMix); }
 `;
 export const photoUniforms = () => ({ tA: { value: blank() }, tB: { value: blank() }, uTA: { value: new THREE.Vector4(1, 1, 0, 0) }, uTB: { value: new THREE.Vector4(1, 1, 0, 0) }, uMix: { value: 0 }, uFine: { value: 0 }, uBlur: { value: 6 }, uRes: { value: 0 } });
+const paintUniforms = () => ({ tG: { value: blank() }, uTG: { value: new THREE.Vector4(1, 1, 0, 0) }, uPaint: { value: 0 } }); // roads, as surface.js knows them
 export const PHOTO_KEYS = ['tA', 'tB', 'uTA', 'uTB', 'uMix', 'uFine', 'uBlur', 'uRes'];
 export const lightUniforms = () => ({ ...THREE.UniformsUtils.clone(THREE.UniformsLib.lights), fogDensity: { value: null }, fogColor: { value: new THREE.Color() }, ...seaUniforms() });
 
@@ -33,16 +34,17 @@ ${PHOTO_GLSL}
 void main() {
   vec3 objectNormal = normal, transformedNormal = normalMatrix * normal; vN = normal; vU = aUV; vA = aA; vC = aC; vP = position; vCol = vec3(0.);
   vec2 q = position.xz / ${S}.; vHz = mix(mix(uHz[0], uHz[1], q.x), mix(uHz[2], uHz[3], q.x), q.y);
-  if (aA.x > .5 && aA.x < 1.5 || aA.x > 5.5) { // a roof: the middle of the roof in the picture, not its edges, where trees and shadows lean in
+  if (aA.x > .5 && aA.x < 1.5 || aA.x > 5.5 && aA.x < 6.5) { // a roof: the middle of the roof in the picture, not its edges, where trees and shadows lean in
     vec2 c = aC.xy * .1 / ${S}., h = aC.zw * .1 / ${S}., p = vec2(-h.y, h.x) * .35; vec3 s = photoAt(c, 1.) + photoAt(c + h * .5, 1.) + photoAt(c - h * .5, 1.) + photoAt(c + p, 1.) + photoAt(c - p, 1.); vCol = s * .2; }
   vec4 worldPosition = modelMatrix * vec4(position, 1.); vec2 far = worldPosition.xz - cameraPosition.xz; worldPosition.y -= dot(far, far) / 14.8e6;
   vec4 mvPosition = viewMatrix * worldPosition; gl_Position = projectionMatrix * mvPosition; vRel = worldPosition.xyz - cameraPosition;
+  if (aA.x > 6.5) { vec4 z = projectionMatrix * viewMatrix * vec4(cameraPosition + vRel * (1. - (aA.x > 7.5 ? 1.5 : 1.1) / max(length(vRel), 6.)), 1.); gl_Position.z = z.z / z.w * gl_Position.w; } // lawns and pools lie on the ground as it is drawn
   #include <shadowmap_vertex>
   #include <fog_vertex>
 }`;
 const FRAG = /* glsl */`
 uniform vec4 fogDensity[6]; uniform vec3 fogColor;
-varying vec3 vRel, vN, vCol, vP, vHz; varying vec2 vU; flat varying vec4 vA, vC; uniform float uShow, uFine, uMix;
+varying vec3 vRel, vN, vCol, vP, vHz; varying vec2 vU; flat varying vec4 vA, vC; uniform float uShow, uFine, uMix, uPaint; uniform sampler2D tG; uniform vec4 uTG;
 #include <common>
 #include <packing>
 #include <lights_pars_begin>
@@ -56,12 +58,16 @@ float bx(float x, float c, float h, float w) { return clamp((min(x + w * .5, c +
 float box(vec2 p, vec2 c, vec2 h, vec2 w) { return bx(p.x, c.x, h.x, w.x) * bx(p.y, c.y, h.y, w.y); }
 float saw(float x, float w) { return mix(fract(x), .5, clamp(w * 2. - .3, 0., 1.)); }
 void main() {
-  if (uShow < 1. && fract(52.9829189 * fract(dot(gl_FragCoord.xy, vec2(.06711056, .00583715)))) > uShow) discard;
+  if (vA.x > 6.5 && uPaint > .5) { vec2 rd = textureLod(tG, vP.xz / 1024. * uTG.xy + uTG.zw, 0.).rg; if (max(rd.r, rd.g) > .16) discard; } // no lawn on a road
   float dist = length(vRel); vec3 V = -vRel / dist, N = normalize(vN); float kind = floor(vA.x + .5), seed = vA.y * .713 + 3.1, style = floor(vA.z + .5), px = uPixel * dist;
   vec3 al = vec3(.5), n = N, glow = vec3(0.); float ao = 1., gloss = 0., glassy = 0.; vec2 w = max(fwidth(vU), vec2(.004)); vec2 T = normalize(vec2(N.z, -N.x) + 1e-5); // T: along the wall
   vec4 g1 = texture2D(tGrain, vU / 5.3 + seed), g2 = texture2D(tGrain, vU / .83 + seed);
   float direct = max(dot(N, uSunDir), 0.);
-  vec3 roofC = vCol; if (uFine * uMix < 1.) { float p = h1(seed * 5.7); vec3 c = p < .34 ? vec3(.17, .16, .155) : p < .52 ? vec3(.085, .085, .09) : p < .74 ? vec3(.27, .13, .085) : p < .82 ? vec3(.10, .15, .115) : p < .92 ? vec3(.40, .39, .37) : vec3(.23, .19, .15); roofC = mix(mix(vCol, c * (.85 + .3 * h1(seed * 2.9)), .8), vCol, uFine * uMix); } // no aerial photograph: colours that roofs have here
+  vec3 roofC = vCol; if (uFine * uMix < 1.) { float p = h1(seed * 5.7); vec3 c;
+    if (kind > 5.5) c = p < .45 ? vec3(.42, .41, .39) : p < .75 ? vec3(.29, .285, .28) : vec3(.36, .31, .25);                                                                   // flat: gravel, screed, paint
+    else if (style < .5) c = p < .24 ? vec3(.33, .145, .085) : p < .36 ? vec3(.40, .22, .13) : p < .50 ? vec3(.20, .115, .085) : p < .72 ? vec3(.15, .145, .145) : p < .88 ? vec3(.085, .085, .092) : vec3(.27, .23, .185); // tiles: terracotta, clay, brown, grey, charcoal, sand
+    else c = p < .26 ? vec3(.36, .365, .36) : p < .46 ? vec3(.12, .125, .135) : p < .58 ? vec3(.52, .515, .49) : p < .70 ? vec3(.24, .075, .055) : p < .82 ? vec3(.085, .15, .115) : p < .91 ? vec3(.17, .22, .27) : vec3(.29, .25, .20); // sheet iron: bare, charcoal, white, red, green, blue-grey, stone
+    roofC = mix(mix(vCol, c * (.85 + .3 * h1(seed * 2.9)), .8), vCol, uFine * uMix); } // no aerial photograph: colours that roofs have here
   if (kind < .5) { // ---- wall: vC = length, height of the eaves (dm), how much it faces the sea (0..1000), storey count ----
     float L = vC.x * .1, H = vC.y * .1, sea = vC.z * .001; float pal = h1(seed * 1.7);
     vec3 paint = pal < .52 ? vec3(.50, .495, .48) : pal < .66 ? vec3(.47, .43, .35) : pal < .76 ? vec3(.40, .36, .29) : pal < .85 ? vec3(.33, .335, .33) : pal < .91 ? vec3(.42, .31, .20) : vec3(.27, .26, .24);
@@ -113,13 +119,17 @@ void main() {
   else if (kind < 2.5) { al = style > .5 ? vec3(.16, .15, .15) : vec3(.50, .495, .475); }
   else if (kind < 3.5) { al = h1(seed) < .5 ? vec3(.48, .47, .44) : vec3(.29, .16, .11); al *= .85 + .3 * g2.r; }
   else if (kind < 4.5) { al = vec3(.20, .14, .09) * (.7 + .6 * texture2D(tGrain, vec2(vU.x / .1, vU.y / 2.) + seed).b); }
+  else if (kind > 7.5) { float rim = min(min(vU.x, vC.x * .1 - vU.x), min(vU.y, vC.y * .1 - vU.y)), inn = smoothstep(.75 - w.x, .75 + w.x, rim); // a pool and its paving
+    vec3 pave = (h1(seed) < .5 ? vec3(.44, .40, .34) : vec3(.36, .22, .16)) * (.85 + .3 * g2.r), water = mix(vec3(.05, .27, .33), vec3(.10, .40, .44), smoothstep(2.4, .8, rim)) * (.92 + .16 * g2.g); al = mix(pave, water, inn); if (inn > .5) { vec3 R = reflect(-V, normalize(N + vec3(g2.r - .5, 0., g2.g - .5) * .05)); glow = (.03 + .9 * pow(1. - max(dot(V, N), 0.), 5.)) * skyAt(vec3(R.x, abs(R.y) + .02, R.z), fogDensity); } }
+  else if (kind > 6.5) { float rim = min(min(vU.x, vC.x * .1 - vU.x), min(vU.y, vC.y * .1 - vU.y)) + (g1.r - .5) * 1.4, bed = smoothstep(1.3, .7, rim); // kikuyu, dry in patches, with a bed of shrubs round it
+    al = mix(vec3(.085, .125, .040), vec3(.20, .185, .085), clamp(h1(seed * 3.9) * .9 + (g1.g - .4) * .9, 0., 1.)) * (.85 + .3 * g2.r); al = mix(al, mix(vec3(.035, .050, .022), vec3(.10, .085, .055), smoothstep(.45, .62, g2.g)), bed); if (rim < .22) discard; }
   else { al = vec3(.10, .13, .13); vec3 R = reflect(-V, N); glow = (.06 + .94 * pow(1. - max(dot(V, N), 0.), 5.)) * skyAt(vec3(R.x, abs(R.y), R.z), fogDensity); }
   float shade = mountainShade(vHz) * getShadowMask();
   vec3 ground = uSunColor * max(uSunDir.y, 0.) * vec3(.26, .24, .19) + uSkyColor * vec3(.16, .16, .14);
   vec3 col = al * (uSunColor * shade * (direct * .86 + max(dot(N, normalize(uSunDir + vec3(0., .6, 0.))), 0.) * .08) + (uSkyColor * (.55 + .45 * N.y) + ground * (.5 - .5 * N.y)) * ao);
   if (gloss > 0. && kind > .5) { vec3 H = normalize(V + uSunDir); col += uSunColor * shade * pow(max(dot(n, H), 0.), 60.) * gloss * .9; }
   col += glow * mix(.55, 1., shade);
-  gl_FragColor = vec4(col, 1.);
+  gl_FragColor = vec4(col, uShow);
   { vec4 a = atmosphere(cameraPosition, vRel, fogDensity); gl_FragColor.rgb = mix(gl_FragColor.rgb, a.rgb, a.a); }
 }`;
 
@@ -168,8 +178,8 @@ export async function create(ctx) {
   import('./landmarks.js').then(m => { keepOut = (m.KEEP_OUT || []).map(c => Array.isArray(c) ? { x: c[0], z: c[1], r: c[2] } : c); }).catch(() => {}).finally(() => { ready = true; });
   for (const k of terrain.index.o || []) KEEP.add(k); terrain.bytes('m/index.bin').then(b => { info = JSON.parse(new TextDecoder().decode(b)); for (const k of info.tiles) { more.add(k); KEEP.add(k); } known = [...KEEP].map(k => k.split('_').map(Number)); }).catch(e => { console.warn('towns: only OpenStreetMap houses', e.message); info = { roads: [], vines: [] }; });
   let known = [...KEEP].map(k => k.split('_').map(Number)); const group = new THREE.Group(); group.name = 'towns'; scene.add(group);
-  const tiles = new Map(), base = new THREE.ShaderMaterial({ vertexShader: VERT, fragmentShader: FRAG, lights: true, fog: true, uniforms: { ...lightUniforms(), ...photoUniforms(), uShow: { value: 0 }, uHz: { value: [0, 1, 2, 3].map(() => new THREE.Vector3()) } } });
-  const material = () => { const m = base.clone(), u = m.uniforms; Object.assign(u, seaUniforms(), photoUniforms()); return m; };
+  const tiles = new Map(), base = new THREE.ShaderMaterial({ vertexShader: VERT, fragmentShader: FRAG, lights: true, fog: true, blending: THREE.CustomBlending, blendSrc: THREE.SrcAlphaFactor, blendDst: THREE.OneMinusSrcAlphaFactor, blendSrcAlpha: THREE.ZeroFactor, blendDstAlpha: THREE.OneFactor, uniforms: { ...lightUniforms(), ...photoUniforms(), ...paintUniforms(), uShow: { value: 0 }, uHz: { value: [0, 1, 2, 3].map(() => new THREE.Vector3()) } } });
+  const material = () => { const m = base.clone(), u = m.uniforms; Object.assign(u, seaUniforms(), photoUniforms(), paintUniforms()); return m; };
   ctx.view.warm?.(new THREE.Mesh(new THREE.BufferGeometry().setAttribute('position', new THREE.BufferAttribute(new Float32Array(9), 3)), base));
 
   // ---- loading ----
@@ -208,14 +218,14 @@ export async function create(ctx) {
     const { P } = h, sd = hash2(X + (h.cx * 10 | 0), Z + (h.cz * 10 | 0)), r = k => hash2((sd * 1e6 | 0) + k * 131, 7), seed = sd * 255 | 0, A = Math.abs(area2(P)) / 2; K.part = 0;
     let lo = 1e9, hi = -1e9; for (const p of P) { const y = terrain.heightAt(X + p[0], Z + p[1]); lo = Math.min(lo, y); hi = Math.max(hi, y); } const drop = hi - lo, floor = Math.min(lo + drop * .6 + .22, lo + 2.6); h.y = floor; if (lo < .7 || drop > 7) return floor; // the outline hangs over the sea or a cliff: leave it to the photograph
     // the frame: along the longest side
-    const type = h.type === 0 && A > 420 && town && X + h.cx < -57000 && terrain.shoreAt(X + h.cx, Z + h.cz) < 170 ? 2 : h.type; // the flats along the beach front of Strand
+    const type = h.type === 0 && A > 420 && town && X + h.cx < -57000 && Z + h.cz > -36000 && terrain.shoreAt(X + h.cx, Z + h.cz) < 170 ? 2 : A > 2500 && (t.dens[clamp(h.cz / 32 | 0, 0, 31) * 32 + clamp(h.cx / 32 | 0, 0, 31)] < 60 || h.type === 0 || Z < -36000) ? 1 : h.type; // the flats along the beach front of Strand; packing sheds and plant tunnels in the fields
     let bi = 0, bl = 0; for (let i = 0; i < P.length; i++) { const a = P[i], b = P[(i + 1) % P.length], l = Math.hypot(b[0] - a[0], b[1] - a[1]); if (l > bl) { bl = l; bi = i; } } let ax = (P[(bi + 1) % P.length][0] - P[bi][0]) / (bl || 1), az = (P[(bi + 1) % P.length][1] - P[bi][1]) / (bl || 1); const bx = -az, bz = ax;
     const Q = P.map(p => { const x = p[0] - h.cx, z = p[1] - h.cz; return [x * ax + z * az, x * bx + z * bz]; }); let D = rects(Q);
     // what sort of house
     const dens = t.dens[clamp(h.cz / 32 | 0, 0, 31) * 32 + clamp(h.cx / 32 | 0, 0, 31)], cottage = Math.hypot(X + h.cx - KB.x, Z + h.cz - KB.z) < 330 && A < 220, tiny = A < 62 && dens > 150, shed = A < 34;
     let st = 1, style = 0, roof = 0, t0 = .42; const f = r(1);
     if (type === 2) { style = 4; st = h.dm >= 90 ? Math.min(16, Math.round(h.dm / 30)) : A > 500 ? 3 + f * 3 | 0 : 2 + f * 2 | 0; } else if (type === 1) style = 3; else if (cottage) style = 2; else if (r(2) < (town ? .30 : .12)) style = 1;
-    if (type === 0) st = tiny || shed || cottage ? 1 : A > 900 ? (r(3) < .5 ? 2 : 1) : r(3) < (A > 260 ? .55 : A > 160 ? .36 : A > 100 ? .16 : .04) ? 2 : 1; const H = type === 1 ? (A > 500 ? 5.4 : 3.6) : type === 3 ? 4.6 : tiny || shed ? 2.35 : cottage ? 2.45 : st * 2.75 + .12;
+    if (type === 0) st = tiny || shed || cottage ? 1 : A > 900 ? (r(3) < .5 ? 2 : 1) : r(3) < (A > 260 ? .55 : A > 160 ? .36 : A > 100 ? .16 : .04) ? 2 : 1; const H = type === 1 ? (A > 2500 ? 4.4 : A > 500 ? 5.4 : 3.6) : type === 3 ? 4.6 : tiny || shed ? 2.35 : cottage ? 2.45 : st * 2.75 + .12;
     let flat = type === 2 && f < .75 || type === 0 && !cottage && (A > 1500 ? f < .5 : tiny ? f < .15 : f < (st > 1 ? .24 : .10)); if (type === 1 && f < .3) flat = true; if (!D) flat = true;
     if (cottage) { roof = r(4) < .72 ? 2 : 1; t0 = roof === 2 ? .95 : .6; } else if (type === 1) { roof = 1; t0 = .22; } else if (tiny || shed) { roof = 1; t0 = .24; } else if (type === 3) { roof = r(4) < .5 ? 0 : 1; t0 = .95; } else { roof = r(4) < (town ? .78 : .55) ? 0 : 1; t0 = roof ? (r(5) < .4 ? .20 : .62) : .38 + r(5) * .16; if (!town && r(6) < .035) { roof = 2; t0 = .95; } }
     const hipped = type === 0 && !cottage && !tiny && roof !== 2 && r(7) < .5 || roof === 2 && !cottage, eave = floor + H, over = flat ? 0 : cottage ? .22 : shed || tiny ? .18 : .5;
@@ -246,8 +256,22 @@ export async function create(ctx) {
           if (deck) { K.mat(TRIM, seed, 0); K.box(cx + nx * d / 2, y1 - .16, cz + nz * d / 2, dx * hl, dz * hl, nx * d / 2, nz * d / 2, .2, 63); K.mat(GLASS, seed, 0); K.box(cx + nx * (d - .06), y1 + .04, cz + nz * (d - .06), dx * hl, dz * hl, nx * .02, nz * .02, .95, 31); }
           else { K.mat(ROOF, seed, 1, h.cx * 10, h.cz * 10, ax * bl * 4, az * bl * 4); K.face([e(-1, d, y2), e(1, d, y2), e(1, 0, y1), e(-1, 0, y1)].reverse(), [[-hl * l, 0], [hl * l, 0], [hl * l, d], [-hl * l, d]]); K.mat(TRIM, seed, 0); K.face([e(-1, d, y2 - .16), e(1, d, y2 - .16), e(1, d, y2), e(-1, d, y2)].reverse(), [[0, 0], [0, 1], [1, 1], [1, 0]]); K.face([e(-1, d, y2 - .02), e(1, d, y2 - .02), e(1, 0, y1 - .02), e(-1, 0, y1 - .02)], [[0, 0], [0, 1], [1, 1], [1, 0]]); }
           const n = Math.max(2, Math.round(hl * 2 * l / 3.2) + 1); K.mat(cottage || r(21) < .6 ? TRIM : WOOD, seed, 0); for (let k = 0; k < n; k++) { const s = -1 + 2 * (k + (k ? k === n - 1 ? -.03 : 0 : .03)) / (n - 1), p = e(s, d - .14, 0), w = cottage ? .16 : .08; K.box(p[0], y0, p[2], dx / l * w, dz / l * w, nx * w, nz * w, y2 - .12 - y0, 15); } K.mat(STONE, seed, 0); K.box(cx + nx * d / 2, y0, cz + nz * d / 2, dx * (hl + .01), dz * (hl + .01), nx * (d / 2 + .1), nz * (d / 2 + .1), floor - .06 - y0, 31); } } }
+    if (type === 0 && !tiny && !shed && drop < 3) garden(K, t, h, X, Z, { W, A, r, seed, town, cottage, dens });
     if (type === 3 && main && A > 180) { K.part = 0; const m = main, p = m.at(m.hu + 1.2, 0, 0), w = 1.7, hh = H + 6.5; K.mat(WALL, seed, 2, 34, hh * 10, 0, 0); K.box(p[0], y0, p[2], m.dx * w, m.dz * w, -m.dz * w, m.dx * w, floor - y0 + hh, 15); pitched(K, p[0], p[2], m.dx, m.dz, w, w, floor + hh, 2.4, true, .2, 1, seed, null, TRIM); }
     K.part = 0; return peak;
+  }
+
+  // what lies round a house: a lawn with its bed, a pool with the bigger ones, a white or brick wall along the street side
+  function garden(K, t, h, X, Z, { W, A, r, seed, town, cottage, dens }) {
+    const free = (x, z) => { const i = x / 4 | 0, j = z / 4 | 0; return x > 1 && z > 1 && x < S - 1 && z < S - 1 && !t.mask[j * 256 + i] && terrain.shoreAt(X + x, Z + z) > 26; }, G = (x, z) => terrain.heightAt(X + x, Z + z); K.part = 1; let wet = false;
+    const E = W.map((a, i) => { const b = W[(i + 1) % W.length]; return [Math.hypot(b[0] - a[0], b[1] - a[1]), i]; }).filter(e => e[0] > 5.5).sort((a, b) => b[0] - a[0]).slice(0, 4); let n = 0;
+    for (const [l, i] of E) { if (n > 1) break; const a = W[i], b = W[(i + 1) % W.length], ux = (b[0] - a[0]) / l, uz = (b[1] - a[1]) / l, nx = uz, nz = -ux, len = Math.min(l + 3, 17), d = cottage ? 3.2 : 4.6 + r(30 + i) * 3, cx = (a[0] + b[0]) / 2, cz = (a[1] + b[1]) / 2, at = (u, v) => [cx + ux * u + nx * v, cz + uz * u + nz * v];
+      const o0 = .4, clear = [[-.5, 1], [0, 1], [.5, 1], [-.5, .5], [0, .5], [.5, .5]].every(([u, v]) => free(...at(u * len, 2.6 + v * d))); if (!clear || r(34 + i) < (cottage ? .5 : .2)) continue;
+      const patch = (kind, u0, u1, v0, v1, lift) => { const q = [[u0, v0], [u0, v1], [u1, v1], [u1, v0]].map(p => at(...p)), y = q.map(p => G(...p) + lift); K.mat(kind, seed, 0, (u1 - u0) * 10, (v1 - v0) * 10); const P = q.map((p, k) => [p[0], y[k], p[1]]), uv = [[0, 0], [0, v1 - v0], [u1 - u0, v1 - v0], [u1 - u0, 0]]; K.face(P, uv); };
+      patch(LAWN, -len / 2, len / 2, o0, o0 + d, .05); n++;
+      if (!wet && A > 125 && len > 9 && d > 5 && r(38) < (town ? .32 : .16)) { wet = true; const u = (r(39) - .5) * (len - 8.5); patch(POOL, u - 3.6, u + 3.6, o0 + d - 4.6, o0 + d - .3, .10); }
+      if (dens > 60 && n === 1 && r(40) < (cottage ? .25 : town ? .8 : .45)) { const hh = cottage ? .8 : 1.1 + .6 * r(41), wall = (p, q) => { const y0 = Math.min(G(...p), G(...q)), y1 = Math.max(G(...p), G(...q)), L2 = Math.hypot(q[0] - p[0], q[1] - p[1]); if (y1 - y0 < 1.6) { K.mat(r(42) < (town ? .35 : .15) ? STONE : TRIM, seed, 0); K.box((p[0] + q[0]) / 2, y0 - .4, (p[1] + q[1]) / 2, (q[0] - p[0]) / 2, (q[1] - p[1]) / 2, -(q[1] - p[1]) / L2 * .11, (q[0] - p[0]) / L2 * .11, y1 - y0 + .4 + hh, 28); } }, e = len / 2 + .3, f = o0 + d + .3; wall(at(-e, f), at(e * .35, f)); wall(at(e * .75, f), at(e, f)); wall(at(-e, 1), at(-e, f)); wall(at(e, f), at(e, 1)); } }
+    K.part = 0;
   }
 
   // ---- every frame ----
@@ -255,6 +279,7 @@ export async function create(ctx) {
   const api = { tiles, group, S, skins, get info() { return info; }, at(x, z) { return tiles.get(key(Math.floor(x / S), Math.floor(z / S))); }, stats: { ms: 0, worst: 0, calls: 0, tris: 0 }, frustum,
     // something in the picture under this place that stands there already, or how built-up it is (0..1)
     blocked(x, z) { const t = api.at(x, z); if (!t?.mask) return false; const i = Math.floor((x / S - t.i) * 256), j = Math.floor((z / S - t.j) * 256); return !!t.mask[j * 256 + i]; }, density(x, z) { const t = api.at(x, z); return t?.dens ? t.dens[Math.floor((z / S - t.j) * 32) * 32 + Math.floor((x / S - t.i) * 32)] / 255 : 0; } };
+  api.reserved = (x, z) => { for (const c of keepOut) { const dx = x - c.x, dz = z - c.z; if (dx * dx + dz * dz < c.r * c.r) return true; } return false; };
   const nearTo = (x, z) => { const p = camera.position, d = Math.hypot(clamp(p.x, x, x + S) - p.x, clamp(p.z, z, z + S) - p.z); if (zoom < 1.5) return d; return Math.min(d, Math.max(Math.hypot(clamp(aim.x, x, x + S) - aim.x, clamp(aim.z, z, z + S) - aim.z) * 3, d / zoom)); };
   let scatter = null; import('./scatter.js').then(m => { scatter = m.createScatter({ ...ctx, towns: api }); api.scatter = scatter; }).catch(e => console.error('scatter', e.stack || e));
   function update(dt, t, env) {
@@ -268,7 +293,7 @@ export async function create(ctx) {
       const X = q.i * S, Z = q.j * S, skin = skins.get(key(q.i, q.j)); let a0 = -1, a1 = 0, b0 = -1, b1 = 0; ball.center.set(X + S / 2, q.mid, Z + S / 2); ball.radius = 740 + q.half;
       if (skin && q.d < far * 1.1 && frustum.intersectsSphere(ball)) for (let b = 0; b < NB * NB; b++) { if (q.first[0][b + 1] === q.first[0][b]) continue; const y = q.y[b], cx = X + (b % NB + .5) * BS, cz = Z + ((b / NB | 0) + .5) * BS, d = Math.hypot(cx - p.x, y - p.y, cz - p.z); if (d > far) continue; ball.center.set(cx, y, cz); ball.radius = 125; if (!frustum.intersectsSphere(ball)) continue; if (a0 < 0) a0 = b; a1 = b + 1; if (d < near + 90) { if (b0 < 0) b0 = b; b1 = b + 1; } }
       q.shell.visible = a0 >= 0; q.trim.visible = b0 >= 0; if (a0 < 0) continue; const s = q.first[0][a0], e = q.first[0][a1]; q.shell.geometry.setDrawRange(s, e - s); calls++; tris += (e - s) / 3; if (b0 >= 0) { const s = q.first[1][b0], e = q.first[1][b1]; q.trim.geometry.setDrawRange(s, e - s); calls++; tris += (e - s) / 3; }
-      if (!q.born) q.born = T0; const u = q.m.uniforms, v = skin.material.uniforms; for (const k of PHOTO_KEYS) { const c = v[k].value; if (c?.isVector4) u[k].value.copy(c); else u[k].value = c; } u.uShow.value = clamp((T0 - q.born) / 600 + .02); if (q.hzOf !== skin) { q.hzOf = skin; const a = skin.geometry.attributes.hz, n = Math.round(skin.geometry.boundingBox.max.x / (skin.geometry.attributes.position.getX(1) || 1)); [0, n, n * (n + 1), n * (n + 2)].forEach((i, k) => u.uHz.value[k].fromBufferAttribute(a, i)); }
+      if (!q.born) q.born = T0; const u = q.m.uniforms, v = skin.material.uniforms; for (const k of PHOTO_KEYS) { const c = v[k].value; if (c?.isVector4) u[k].value.copy(c); else u[k].value = c; } if (v.tG) { u.tG.value = v.tG.value; u.uTG.value.copy(v.uTG.value); u.uPaint.value = v.uPaint.value; } const show = u.uShow.value = clamp((T0 - q.born) / 450 + .05); if (q.show !== show) { q.show = show; const o = show < 1 ? 1 : 0; q.shell.renderOrder = o; q.trim.renderOrder = o + .5; q.shell.castShadow = L > 0 && show > .5; q.trim.castShadow = L > 1 && show > .5; } // blends over the ground, then is solid; no dither if (q.hzOf !== skin) { q.hzOf = skin; const a = skin.geometry.attributes.hz, n = Math.round(skin.geometry.boundingBox.max.x / (skin.geometry.attributes.position.getX(1) || 1)); [0, n, n * (n + 1), n * (n + 2)].forEach((i, k) => u.uHz.value[k].fromBufferAttribute(a, i)); }
     }
     api.stats.calls = calls; api.stats.tris = tris; const ms = performance.now() - T0; api.stats.ms += (ms - api.stats.ms) * .05; if (dt) api.stats.worst = Math.max(api.stats.worst, ms);
     scatter?.update(dt, t, env);

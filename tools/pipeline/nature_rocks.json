@@ -1,0 +1,8 @@
+[{"name":"stack","id":"namaqualand_boulder_02","tris":600,"far":180},
+{"name":"block","id":"namaqualand_boulder_03","tris":500,"far":140},
+{"name":"boulder","id":"namaqualand_boulder_04","tris":500,"far":140},
+{"name":"slab","id":"namaqualand_boulder_05","tris":420,"far":120},
+{"name":"ledge","id":"coast_rocks_05","tris":700,"far":260},
+{"name":"field","id":"coast_land_rocks_03","tris":900,"far":320},
+{"name":"reef","id":"coast_rocks_03","tris":900,"far":300},
+{"name":"cliff","id":"coastal_cliff_02","tris":900,"far":300}]

@@ -46,7 +46,7 @@ if(aw>1.){aq=mix(aq,mat3(uPart[${P.JAW}])*aq,aw-1.);aw=1.;}if(ip>0&&aw>0.){mat4 
       .replace('#include <begin_vertex>', `vec3 transformed=aPiv+aq;vP=transformed;vR=position-aPiv;vNo=objectNormal;vK=aK.x;vAo=aK.w;vT=uv;if(ip==${P.CARD})vT.x+=uCard;`);
     s.fragmentShader = s.fragmentShader.replace('#include <common>', `#include <common>
 ${defs}
-uniform sampler2D uAtlas;varying vec3 vP,vR,vNo;varying vec2 vT;flat varying float vK;varying float vAo;float sH,sR,sM,sF,gAo,gSun;vec3 gN;
+uniform sampler2D uAtlas;uniform vec3 uCut;varying vec3 vP,vR,vNo;varying vec2 vT;flat varying float vK;varying float vAo;float sH,sR,sM,sF,gAo,gSun;vec3 gN;
 ${NOISE_GLSL}${SUN}
 #ifdef LEAN
 #define fbm3(p) vn3(p)
@@ -59,6 +59,8 @@ vec3 livery(vec3 c,vec3 p){ // coral and teal, sweeping up to the tail
 `)
       .replace('#include <clipping_planes_fragment>', `#include <clipping_planes_fragment>
 int k=int(vK+.5);
+// a long lens held in an open window: what comes between it and the picture is out of the way, and only leaves a soft dark edge in the corners
+if(uCut.z>.001){vec2 q=vViewPosition.xy/max(vViewPosition.z,.001)/uCut.xy;q*=q;if(dot(q,q)<uCut.z)discard;}
 #ifdef CUT
 {vec3 q=vP;if(abs(q.x)>.40&&min(doorD(q.z,q.y),quartD(q.z,q.y))<0.)discard;float s=(q.z+1.12)*1.72;if(q.y>-.23&&s>0.&&s<.86&&screenD(q.x,s)<0.)discard;}
 #endif`)
@@ -115,11 +117,11 @@ diffuseColor.rgb=al;gN=normalize(gl_FrontFacing?vNo:vNo);`)
   return m;
 }
 
-function glassMaterial(own) { // faint: a veil towards the sun, the glareshield's ghost, the morning's insects
+function glassMaterial(own, uFade) { // faint: a veil towards the sun, the glareshield's ghost, the morning's insects
   return new THREE.ShaderMaterial({ transparent: true, depthWrite: false, side: THREE.DoubleSide, premultipliedAlpha: true, blending: THREE.CustomBlending, blendSrc: THREE.OneFactor, blendDst: THREE.OneMinusSrcAlphaFactor, fog: false,
-    uniforms: { ...own, uCam: { value: new THREE.Vector3() }, uSunColor: U.uSunColor, uMid: U.uMid, uZen: U.uZen },
+    uniforms: { ...own, uFade, uCam: { value: new THREE.Vector3() }, uSunColor: U.uSunColor, uMid: U.uMid, uZen: U.uZen },
     vertexShader: `attribute vec4 aK;varying vec3 vP,vN;varying vec2 vT;flat varying float vK;void main(){vP=position;vN=normal;vT=uv;vK=aK.x;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}`,
-    fragmentShader: `uniform vec3 uSunL,uCam,uSunColor,uMid,uZen;varying vec3 vP,vN;varying vec2 vT;flat varying float vK;${NOISE_GLSL}${OPEN_GLSL}
+    fragmentShader: `uniform float uFade;uniform vec3 uSunL,uCam,uSunColor,uMid,uZen;varying vec3 vP,vN;varying vec2 vT;flat varying float vK;${NOISE_GLSL}${OPEN_GLSL}
     void main(){vec3 v=normalize(vP-uCam),n=normalize(vN);if(dot(n,v)>0.)n=-n;float c=-dot(n,v),F=.04+.96*pow(1.-c,5.);vec3 r=reflect(v,n),col=vec3(0.);float a=0.,to=max(0.,dot(v,uSunL)),in_=smoothstep(.6,.0,length(uCam-vec3(.28,0.,0.)));
       vec3 sky=mix(uMid,uZen,clamp(r.y,0.,1.));if(vK<.5){if(screenD(vT.x,vT.y)>.012)discard;
         // what the inside of the glass mirrors: the top of the glareshield with the chart on it
@@ -129,7 +131,7 @@ function glassMaterial(own) { // faint: a veil towards the sun, the glareshield'
         for(int i=0;i<16;i++){float f=float(i);vec2 b=vec2(h31(vec3(f,3.,1.))-.5,h31(vec3(f,7.,2.)))*vec2(.90,.76)+vec2(0.,.05);float R=.0016+.0030*pow(h31(vec3(f,1.,9.)),3.);vec2 d=vT-b;d.y*=d.y>0.?.42:1.;float l=length(d)/R,e=fwidth(vT.x)/R,ang=atan(d.y,d.x),s=1.-smoothstep(.75-e,.95+e,l*(1.-.35*vn3(vec3(ang*2.2+f*5.,f,l*.4))));
           vec3 bc=mix(vec3(.20,.17,.07),vec3(.05,.035,.025),smoothstep(.55,.2,l));float ha=(1.-smoothstep(.9,2.6,l))*.16;col=mix(col,bc*(.35+to*.6),s*.85);a=max(a,s*.8);col+=vec3(.5,.45,.32)*ha*.25;a=max(a,ha);}}
       else{col+=sky*F*(1.-in_*.35)*1.1;col+=uSunColor*pow(max(0.,dot(r,uSunL)),900.)*3.;a+=.035;col+=uSunColor*pow(to,30.)*.04*vn3(vec3(vP.xz*40.,1.));}
-      gl_FragColor=vec4(max(col,0.),min(1.,a+F*.6));}` });
+      gl_FragColor=vec4(max(col,0.),min(1.,a+F*.6))*uFade;}` });
 }
 function propMaterial(own) {
   return new THREE.ShaderMaterial({ transparent: true, depthWrite: false, side: THREE.DoubleSide, premultipliedAlpha: true, blending: THREE.CustomBlending, blendSrc: THREE.OneFactor, blendDst: THREE.OneMinusSrcAlphaFactor, fog: false, uniforms: { ...own, uSunColor: U.uSunColor, uMid: U.uMid, uTime: U.uTime, uSlow: { value: 0 } },
@@ -149,10 +151,10 @@ export function createCockpit(ctx) {
   setDetail([.55, .68, .8][level]); const b = new Builder(), marks = [['atlas', performance.now() - t0]]; pilot(b, rnd, level); marks.push(['pilot', performance.now() - t0]); inside(b, rnd, level); outside(b); marks.push(['plane', performance.now() - t0]); // near things first: less is drawn twice
   const g = b.build(k => k === K.HULL || k === K.LINER), gb = new Builder(); glass(gb); const gg = gb.build(), pg = new THREE.RingGeometry(.09, .86, 64, 1);
   function craft() { // the model once more with its own sun; geometry and textures are shared
-    const own = { uSunL: { value: new THREE.Vector3(0, 1, 0) } }, mat = [material(shared, own, false), material(shared, own, true)], root = new THREE.Group(), body = new THREE.Mesh(g, mat), pane = new THREE.Mesh(gg, glassMaterial(own)), prop = new THREE.Mesh(pg, propMaterial(own)), q = new THREE.Quaternion(), inv = new THREE.Matrix4();
+    const own = { uSunL: { value: new THREE.Vector3(0, 1, 0) }, uCut: { value: new THREE.Vector3(1, 1, 0) } }, fade = { value: 1 }, mat = [material(shared, own, false), material(shared, own, true)], root = new THREE.Group(), body = new THREE.Mesh(g, mat), pane = new THREE.Mesh(gg, glassMaterial(own, fade)), prop = new THREE.Mesh(pg, propMaterial(own)), q = new THREE.Quaternion(), inv = new THREE.Matrix4();
     prop.position.set(...PROP); pane.renderOrder = 2; prop.renderOrder = 1; for (const m of [body, pane, prop]) m.frustumCulled = false; root.add(body, prop, pane);
     const aim = cam => { root.getWorldQuaternion(q).invert(); own.uSunL.value.copy(U.uSunDir.value).applyQuaternion(q); pane.material.uniforms.uCam.value.setFromMatrixPosition(cam.matrixWorld).applyMatrix4(inv.copy(root.matrixWorld).invert()); };
-    return { root, body, pane, prop, aim };
+    return { root, body, pane, prop, aim, cut: own.uCut.value, fade };
   }
   const C = craft(), rig = new THREE.Group(); rig.add(C.root); cabin.add(rig); C.root.position.set(-SEAT, 0, 0);
 
@@ -178,6 +180,7 @@ export function createCockpit(ctx) {
     want.set(side * (.09 + .12 * down) * (1 - S.raised) + S.raised * smooth(-.15, -.45, yaw) * .245, -S.raised * side * .07, -.05 * side * down);
     if (S.raised > .2 && right.x > .15) { // distance between the line of sight and the strut, seen from where the eye would be
       w.crossVectors(right, D).normalize(); v.copy(A).setX(A.x - SEAT).sub(want); const half = Math.tan(camera.fov * Math.PI / 360) * 1.35 * 1.25 + .055, m = Math.min(half, .20), s = v.dot(w); if (Math.abs(s) < m + .05 && Math.abs(s) > .02) S.dodge = Math.sign(s); if (Math.abs(s) < m) want.addScaledVector(w, (s - S.dodge * m) * S.raised); }
+    { const f = Math.tan(camera.fov * Math.PI / 360), a = Math.min(camera.aspect, 1.5); C.cut.set(f * a, f * a / 1.5, Math.pow(smooth(.08, .6, S.raised) * (level ? 1.155 : 1.25), 4)); C.fade.value = 1 - .92 * S.raised; }
     lean.lerp(want, 1 - Math.exp(-dt * (S.raised > .5 ? 7 : 3)));
     const air = flight.airborne ? 1 : .35, vib = (1 - S.raised * .6) * (.35 + .65 * Math.min(1, kn / 40)), a1 = Math.sin(t * 151) * .00022 + (noise2(t * 17, 3) - .5) * .0006, a2 = Math.sin(t * 173 + 1) * .00018 + (noise2(t * 15, 7) - .5) * .0006;
     rig.quaternion.copy(flight.quat); rig.position.copy(lean).negate().add(v.set(a1, a2, a1 * .5).multiplyScalar(vib * air)).applyQuaternion(rig.quaternion); C.root.rotation.set(a2 * .5 * vib, a1 * .4 * vib, a1 * .8 * vib);

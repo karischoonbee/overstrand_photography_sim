@@ -31,8 +31,9 @@ export function createPlayer({ camera, canvas, view, flight, terrain, ui, settin
   addEventListener('keydown', ev => { if (ev.target.closest?.('input,select,textarea')) return; const k = ev.code; if (k === 'Escape' && P.enabled && P.raised) P.raise(false); if (P.onKey?.(k, ev.repeat)) { ev.preventDefault(); return; } if (!P.enabled) return; held.add(k);
     if (k === 'Space' && !ev.repeat && !ev.target.closest?.('button')) { ev.preventDefault(); P.raise(!P.raised); } if (k === 'Enter' && !ev.repeat && !ev.target.closest?.('button')) P.press(true); if (k === 'Equal' || k === 'NumpadAdd') P.zoom(1.12); if (k === 'Minus' || k === 'NumpadSubtract') P.zoom(.89); if (k.startsWith('Arrow')) ev.preventDefault(); });
   addEventListener('keyup', ev => { held.delete(ev.code); if (ev.code === 'Enter') P.press(false); }); addEventListener('blur', () => { held.clear(); P.press(false); });
-  const pts = new Map(); let pinch = 0;
-  canvas.addEventListener('pointerdown', ev => { if (ev.pointerType === 'mouse') return; P.touch = true; document.documentElement.classList.add('touch'); pts.set(ev.pointerId, [ev.clientX, ev.clientY]); try { canvas.setPointerCapture(ev.pointerId); } catch {} });
+  const pts = new Map(); let pinch = 0; const touching = on => { P.touch = on; document.documentElement.classList.toggle('touch', on); }; // a phone is one from the start; a mouse plugged into a tablet takes over when it is used
+  if (matchMedia('(pointer: coarse)').matches) touching(true); addEventListener('pointerdown', ev => { if (P.touch !== (ev.pointerType !== 'mouse')) touching(ev.pointerType !== 'mouse'); }, true);
+  canvas.addEventListener('pointerdown', ev => { if (ev.pointerType === 'mouse') return; pts.set(ev.pointerId, [ev.clientX, ev.clientY]); try { canvas.setPointerCapture(ev.pointerId); } catch {} });
   canvas.addEventListener('pointermove', ev => { const p = pts.get(ev.pointerId); if (!p || !P.enabled) return; const dx = ev.clientX - p[0], dy = ev.clientY - p[1]; p[0] = ev.clientX; p[1] = ev.clientY; if (pts.size === 1) P.turn(-dx * 1.15, -dy * 1.15); else { const [a, b] = [...pts.values()], d = Math.hypot(a[0] - b[0], a[1] - b[1]); if (pinch) P.zoom(Math.pow(d / pinch, 1.3)); pinch = d; } });
   for (const n of ['pointerup', 'pointercancel']) canvas.addEventListener(n, ev => { pts.delete(ev.pointerId); if (pts.size < 2) pinch = 0; });
 

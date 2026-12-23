@@ -210,7 +210,7 @@ function material(tex, human) {
       vRest = position; vFit = aFit; vBody = aBody; vCol = aCol; vCol2 = aCol2;`, move = 'vec3 transformed = (skM * vec4(bp, 1.)).xyz;';
     s.vertexShader = s.vertexShader.replace('#include <common>', `#include <common>\n${SKIN()}${human ? 'attribute vec2 aPar;' + COVER : ''}varying vec3 vRest; varying vec3 vPar; flat varying vec4 vFit, vBody, vCol, vCol2; mat4 skM;`);
     if (!depth) s.vertexShader = s.vertexShader.replace('#include <beginnormal_vertex>', block + ' vec3 objectNormal = normalize(mat3(skM) * bn);');
-    s.vertexShader = s.vertexShader.replace('#include <begin_vertex>', (depth ? block : '') + move); };
+    s.vertexShader = s.vertexShader.replace('#include <begin_vertex>', (depth ? block : '') + move + (depth && human ? ' if (aBody.w > 3.5 && aBody.w < 4.5) transformed = vec3(0.);' : '')); };
   const m = new THREE.MeshStandardMaterial({ roughness: .85, metalness: 0 });
   m.onBeforeCompile = s => { s.uniforms.uMtn = MTN; patchV(s, false); s.fragmentShader = s.fragmentShader.replace('#include <common>', `#include <common>\nvarying vec3 vRest; varying vec3 vPar; flat varying vec4 vFit, vBody, vCol, vCol2; float figR = .8; uniform float uMtn;${FACE}${human ? COVER : ''}
 float n3(vec3 p) { vec3 i = floor(p), f = fract(p); f = f * f * (3. - 2. * f); vec4 a = i.xxxx + vec4(0., 1., 0., 1.), b = i.yyyy + vec4(0., 0., 1., 1.); vec4 h0 = fract(sin(a * 127.1 + b * 311.7 + i.z * 74.7) * 4375.5), h1 = fract(sin(a * 127.1 + b * 311.7 + (i.z + 1.) * 74.7) * 4375.5); vec4 h = mix(h0, h1, f.z); return mix(mix(h.x, h.y, f.x), mix(h.z, h.w, f.x), f.y); }`)
