@@ -16,9 +16,13 @@ async function aerial(k, size, px, [E0, N0]) { const [i, j] = k.split('_').map(N
   try { const r = await fetch(`${NGI}&WIDTH=${px}&HEIGHT=${px}&BBOX=${e},${n},${e + size},${n + size}`, { signal: c.signal, referrerPolicy: 'no-referrer' }); if (!r.ok || !/image/.test(r.headers.get('content-type'))) throw new Error('aerial ' + r.status); return await createImageBitmap(await r.blob(), { premultiplyAlpha: 'none', colorSpaceConversion: 'none' }); } finally { clearTimeout(t); } }
 async function picture(path) { const r = await fetch(DATA + path); if (!r.ok) throw new Error(path + ' ' + r.status); return createImageBitmap(await r.blob(), { premultiplyAlpha: 'none', colorSpaceConversion: 'none' }); }
 
+const NO_PHOTOS = new URLSearchParams(location.search).has('nophotos'); // for tests
 export async function createTerrain({ scene, camera, view }) {
   const L = quality.level, index = await (await fetch(DATA + 'index.json')).json();
-  const has = { c: new Set(index.c), h: new Set(index.h), f: new Set(index.f), o: new Set(index.o) }; let photos = true, misses = 0;
+  const has = { c: new Set(index.c), h: new Set(index.h), f: new Set(index.f), o: new Set(index.o), g: new Set(index.g) }; let photos = false, misses = 0;
+  // ask the photo service for one small picture first, and only lean on it once it has answered. When it is away, ask again now and then
+  async function probe() { if (NO_PHOTOS) return; try { const b = await aerial('1_0', S1, 64, index.origin); b.close?.(); photos = true; misses = 0; } catch { photos = false; setTimeout(probe, 180000); } }
+  const first = probe();
   const R0 = [11000, 15000, 19000][L], R1 = [2000, 3000, 3800][L], R2 = [300, 450, 600][L], aniso = [2, 6, 12][L];
   const group = new THREE.Group(); group.name = 'terrain'; scene.add(group);
 
@@ -33,7 +37,8 @@ export async function createTerrain({ scene, camera, view }) {
     if (!queue.length || flying >= 12) return; queue.sort((a, b) => b.urgency - a.urgency);
     while (queue.length && flying < 12) { const r = queue.pop(); if (stamp - r.used > 240) { store.delete(r.id); continue; } flying++; r.wait = false;
       (r.path.endsWith('.webp') ? (r.kind === 'a' ? aerial(k_(r), S1, [512, 1024, 1024][L], index.origin) : r.kind === 'b' ? aerial(k_(r), S2, [512, 1024, 1024][L], index.origin) : picture(r.path)).then(bmp => { if (r.kind === 'a' || r.kind === 'b') misses = 0; r.bmp = bmp; ready.push(r); }) : bytes(r.path).then(b => { r.data = r.kind === 'h' ? parseH(b) : { h: undelta16(new Int16Array(b.buffer, 0, G * G)) }; }))
-        .catch(e => { if ((r.kind === 'a' || r.kind === 'b') && ++misses > 12 && photos) { photos = false; console.info('Aerial photographs are not answering; satellite only for a while.'); setTimeout(() => { photos = true; misses = 6; }, 60000); } r.tries = (r.tries || 0) + 1; if (r.tries < 3) setTimeout(() => { r.wait = true; queue.push(r); }, 1500 * r.tries); else console.warn('tile', e.message); }).finally(() => { flying--; pump(); }); }
+        .catch(e => { if (r.kind === 'a' || r.kind === 'b') { if (++misses > 6 && photos) { photos = false; console.info('Aerial photographs are not answering; satellite only for a while.'); setTimeout(probe, 180000); } if (!photos) { store.delete(r.id); return; } }
+          r.tries = (r.tries || 0) + 1; if (r.tries < 3) setTimeout(() => { r.wait = true; queue.push(r); }, 1500 * r.tries); else console.warn('tile', e.message); }).finally(() => { flying--; pump(); }); }
   }
   const parseH = b => { const n = G * G; return { h: undelta16(new Int16Array(b.buffer, 0, n)), hz: [0, 1, 2].map(i => undelta8(b.subarray(n * 2 + n * i, n * 3 + n * i))), s: undelta8(b.subarray(n * 5, n * 6)) }; };
   function toCard(r) {
@@ -107,7 +112,7 @@ export async function createTerrain({ scene, camera, view }) {
   function want(level, i, j, d) {
     const id = level + ':' + i + '_' + j, size = [S0, S1, S2][level]; wanted.add(id); let t = tiles.get(id); const det = level === 0 ? (d < 5000 ? 0 : d < 10000 ? 1 : 2) + (L === 0 ? 1 : 0) : level === 1 ? (d < 1500 ? 0 : 1) : 0;
     if (level === 0) { if (has.h.has(key(i, j))) get('h', key(i, j), d - 3000, 'bin'); if (has.c.has(key(i, j))) { get('c', key(i, j), d, 'webp'); get('x', key(i, j), d, 'webp'); } }
-    if (level === 1) { if (has.f.has(key(i, j))) get('f', key(i, j), d - 1000, 'bin'); if (photos && has.f.has(key(i, j))) get('a', key(i, j), d + 200, 'webp'); }
+    if (level === 1) { if (has.g?.has(key(i, j))) get('g', key(i, j), d - 200, 'webp'); if (has.f.has(key(i, j))) get('f', key(i, j), d - 1000, 'bin'); if (photos && has.f.has(key(i, j))) get('a', key(i, j), d + 200, 'webp'); }
     if (level === 2 && photos) get('b', key(i, j), d + 300, 'webp');
     if ((!t || t.det !== det) && made < 2) { const n = build(level, i, j, det); if (n) { made++; if (t) { group.remove(t.mesh); t.mesh.geometry.dispose(); t.mesh.material.dispose(); } n.born = t?.born ?? performance.now(); tiles.set(id, t = n); } }
     return t;
@@ -116,6 +121,7 @@ export async function createTerrain({ scene, camera, view }) {
     const u = t.mesh.material.uniforms, I = Math.floor((t.x + 1) / S0), J = Math.floor((t.z + 1) / S0), pk = key(I, J), s = t.size / S0, ox = (t.x - I * S0) / S0, oz = (t.z - J * S0) / S0, c = store.get('c/' + pk), x = store.get('x/' + pk); if (c) c.used = stamp; if (x) x.used = stamp; const hh = store.get('h/' + pk); if (hh) hh.used = stamp;
     if (c?.tex) { u.tB.value = c.tex; u.uTB.value.set(s, s, ox, oz); } else { u.tB.value = far.tex; u.uTB.value.set(...farUV(t.x, t.z, t.size)); }
     if (x?.tex) { u.tAux.value = x.tex; u.uTX.value.set(s, s, ox, oz); u.uOpen.value = 0; } else if (has.c.has(pk)) { u.tAux.value = far.aux; u.uTX.value.set(...farUV(t.x, t.z, t.size)); u.uOpen.value = 0; } else u.uOpen.value = 1;
+    if (t.level) { const i = Math.floor((t.x + 1) / S1), j = Math.floor((t.z + 1) / S1), q = store.get('g/' + key(i, j)); if (q) q.used = stamp; if (q?.tex) { u.tG.value = q.tex; u.uTG.value.set(t.size / S1, t.size / S1, (t.x - i * S1) / S1, (t.z - j * S1) / S1); u.uPaint.value = 1; } else u.uPaint.value = 0; }
     let a = null, T = null; if (t.level === 2) { a = store.get('b/' + key(t.i, t.j)); T = [1, 1, 0, 0]; } if (t.level && !a?.tex) { const i = Math.floor((t.x + 1) / S1), j = Math.floor((t.z + 1) / S1), q = store.get('a/' + key(i, j)); if (q) { q.used = stamp; a = q; T = [t.size / S1, t.size / S1, (t.x - i * S1) / S1, (t.z - j * S1) / S1]; } }
     if (a?.tex) { u.tA.value = a.tex; u.uTA.value.set(...T); u.uFine.value = 1; u.uBlur.value = Math.log2(90 * a.tex.userData.w / (a.kind === 'b' ? S2 : S1)); u.uRes.value = Math.log2(90 * (c?.tex ? c.tex.userData.w / S0 : 1 / 64));  u.uMix.value = clamp((performance.now() - a.t) / 700); } else u.uFine.value = 0;
   }
@@ -137,6 +143,6 @@ export async function createTerrain({ scene, camera, view }) {
     pump();
   }
   // resolves when everything around the camera has arrived (used before the first picture, and by tests)
-  async function settle(ms = 20000, progress) { const end = performance.now() + ms; let calm = 0, most = 1; while (performance.now() < end) { update(0); const left = queue.length + flying + ready.length; most = Math.max(most, left); progress?.(1 - left / most); if (!left && !made) { if (++calm > 3) return true; } else calm = 0; await new Promise(r => setTimeout(r, 8)); } return false; }
+  async function settle(ms = 20000, progress) { await Promise.race([first, new Promise(r => setTimeout(r, 2500))]); const end = performance.now() + ms; let calm = 0, most = 1; while (performance.now() < end) { update(0); const left = queue.length + flying + ready.length; most = Math.max(most, left); progress?.(1 - left / most); if (!left && !made) { if (++calm > 3) return true; } else calm = 0; await new Promise(r => setTimeout(r, 8)); } return false; }
   return { group, update, has, S1, get photos() { return photos; }, settle, heightAt, shoreAt, index, get busy() { return queue.length + flying + ready.length; }, get stats() { return { tiles: tiles.size, files: store.size, queue: queue.length, flying }; }, bytes, tileAt: (x, z) => fine(Math.floor(x / S1), Math.floor(z / S1)), pictureOf(i, j) { return store.get('a/' + key(i, j))?.tex || null; } };
 }

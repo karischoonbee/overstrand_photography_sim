@@ -3,14 +3,15 @@
 // There are no shadow maps in here: every fragment traces the sun through the real window openings, so the patches of light slide as she turns.
 import * as THREE from 'three';
 import { U, NOISE_GLSL, quality, clamp, damp, smooth, noise2, rng } from './shared.js';
-import { Builder, OPEN_GLSL } from './cockpit/shape.js';
-import { drawAtlas, KNOTS, rad } from './cockpit/paint.js';
+import { Builder, setDetail, OPEN_GLSL, station } from './cockpit/shape.js';
+import { drawAtlas, KNOTS, rad, R } from './cockpit/paint.js';
 import { outside, inside, glass, WING, GROUND } from './cockpit/plane.js';
 import { pilot } from './cockpit/pilot.js';
 import { K, P } from './cockpit/kinds.js';
 
 export const SEAT = .28, PROP = [0, -.57, -2.19];
 const COAST = [[-34.075, 18.70], [-34.10, 18.81], [-34.16, 18.865], [-34.19, 18.83], [-34.25, 18.85], [-34.30, 18.82], [-34.385, 18.83], [-34.37, 18.92], [-34.345, 19.03], [-34.37, 19.10], [-34.39, 19.13], [-34.42, 19.18], [-34.425, 19.25], [-34.41, 19.31], [-34.47, 19.355], [-34.55, 19.36], [-34.585, 19.345], [-34.63, 19.30], [-34.625, 19.37], [-34.665, 19.50], [-34.72, 19.57], [-34.78, 19.64], [-34.765, 19.79], [-34.82, 19.93], [-34.833, 20.00], [-34.80, 20.06], [-34.72, 20.11], [-34.667, 20.235], [-34.58, 20.36], [-34.50, 20.46]];
+const yA = station(1.8).yc - .055, yB = station(2.92).yc - .055, F = x => x.toFixed(5); // the registration on the flanks
 const defs = Object.entries(K).map(([n, v]) => `#define K_${n} ${v}`).join('\n');
 
 const SUN = `
@@ -33,8 +34,9 @@ float win(vec3 p,vec3 n,vec3 c,float a){vec3 d=c-p;float r=dot(d,d);return a*max
 float openness(vec3 p,vec3 n){return win(p,n,vec3(.54,.02,-.2),.80)+win(p,n,vec3(-.54,.02,-.2),.80)+win(p,n,vec3(0.,.10,-.87),.62)+win(p,n,vec3(0.,.05,.8),.10);}
 `;
 
-function material(shared) {
-  const m = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: .8, metalness: 0, side: THREE.DoubleSide }), own = m.userData.own = { uSunL: { value: new THREE.Vector3(0, 1, 0) } };
+function material(shared, own, cut) {
+  const m = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: .8, metalness: 0, side: THREE.DoubleSide });
+  if (cut) m.defines.CUT = 1; if (quality.level < 2) m.defines.LEAN = 1;
   m.onBeforeCompile = s => {
     Object.assign(s.uniforms, shared, own);
     s.vertexShader = s.vertexShader.replace('#include <common>', `#include <common>
@@ -44,20 +46,26 @@ if(aw>1.){aq=mix(aq,mat3(uPart[${P.JAW}])*aq,aw-1.);aw=1.;}if(ip>0&&aw>0.){mat4 
       .replace('#include <begin_vertex>', `vec3 transformed=aPiv+aq;vP=transformed;vR=position-aPiv;vNo=objectNormal;vK=aK.x;vAo=aK.w;vT=uv;if(ip==${P.CARD})vT.x+=uCard;`);
     s.fragmentShader = s.fragmentShader.replace('#include <common>', `#include <common>
 ${defs}
-uniform sampler2D uAtlas;uniform float uFlash;varying vec3 vP,vR,vNo;varying vec2 vT;flat varying float vK;varying float vAo;float sH,sR,sM,sF,gAo,gSun;vec3 gN;
+uniform sampler2D uAtlas;varying vec3 vP,vR,vNo;varying vec2 vT;flat varying float vK;varying float vAo;float sH,sR,sM,sF,gAo,gSun;vec3 gN;
 ${NOISE_GLSL}${SUN}
+#ifdef LEAN
+#define fbm3(p) vn3(p)
+#endif
 float ln(float d,float w){float f=fwidth(d)+1e-6;return (1.-smoothstep(w,w+f*1.2,abs(d)))*min(1.,w*2./f+.15);}
 vec3 livery(vec3 c,vec3 p){ // coral and teal, sweeping up to the tail
-  float z=p.z,m=-.60+.10*smoothstep(-1.9,.2,z)+.36*smoothstep(.4,3.9,z),w=.085*(1.-.55*smoothstep(.5,3.9,z)),f=fwidth(p.y)*.8+.0008,d=p.y-m;
+  float z=p.z,m=-.60+.10*smoothstep(-1.9,.2,z)+.41*smoothstep(.45,2.3,z)-.12*smoothstep(2.3,4.2,z),w=.085*(1.-.5*smoothstep(.5,2.6,z)),f=fwidth(p.y)*.8+.0008,d=p.y-m;
   float a=smoothstep(-w-f,-w+f,d)*(1.-smoothstep(w-f,w+f,d)),d2=d+w*1.62,w2=w*.34,b=smoothstep(-w2-f,-w2+f,d2)*(1.-smoothstep(w2-f,w2+f,d2));
   c=mix(c,vec3(.74,.105,.062),a);return mix(c,vec3(.012,.20,.215),b);}
 `)
       .replace('#include <clipping_planes_fragment>', `#include <clipping_planes_fragment>
-int k=int(vK+.5);if(k==K_HULL||k==K_LINER){vec3 q=vP;if(abs(q.x)>.40&&min(doorD(q.z,q.y),quartD(q.z,q.y))<0.)discard;float s=(q.z+1.12)*1.72;if(q.y>-.23&&s>0.&&s<.86&&screenD(q.x,s)<0.)discard;}`)
+int k=int(vK+.5);
+#ifdef CUT
+{vec3 q=vP;if(abs(q.x)>.40&&min(doorD(q.z,q.y),quartD(q.z,q.y))<0.)discard;float s=(q.z+1.12)*1.72;if(q.y>-.23&&s>0.&&s<.86&&screenD(q.x,s)<0.)discard;}
+#endif`)
       .replace('#include <color_fragment>', `#include <color_fragment>
 sH=0.;sR=.8;sM=0.;sF=1.;vec3 al=diffuseColor.rgb;float fw=length(fwidth(vR)),fine=1.-smoothstep(.0004,.0018,fw),mid=1.-smoothstep(.003,.012,fw);
 if(k==K_PAINT||k==K_HULL||k==K_WING||k==K_TAIL||k==K_REG){ sR=.23;vec3 q=vP;float g=0.;
-  if(k==K_HULL){al=livery(al,q);g=ln(q.z+1.14,.0016)+ln(q.z+1.98,.0012)+ln(q.z-1.42,.0011)+ln(q.z-3.05,.0011);if(abs(q.x)>.3){float d=doorD(q.z,q.y+.0),e=max(d-.055,-(q.y+.92));g+=(q.y>-.92&&q.y<.36?ln(d-.055,.0018)*step(q.y,.30):0.);if(q.y<-.30&&q.y>-.92)g+=ln(q.z+.83-(q.y+.30)*-.12,.0018)*step(-.92,q.y);}
+  if(k==K_HULL){al=livery(al,q);{float u=(q.z-1.8)/1.12,v=(q.y-mix(${F(yA)},${F(yB)},u))/.33+.5;vec2 t=vec2(mix(${F(R.reg[0])},${F(R.reg[2])},q.x<0.?u:1.-u),mix(${F(R.reg[1])},${F(R.reg[3])},v));float a=texture2D(uAtlas,t).g;if(u>0.&&u<1.&&v>0.&&v<1.)al=mix(vec3(.012,.055,.075),al,smoothstep(.05,.9,a));}g=ln(q.z+1.14,.0016)+ln(q.z+1.98,.0012)+ln(q.z-1.42,.0011)+ln(q.z-3.05,.0011);if(abs(q.x)>.3){float d=doorD(q.z,q.y+.0),e=max(d-.055,-(q.y+.92));g+=(q.y>-.92&&q.y<.36?ln(d-.055,.0018)*step(q.y,.30):0.);if(q.y<-.30&&q.y>-.92)g+=ln(q.z+.83-(q.y+.30)*-.12,.0018)*step(-.92,q.y);}
     float rv=length(vec2(fract(q.y*22.)-.5,(abs(q.z-1.42)-.012)*22.));g+=(1.-smoothstep(.06,.10,rv))*mid*.5;float oil=vn3(vec3(q.x*30.,q.y*3.,q.z*2.));if(q.y<-.86)al*=1.-.28*oil*smoothstep(-1.4,-.4,q.z);
     if(q.z<-1.97){vec2 i=vec2((abs(q.x)-.185)/.075,(q.y+.50)/.052);if(dot(i,i)<1.&&q.y>-.6){al=vec3(.012);sR=.9;}}}
   if(k==K_WING){float x=abs(q.x),te=q.z-.215;g=x>.62&&x<4.35?ln(te,.0022):0.;if(te>0.)g+=ln(x-2.55,.0025)+ln(x-4.35,.002)+ln(x-.62,.002);g+=ln(q.z+.42,.0009)*.35*step(x,4.4);float rb=fract(x/.42)-.5;g+=ln(rb*.42,.0007)*.22;
@@ -65,19 +73,25 @@ if(k==K_PAINT||k==K_HULL||k==K_WING||k==K_TAIL||k==K_REG){ sR=.23;vec3 q=vP;floa
     float e=fwidth(x)+.0005;al=mix(al,vec3(.74,.105,.062),smoothstep(4.33-e,4.33+e,x));al=mix(al,vec3(.012,.20,.215),smoothstep(4.24-e,4.24+e,x)*(1.-smoothstep(4.30-e,4.30+e,x)));if(x<4.0)al*=1.-.06*vn3(vec3(q.x*5.,q.z*1.4,4.))-.05*vn3(vec3(q.x*37.,q.z*2.,1.));}
   if(k==K_TAIL){if(abs(q.x)<.06&&q.y>-.05){float d=q.z-3.05-q.y*.62;al=mix(al,vec3(.012,.20,.215),smoothstep(.86,.862,d));al=mix(al,vec3(.86,.85,.82),smoothstep(.80,.802,d)*(1.-smoothstep(.86,.862,d)));g=ln(d-.80,.0016);}else g=ln(q.z-4.0,.002);}
   if(k==K_REG){float t=texture2D(uAtlas,vT).g;al=mix(vec3(.012,.055,.075),al,smoothstep(.05,.9,t));}
-  g=min(g,1.);al*=1.-g*.62;sH-=g*.0006;sR=mix(sR,.7,g*.7);al*=.965+.05*vn3(vP*9.);sR+=.10*vn3(vP*vec3(14.,14.,5.));}
+  g=min(g,1.);al*=1.-g*.62;sR=mix(sR,.7,g*.7);al*=.965+.05*vn3(vP*9.);sR+=.10*vn3(vP*vec3(14.,14.,5.));}
 else if(k==K_VINYL){float a=vn3(vR*900.),b2=vn3(vR*vec3(320.));sH=(a*.00016+b2*.00022)*fine;al*=.86+.22*fbm3(vP*7.);sR=.60+.18*vn3(vP*40.);float du=smoothstep(.45,.8,vn3(vP*vec3(16.,9.,16.)));al=mix(al,vec3(.33,.29,.24),.055*du*max(vNo.y,0.));}
-else if(k==K_CLOTH){vec3 q=vR*820.;float w=(sin(q.x+sin(q.y)*.6)*sin(q.y+q.z)*.5+.5);sH=w*.00016*fine+vn3(vR*60.)*.0010;float wear=fbm3(vR*vec3(6.,9.,6.)+3.);al*=mix(.86,.66+.42*w,fine)*(.72+.52*wear);al=mix(al,vec3(dot(al,vec3(.33)))*1.35,smoothstep(.52,.75,wear)*.35);sR=.93;}
-else if(k==K_DENIM){float d=(vR.x*.7+vR.y+vR.z*.55)*1350.,t=.5+.5*sin(d),y=.5+.5*sin(d*.31+vn3(vR*300.)*3.);sH=t*.00012*fine+vn3(vR*90.)*.0006;float w=fbm3(vR*vec3(11.,7.,11.)),sl=vn3(vec3(vR.x*420.,vR.y*60.,vR.z*420.));al*=mix(.9,.68+.34*t+.12*y,fine)*(.74+.42*w)*(.9+.2*sl*mid);al=mix(al,vec3(.42,.50,.56),smoothstep(.50,.78,w)*.22);sR=.90;}
+else if(k==K_CLOTH){vec3 q=vR*2300.;float w=(sin(q.x)*sin(q.y+q.z)*.5+.5);fine=1.-smoothstep(.0004,.0011,fw);sH=w*.00010*fine+vn3(vR*60.)*.0010;float wear=fbm3(vR*vec3(6.,9.,6.)+3.);al*=mix(.86,.66+.42*w,fine)*(.72+.52*wear);al=mix(al,vec3(dot(al,vec3(.33)))*1.35,smoothstep(.52,.75,wear)*.35);sR=.93;}
+else if(k==K_DENIM){float d=(vR.x*.7+vR.y+vR.z*.55)*4600.,tf=1.-smoothstep(.00010,.00042,fw),t=mix(.5,.5+.5*sin(d),tf),y=vn3(vR*vec3(900.,300.,900.));sH=t*.00005*tf+vn3(vR*90.)*.0004;float w=fbm3(vR*vec3(11.,7.,11.)),sl=vn3(vec3(vR.x*420.,vR.y*60.,vR.z*420.));al*=mix(.9,.68+.34*t+.12*y,fine)*(.74+.42*w)*(.9+.2*sl*mid);al=mix(al,vec3(.36,.42,.46),smoothstep(.50,.85,w)*.14);sR=.90;}
 else if(k==K_METAL){sM=1.;sR=.30+.22*vn3(vR*vec3(60.,60.,22.));al*=.82+.25*vn3(vR*31.);}
-else if(k==K_RUBBER){sR=.86;al*=.8+.4*fbm3(vP*22.);sH=vn3(vR*260.)*.0002*fine;}
-else if(k==K_SKIN){float hr=smoothstep(.16,.02,abs(al.r-al.b)/max(al.r,.01));
-  float n=vn3(vR*vec3(620.,900.,620.)),w=1.-abs(vn3(vec3(vR.x*120.,vR.y*330.,vR.z*120.)+fbm3(vR*60.)*2.4)*2.-1.),p=vn3(vR*1500.);vec3 sk=al*(.90+.17*fbm3(vR*55.))*(1.-.10*smoothstep(.72,1.,w)*mid);sk.r*=1.+.10*vn3(vR*38.);
+else if(k==K_RUBBER){sR=.80;al*=.8+.4*fbm3(vP*22.);sH=vn3(vR*260.)*.0002*fine;}
+else if(k==K_SKIN){float hr=smoothstep(.42,.24,abs(al.r-al.b)/max(al.r,.01));
+  float n=vn3(vR*vec3(520.,980.,520.)),w=1.-abs(vn3(vec3(vR.x*150.,vR.y*420.,vR.z*150.)+fbm3(vR*90.)*1.6)*2.-1.),p=vn3(vR*1500.);vec3 sk=al*(.90+.17*fbm3(vR*55.))*(1.-.05*smoothstep(.6,1.,w)*fine);sk*=mix(vec3(1.),vec3(1.05,.95,.92),vn3(vR*38.));
+  {vec3 f=vR+vec3(0.,-.101,.033);float ax=abs(f.x),e=.0009+fw*.6; // mouth and brows are painted here, finer than the mesh
+    if(f.z<-.070&&ax<.05){float a=ax/.0245,mo=-.0552+.0022*a*a,up=mo+.0068*(1.-a*a)*(1.-.22*exp(-ax*ax*60000.)),lo=mo-.0076*sqrt(max(0.,1.-a*a)),lip=smoothstep(-e,e,up-f.y)*smoothstep(-e,e,f.y-lo)*(1.-smoothstep(.92,1.,a));
+      sk=mix(sk,vec3(.40,.115,.090)*(.8+.35*vn3(vec3(f.x*900.,f.y*160.,1.))),lip*.80);sk*=1.-.72*(1.-smoothstep(.0004,.0012+fw*.5,abs(f.y-mo)))*(1.-smoothstep(1.,1.12,a));
+      float bx=(ax-.029)/.0205,by=.0325+.0050*(1.-bx*bx),br=(1.-smoothstep(.0014,.0030,abs(f.y-by)*(1.+max(0.,bx)*.7)))*(1.-smoothstep(.82,1.,abs(bx)));sk=mix(sk,vec3(.30,.28,.25)*(.6+.7*vn3(vec3(ax*900.,f.y*1500.,2.))),br*.72);n=mix(n,.1,lip);
+      float cr=f.y>-.058&&f.y<-.026?1.-smoothstep(.0012,.0040,abs(ax-(.0180+.0155*smoothstep(-.026,-.058,f.y)))):0.;sk*=1.-.26*cr*smoothstep(-.026,-.032,f.y);
+      sk=mix(sk,sk*vec3(1.08,.86,.84),.8*exp(-dot(vec2((ax-.040)/.016,(f.y+.024)/.014),vec2((ax-.040)/.016,(f.y+.024)/.014))));}}
   float u=atan(vR.x,vR.y-.12)*.09,s1=vn3(vec3(u*2600.,vR.z*26.,vR.y*18.)),s2=vn3(vec3(u*900.,vR.z*12.,2.));vec3 ha=al*(.50+.55*s1*fine+.62*s2);
-  al=mix(sk,ha,hr);sH=mix((n*.00010+p*.00004-smoothstep(.70,1.,w)*.00022)*fine,(s1*.00030+s2*.0007)*fine,hr);sR=mix(.50+.12*n,.46,hr);sF=mix(1.35,1.,hr);}
-else if(k==K_HAIR){float s1=vn3(vec3((vR.x+vR.z)*1900.,vR.y*90.,vR.z*700.)),s2=vn3(vec3((vR.x-vR.z)*620.,vR.y*60.,3.));al*=.46+.62*s1*fine+.55*s2;sH=(s1*.0003+s2*.0005)*fine;sR=.48;}
+  al=mix(sk,ha,hr);sH=mix((n*.00007+p*.00003-smoothstep(.55,1.,w)*.00007)*fine,(s1*.00007+s2*.00035)*fine,hr);sR=mix(.50+.12*n,.46,hr);sF=mix(1.35,1.,hr);}
+else if(k==K_HAIR){float s1=vn3(vec3((vR.x+vR.z)*1900.,vR.y*90.,vR.z*700.)),s2=vn3(vec3((vR.x-vR.z)*620.,vR.y*60.,3.));al*=.46+.62*s1*fine+.55*s2;sH=(s1*.00005+s2*.0003)*fine;sR=.50;}
 else if(k==K_PRINT||k==K_DIAL){al=texture2D(uAtlas,vT).rgb;sR=k==K_DIAL?.13:.60;if(k==K_PRINT)sH=vn3(vR*420.)*.00012*fine;}
-else if(k==K_LINER){float d=smoothstep(-.375,-.365,vP.y);vec3 hi=vec3(.42,.41,.38),lo=vec3(.150,.147,.140);if(vP.y>.30)hi*=.96+.12*step(.5,fract(vP.z*140.))*fine;al=mix(lo,hi,d)*(.84+.26*fbm3(vP*5.));float g=ln(vP.y+.37,.002)+(abs(vP.x)>.4?ln(doorD(vP.z,vP.y)-.050,.0016)*step(-.9,vP.y):0.);al*=1.-min(g,1.)*.6;sH=(vn3(vR*760.)*.0002+vn3(vR*240.)*.00025)*fine-min(g,1.)*.001;sR=.72;float sc=smoothstep(.80,.93,vn3(vec3(vP.y*38.,vP.z*9.,5.)))*step(vP.y,-.4);al=mix(al,al*1.7,sc*.35);}
+else if(k==K_LINER){float d=smoothstep(-.375,-.365,vP.y);vec3 hi=vec3(.42,.41,.38),lo=vec3(.150,.147,.140);if(vP.y>.30)hi*=.96+.12*step(.5,fract(vP.z*140.))*fine;al=mix(lo,hi,d)*(.84+.26*fbm3(vP*5.));float g=ln(vP.y+.37,.002)+(abs(vP.x)>.4?ln(doorD(vP.z,vP.y)-.050,.0016)*step(-.9,vP.y):0.);al*=1.-min(g,1.)*.6;sH=(vn3(vR*760.)*.0002+vn3(vR*240.)*.00025)*fine;sR=.72;float sc=smoothstep(.80,.93,vn3(vec3(vP.y*38.,vP.z*9.,5.)))*step(vP.y,-.4);al=mix(al,al*1.7,sc*.35);}
 else if(k==K_GLITTER){vec3 c=floor(vR*1500.);float h=h31(c);float bd=smoothstep(.0050,.0046,abs(vR.y+.115))*1.;float zz=abs(fract(atan(vR.x,vR.z)*1.9099)-.5)*2.;float gd=ln(vR.y+.115-(zz-.5)*.006,.0007);al=mix(al,vec3(.86,.60,.20),max(gd,step(abs(abs(vR.y+.115)-.0062),.0006)));sM=.92;sR=.13+.05*h;sH=(h-.5)*.00001;}
 else if(k==K_CARPET){float n=vn3(vP*420.);al*=.6+.7*n*mid+.2*fbm3(vP*8.);sH=n*.001*fine;sR=1.;}
 else if(k==K_LENS){sR=.05;sM=al.g>al.r||al.r>.2?.0:.35;if(vP.z<1.&&abs(vP.x)<1.)al=mix(vec3(.030,.020,.010),vec3(.10,.062,.030),smoothstep(.02,-.03,vP.y-.012));}
@@ -85,18 +99,19 @@ else if(k==K_WEB){float r2=sin(vR.y*2600.+vR.x*900.);al*=.75+.35*r2*fine;sR=.72;
 else if(k==K_CORD){al*=.7+.4*sin(vR.y*3000.);sR=.8;}
 diffuseColor.rgb=al;gN=normalize(gl_FrontFacing?vNo:vNo);`)
       .replace('#include <roughnessmap_fragment>', 'float roughnessFactor=clamp(sR,.04,1.);').replace('#include <metalnessmap_fragment>', 'float metalnessFactor=sM;')
-      .replace('#include <normal_fragment_begin>', `vec3 normal=normalize(vNormal);vec3 vd=normalize(vViewPosition);if(dot(normal,vd)<-.12){normal=-normal;gN=-gN;}vec3 nonPerturbedNormal=normal;
+      .replace('#include <normal_fragment_begin>', `vec3 normal=normalize(vNormal);vec3 vd=normalize(vViewPosition);if(dot(normal,vd)<-.12&&k!=K_SKIN&&k!=K_HAIR&&k!=K_DENIM){normal=-normal;gN=-gN;}vec3 nonPerturbedNormal=normal;
 {vec3 dx=dFdx(vViewPosition),dy=dFdy(vViewPosition);vec2 dh=vec2(dFdx(sH),dFdy(sH));vec3 r1=cross(dy,normal),r2=cross(normal,dx);float dt=dot(dx,r1);vec3 gr=sign(dt)*(dh.x*r1+dh.y*r2);normal=normalize(abs(dt)*normal-gr);}`).replace('#include <normal_fragment_maps>', '')
       .replace('#include <lights_fragment_end>', `#include <lights_fragment_end>
-{ if(vAo>=0.){float o=openness(vP,gN);gAo=vAo*clamp(o*.235,.02,1.);float self=1.-smoothstep(.19,.21,length((vP-vec3(-.28,-.35,.05))*vec3(1.,.42,.55)));gSun=sunIn(vP+gN*.004,self);
+{ if(vAo>=0.){float o=openness(vP,gN);gAo=vAo*clamp(o*.30,.02,1.);float self=1.-smoothstep(.19,.21,length((vP-vec3(-.28,-.35,.05))*vec3(1.,.42,.55)));gSun=sunIn(vP+gN*.004,self);
     if(k==K_GLITTER||k==K_LENS)gAo=max(gAo,.45);}
   else{gAo=vP.y>.35&&gN.y<-.3&&abs(vP.x)<4.?.80:1.;gSun=sunOut(vP+gN*.01);}
   reflectedLight.directDiffuse*=gSun;reflectedLight.directSpecular*=gSun;
   vec3 warm=vAo>=0.?directionalLights[0].color*diffuseColor.rgb*vAo*(.010+.030*max(0.,dot(gN,vec3(0.,-.5,.5)))*.8):vec3(0.);
-  if(k==K_SKIN||k==K_HAIR){float wr=max(0.,(dot(normal,directionalLights[0].direction)+.35)/1.35)-max(0.,dot(normal,directionalLights[0].direction));reflectedLight.directDiffuse+=directionalLights[0].color*al*vec3(1.,.42,.26)*wr*gSun*.26;}
+  if(k==K_SKIN){float hk=al.r-al.b>al.r*.3?1.:.0;float wr=max(0.,(dot(normal,directionalLights[0].direction)+.35)/1.35)-max(0.,dot(normal,directionalLights[0].direction));reflectedLight.directDiffuse+=directionalLights[0].color*al*mix(vec3(.5),vec3(1.,.62,.50),hk)*wr*gSun*.20;}
+  if(k==K_CLOTH||k==K_DENIM||k==K_WEB||k==K_CARPET||k==K_CORD){reflectedLight.directSpecular*=.22;reflectedLight.indirectSpecular*=.3;}else if(k==K_VINYL||k==K_LINER||k==K_RUBBER)reflectedLight.directSpecular*=.6;
   reflectedLight.indirectDiffuse*=gAo;reflectedLight.indirectDiffuse+=warm;reflectedLight.indirectSpecular*=vAo>=0.?(sR<.2||sM>.5?min(1.,gAo*1.5):gAo*gAo*1.4):1.;}`);
   };
-  m.customProgramCacheKey = () => 'cockpit';
+  m.customProgramCacheKey = () => 'cockpit' + (cut ? 1 : 0) + quality.level;
   return m;
 }
 
@@ -121,20 +136,20 @@ function propMaterial(own) {
     vertexShader: `varying vec2 vQ;void main(){vQ=position.xy;gl_Position=projectionMatrix*modelViewMatrix*vec4(position.xy,0.,1.);}`,
     fragmentShader: `uniform vec3 uSunL,uSunColor,uMid;uniform float uTime,uSlow;varying vec2 vQ;float blade(float a,float w){float d=abs(sin(a));return exp(-d*d/(w*w));}
     void main(){float r=length(vQ);if(r>.86)discard;float a=atan(vQ.y,vQ.x),R=.85,e=fwidth(r)+.004,edge=1.-smoothstep(R-.012-e,R,r),in_=smoothstep(.12,.20,r);
-      float chord=.115*(1.-.45*smoothstep(.3,.85,r))*smoothstep(.10,.25,r),cov=clamp(chord*2./(6.2832*max(r,.1))*1.35,0.,.35)*edge*in_;
-      float g1=blade(a-uTime*2.1,.24),g2=blade(a+uTime*.9+1.,.35);cov*=.62+.55*g1+.22*g2;                                       // the slow ghosts an eye or a shutter makes of it
-      vec3 c=mix(vec3(.030),uMid*.10,.5);float tip=smoothstep(R-.095,R-.085,r)*(1.-smoothstep(R-.05,R-.04,r));c=mix(c,vec3(.55,.46,.36),tip*.7);
+      float chord=.115*(1.-.45*smoothstep(.3,.85,r))*smoothstep(.10,.25,r),cov=clamp(chord*2./(6.2832*max(r,.1))*4.2,0.,.5)*edge*in_;
+      float g1=blade(a-uTime*2.1,.24),g2=blade(a+uTime*.9+1.,.35);cov*=.42+1.05*g1+.45*g2;cov+=uSlow*edge*in_*(.30*blade(a-uTime*17.,.42)+.06);                                       // the slow ghosts an eye or a shutter makes of it
+      vec3 c=mix(vec3(.030),uMid*.10,.5);float tip=smoothstep(R-.095,R-.085,r)*(1.-smoothstep(R-.05,R-.04,r));c=mix(c,vec3(.62,.52,.40),tip*.8);
       float s0=atan(uSunL.y,uSunL.x),face=max(0.,-uSunL.z)*.5+.35,gl=blade(a-s0-1.5708,.13)+.35*blade(a-s0-1.5708,.42);vec3 sh=uSunColor*gl*face*.075*smoothstep(.15,.4,r)*edge;
       gl_FragColor=vec4(c*cov+sh*cov*2.6,cov*.72);}` });
 }
 
 export function createCockpit(ctx) {
   const t0 = performance.now(), { flight, cabin, camera } = ctx, level = quality.level, rnd = rng(41);
-  const parts = Array.from({ length: P.COUNT }, () => new THREE.Matrix4()), shared = { uPart: { value: parts }, uAtlas: { value: drawAtlas(level, COAST) }, uCard: { value: 0 }, uFlash: { value: 0 } };
-  const b = new Builder(), marks = [['atlas', performance.now() - t0]]; outside(b); inside(b, rnd, level); marks.push(['plane', performance.now() - t0]); pilot(b, rnd, level); marks.push(['pilot', performance.now() - t0]);
-  const g = b.build(), gb = new Builder(); glass(gb); const gg = gb.build(), pg = new THREE.RingGeometry(.09, .86, 64, 1);
+  const parts = Array.from({ length: P.COUNT }, () => new THREE.Matrix4()), shared = { uPart: { value: parts }, uAtlas: { value: drawAtlas(level, COAST) }, uCard: { value: 0 } };
+  setDetail([.55, .68, .8][level]); const b = new Builder(), marks = [['atlas', performance.now() - t0]]; pilot(b, rnd, level); marks.push(['pilot', performance.now() - t0]); inside(b, rnd, level); outside(b); marks.push(['plane', performance.now() - t0]); // near things first: less is drawn twice
+  const g = b.build(k => k === K.HULL || k === K.LINER), gb = new Builder(); glass(gb); const gg = gb.build(), pg = new THREE.RingGeometry(.09, .86, 64, 1);
   function craft() { // the model once more with its own sun; geometry and textures are shared
-    const mat = material(shared), own = mat.userData.own, root = new THREE.Group(), body = new THREE.Mesh(g, mat), pane = new THREE.Mesh(gg, glassMaterial(own)), prop = new THREE.Mesh(pg, propMaterial(own)), q = new THREE.Quaternion(), inv = new THREE.Matrix4();
+    const own = { uSunL: { value: new THREE.Vector3(0, 1, 0) } }, mat = [material(shared, own, false), material(shared, own, true)], root = new THREE.Group(), body = new THREE.Mesh(g, mat), pane = new THREE.Mesh(gg, glassMaterial(own)), prop = new THREE.Mesh(pg, propMaterial(own)), q = new THREE.Quaternion(), inv = new THREE.Matrix4();
     prop.position.set(...PROP); pane.renderOrder = 2; prop.renderOrder = 1; for (const m of [body, pane, prop]) m.frustumCulled = false; root.add(body, prop, pane);
     const aim = cam => { root.getWorldQuaternion(q).invert(); own.uSunL.value.copy(U.uSunDir.value).applyQuaternion(q); pane.material.uniforms.uCam.value.setFromMatrixPosition(cam.matrixWorld).applyMatrix4(inv.copy(root.matrixWorld).invert()); };
     return { root, body, pane, prop, aim };
@@ -144,9 +159,8 @@ export function createCockpit(ctx) {
   // ---- state ----
   const E = new THREE.Euler(0, 0, 0, 'YXZ'), Q0 = new THREE.Quaternion(), Q1 = new THREE.Quaternion(), v = new THREE.Vector3(), w = new THREE.Vector3(), lean = new THREE.Vector3(), want = new THREE.Vector3(), dir = new THREE.Vector3(), vel = new THREE.Vector3(), was = new THREE.Vector3(), acc = new THREE.Vector3(), DOWN = new THREE.Vector3(0, -1, 0), ONE = new THREE.Vector3(1, 1, 1);
   const bob = { p: new THREE.Vector3(.004, -.115, .002), v: new THREE.Vector3(), spin: .4, sv: .5 }, S = { talk: 0, yaw: 0, pitch: 0, roll: 0, jaw: 0, ty: 0, tp: 0, next: 2, vsi: 0, asi: 0, alt: 0, card: 0, dodge: 1, raised: 0, yb: 0, yp: 0, first: true };
-  const spin = (i, a) => parts[i].makeRotationZ(a), A = new THREE.Vector3(.43, -.945, -.90), D = new THREE.Vector3(2.15 - .43, .945 + WING.y + 2.15 * WING.dihedral - .075, .38).normalize();
-  let aux = 0;
-
+  const spin = (i, a) => parts[i].makeRotationZ(a), A = new THREE.Vector3(.49, -.90, -.90), D = new THREE.Vector3(2.15 - .49, .90 + WING.y + 2.15 * WING.dihedral - .075, .38).normalize();
+  
   function update(dt, t, env) {
     const h = flight.heading, raised = !!env.raised; if (!cabin.visible) return;
     // instruments
@@ -175,7 +189,7 @@ export function createCockpit(ctx) {
   }
   const CAM0 = new THREE.Object3D(); // the cabin is always seen from the origin
   function pilotLife(dt, t) {
-    if (S.talk > 0) S.talk -= dt; const talk = S.talk > 0; if (t > S.next) { S.next = t + (talk ? .9 + rnd() * 1.6 : 2 + rnd() * 4.5); const r = rnd(); if (talk) { S.ty = r < .72 ? -.80 - rnd() * .25 : -.15; S.tp = -.02 + rnd() * .08; } else if (r < .4) { S.ty = (rnd() - .5) * .3; S.tp = 0; } else if (r < .62) { S.ty = -.12; S.tp = -.38; } else if (r < .85) { S.ty = .5 + rnd() * .5; S.tp = -.12; } else { S.ty = -.75; S.tp = -.10; } }
+    if (S.talk > 0) S.talk -= dt; const talk = S.talk > 0; if (t > S.next) { S.next = t + (talk ? .9 + rnd() * 1.6 : 2 + rnd() * 4.5); const r = rnd(); if (talk) { S.ty = r < .72 ? -1.12 - rnd() * .22 : -.25; S.tp = -.02 + rnd() * .08; } else if (r < .4) { S.ty = (rnd() - .5) * .3; S.tp = 0; } else if (r < .62) { S.ty = -.12; S.tp = -.38; } else if (r < .85) { S.ty = .5 + rnd() * .5; S.tp = -.12; } else { S.ty = -.85; S.tp = -.10; } }
     S.yaw = damp(S.yaw, S.ty, talk ? 5 : 3.2, dt); S.pitch = damp(S.pitch, S.tp + (talk ? Math.sin(t * 5.1) * .035 * noise2(t, 6) : 0), 4, dt); S.roll = damp(S.roll, S.yaw * -.10 + flight.bank * -.25, 3, dt);
     const syl = talk ? Math.max(0, Math.sin(t * 17 + Math.sin(t * 5.3) * 2)) * (.35 + .65 * noise2(t * 3.3, 9)) * smooth(0, .25, S.talk) : 0; S.jaw = damp(S.jaw, syl, 26, dt);
     parts[P.JAW].makeRotationX(-S.jaw * .17); E.set(S.pitch + (noise2(t * 6, 30) - .5) * .008, S.yaw, S.roll); parts[P.HEAD].makeRotationFromEuler(E);
@@ -183,7 +197,7 @@ export function createCockpit(ctx) {
   // ---- from outside, for the title: on its wheels, facing +z ----
   let shown = null;
   function exterior() {
-    if (shown) return shown; const X = craft(), o = shown = new THREE.Group(), lift = new THREE.Group(); lift.rotation.y = Math.PI; lift.position.y = -GROUND; lift.add(X.root); o.add(lift); X.body.castShadow = X.body.receiveShadow = true; let last = -1;
+    if (shown) return shown; const X = craft(), o = shown = new THREE.Group(), lift = new THREE.Group(); lift.rotation.y = Math.PI; lift.position.y = -GROUND; lift.add(X.root); o.add(lift); X.prop.material.uniforms.uSlow.value = 1; X.body.castShadow = X.body.receiveShadow = true; let last = -1;
     X.body.onBeforeRender = (r, s, cam) => { X.aim(cam); if (U.uTime.value !== last) { if (!cabin.visible) { const dt = clamp(U.uTime.value - last, 0, .05); pilotLife(dt, U.uTime.value); } last = U.uTime.value; } }; o.userData.eye = new THREE.Vector3(-SEAT, -GROUND, 0); return o;
   }
   const api = { update, seat: new THREE.Vector3(SEAT, 0, 0), exterior, speak(s = 2) { S.talk = Math.max(S.talk, s); S.next = 0; }, stats: { tris: g.index.count / 3 + gg.index.count / 3 + 128, ms: 0, marks } };

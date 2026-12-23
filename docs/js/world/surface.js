@@ -25,7 +25,7 @@ void main() {
   #include <fog_vertex>
 }`;
 const FRAG = /* glsl */`
-uniform vec4 fogDensity[6]; uniform vec3 fogColor; uniform sampler2D tA, tB, tAux; uniform vec4 uTA, uTB, uTX; uniform float uMix, uFine, uOpen, uBlur, uRes;
+uniform vec4 fogDensity[6]; uniform vec3 fogColor; uniform sampler2D tA, tB, tAux; uniform vec4 uTA, uTB, uTX, uTG; uniform sampler2D tG; uniform float uPaint; uniform float uMix, uFine, uOpen, uBlur, uRes;
 varying vec3 vRel, vHz, vN; varying vec2 vUv0, vP; varying float vY;
 #include <common>
 #include <packing>
@@ -37,11 +37,13 @@ ${SEA_GLSL}
 ${HORIZON_GLSL}
 vec3 photo(sampler2D t, vec4 T, float bias) { vec3 c = texture2D(t, vUv0 * T.xy + T.zw, bias).rgb; return c * c * (c * .305306 + .682171) + c * .012523; }
 vec3 photoLod(sampler2D t, vec4 T, float lod) { vec3 c = textureLod(t, vUv0 * T.xy + T.zw, max(lod, 0.)).rgb; return c * c * (c * .305306 + .682171) + c * .012523; }
+// a tile that never shows: two copies, turned and scaled, swapped over in patches
+vec4 grain(vec2 p, float L, float k) { p += (k - .5) * L * 1.7; vec4 a = texture2D(tGrain, p / L), b = texture2D(tGrain, mat2(.7986, .6018, -.6018, .7986) * p / (L * 1.37) + .413); return mix(a, b, smoothstep(.36, .64, k)); }
 void main() {
   float dist = length(vRel), px = uPixel * dist; vec3 V = -vRel / dist;
   vec4 aux = uOpen > .5 ? vec4(0., 1., 0., 1.) : texture2D(tAux, vUv0 * uTX.xy + uTX.zw);
   float s = (aux.r * 255. - 128.) * 2.;                             // metres to the shore, positive on land
-  vec4 g1 = texture2D(tGrain, vP / 47.), g2 = texture2D(tGrain, vP / 6.3), g3 = texture2D(tGrain, vP / .9);
+  float k0 = texture2D(tGrain, vP / 331.).r, k1 = texture2D(tGrain, vP.yx / 61. + .2).r; vec4 g1 = grain(vP, 47., k0), g2 = grain(vP, 6.3, k1), g3 = grain(vP, .9, g1.r);
   s += (g1.r - .5) * 7. + (g2.r - .5) * 1.6;                         // a shoreline is never smooth
   vec3 wide = photo(tB, uTB, 0.), near = wide;
   if (uFine > .5) { // aerial photograph: its detail, in the colours of the satellite. The blue haze of the aerial camera comes off first
@@ -50,22 +52,30 @@ void main() {
   float shade = mountainShade(vHz) * getShadowMask(); vec3 col = vec3(0.), land = vec3(0.);
   float water = smoothstep(.6, -.6, s);
   if (water < 1.) { // ---- land ----
-    float sand = aux.g, rock = aux.b, veg = clamp(1. - sand - rock, 0., 1.); vec3 al = near;
+    float sand = aux.g, rock = aux.b * max(smoothstep(.988, .93, vN.y), smoothstep(110., 50., s)), soil = clamp(aux.b - rock, 0., 1.), veg = clamp(1. - sand - rock - soil, 0., 1.); /* pale flat ground inland is a field, not rock */ vec3 al = near;
     float f1 = 1. - smoothstep(1., 9., px), f2 = 1. - smoothstep(.12, 1.3, px), f3 = 1. - smoothstep(.02, .16, px), h = 0.; vec2 dn = vec2(0.);
     if (uFine * uMix < .99) { // no photograph here: kloofs, bands of rock and thickets at the scale of a mountainside
       vec4 m1 = texture2D(tGrain, vP / 730.), m2 = texture2D(tGrain, vP / 190.); float k = (1. - uFine * uMix) * (1. - smoothstep(20., 90., px)), steep = smoothstep(.97, .80, vN.y), r2 = (m1.a - .45) * .7 + (m2.a - .45) * .8;
       al *= 1. + k * (r2 * (.35 + .9 * steep) + (m2.r - .5) * .7 * veg) * (1. - sand); float q0 = 7.; dn += k * steep * vec2(m2.a - texture2D(tGrain, vP / 190. + vec2(q0 / 190., 0.)).a, m2.a - texture2D(tGrain, vP / 190. + vec2(0., q0 / 190.)).a) * 1.7; }
     // finer than the picture: clumps and gaps in fynbos, ledges and cracks in sandstone, ripples in sand
-    float clump = (g2.r - .5) * 1.6 * f2 + (g3.r - .5) * .9 * f3 + (g1.r - .5) * .5 * f1, crack = (g2.a - .45) * 1.1 * f2 + (g3.a - .45) * .8 * f3 + (g1.a - .45) * .6 * f1;
+    float lively = smoothstep(.25, .7, g1.b * .3 + g1.r * .7) * 1.3; float clump = (g2.r - .5) * 1.6 * f2 * lively + (g3.r - .5) * .9 * f3 + (g1.r - .5) * .5 * f1, crack = (g2.a - .45) * 1.1 * f2 * lively + (g3.a - .45) * .8 * f3 + (g1.a - .45) * .6 * f1;
     al *= 1. + veg * clump * .85 + rock * crack * .8 + sand * ((g3.b - .5) * .18 * f3 + (g1.r - .5) * .10 * f1);
+    al *= 1. + soil * ((g1.r - .5) * .22 * f1 + (g3.b - .5) * .12 * f3 + sin(dot(vP, vec2(.52, .85)) * 2.4 + k0 * 9.) * .05 * f3); // stubble and drill lines
     al = mix(al, al * vec3(1.12, 1.06, .78), veg * smoothstep(.55, .75, g2.g) * f2 * .35);    // restios among the darker proteas
     float e = max(px * 1.5, .06); vec2 q = vP / 6.3, qq = vP / .9;
-    if (f2 > .01) { float a = g2.r * veg + g2.a * rock, bx = texture2D(tGrain, q + vec2(e / 6.3, 0.)).r * veg + texture2D(tGrain, q + vec2(e / 6.3, 0.)).a * rock, bz = texture2D(tGrain, q + vec2(0., e / 6.3)).r * veg + texture2D(tGrain, q + vec2(0., e / 6.3)).a * rock; dn += vec2(a - bx, a - bz) / e * (1.1 * veg + 1.5 * rock) * f2; }
-    dn.x += sand * cos((vP.x * .83 + vP.y * .55 + g1.r * 5.) * 8.) * .10 * f3;
+    float quiet = 1.;
+    if (uPaint > .5) { // roads, tracks and gardens, where no photograph shows them
+      vec3 pt = texture2D(tG, vUv0 * uTG.xy + uTG.zw).rgb; float no = 1. - uFine * uMix, t = pt.b; float yard = smoothstep(.02, .10, t) * no, hedge = smoothstep(.30, .2, t) * yard * smoothstep(.42, .6, k1 * .5 + g1.r * .5) * .85; float mott = smoothstep(.35, .65, g2.r * .6 + g1.g * .3 + g3.r * .2);
+      vec3 lawn = mix(vec3(.105, .115, .052), vec3(.19, .17, .095), g1.r), pave = mix(vec3(.30, .265, .21), vec3(.24, .225, .20), g2.b), bush = mix(vec3(.035, .055, .022), vec3(.10, .115, .045), mott), gd = t < .45 ? mix(lawn, bush, mott * .55) : t < .72 ? mix(pave, bush, mott * .65) : mix(bush, lawn, .35);
+      gd = mix(gd, vec3(.030, .046, .020), hedge); al = mix(al, gd, yard * (.45 + .3 * smoothstep(.3, .6, g1.a))); veg *= 1. - yard * .7; sand *= 1. - yard; rock *= 1. - yard; quiet = 1. - .85 * yard;
+      vec3 tar = vec3(.092, .090, .088) * (.86 + .3 * g1.r + .12 * g3.b), dust = mix(vec3(.40, .31, .21), al * 1.5, .4) * (.85 + .3 * g2.r); float R = pt.r * no, G = pt.g * no; al = mix(al, dust, smoothstep(.15, .7, G) * .8); al = mix(al, mix(dust, tar, smoothstep(.45, .75, R)), smoothstep(.12, .5, R)); veg *= 1. - max(R, G); sand *= 1. - R; rock *= 1. - max(R, G); quiet *= 1. - max(R, G); }
+    if (f2 > .01) { float a = g2.r * veg + g2.a * rock; vec4 gx = grain(vP + vec2(e, 0.), 6.3, k1), gz = grain(vP + vec2(0., e), 6.3, k1); dn += vec2(a - (gx.r * veg + gx.a * rock), a - (gz.r * veg + gz.a * rock)) / e * (.55 * veg * mix(.35, 1., smoothstep(.995, .93, vN.y)) + 1.2 * rock) * f2 * quiet * lively; }
+    dn.x += sand * cos((vP.x * .83 + vP.y * .55 + g1.r * 9. + k1 * 14.) * 8.) * .085 * f3 * smoothstep(.42, .62, g1.a) * smoothstep(18., 40., s);
     vec3 n = normalize(vN + vec3(dn.x, 0., dn.y) * .8);
     float nl = max(dot(n, uSunDir), 0.), soft = max(dot(n, normalize(uSunDir + vec3(0., .6, 0.))), 0.);
     float trans = veg * pow(max(dot(-V, uSunDir), 0.), 3.) * .35 * f1;                          // leaves lit from behind
     vec3 lit = uSunColor * shade * (nl * .8 + soft * .16 + trans) + uSkyColor * (.55 + .45 * n.y) * (1. - veg * .25 * (1. - g2.r) * f2);
+    { float gl = dot(al, vec3(.3, .55, .15)), green = clamp((al.g - max(al.r, al.b)) / max(al.g, .01) * 2.2, 0., 1.) * veg; al = mix(al, gl * vec3(1.16, 1.02, .66), green * .55); }    // December: olive and straw, not spring green
     al = min(al * mix(vec3(.78, .84, .94), vec3(.70, .90, 1.12), veg) * (1. - .22 * sand), vec3(.58));
     float swash = 5. + 4. * sin(uTime * .55 + vP.x * .013 + g1.r * 4.) + 2. * sin(uTime * .31 + vP.y * .021), wet = sand * smoothstep(swash + 7., swash, s) * smoothstep(3., 1., vY) + rock * smoothstep(5., 0., vY) * .6 * smoothstep(30., 8., s);
     al *= 1. - .48 * wet; col = al * lit;
@@ -92,7 +102,7 @@ void main() {
       body += vec3(.02, .10, .095) * face * zone * (1. - brk);                                                            // light through the standing wave
     }
     float gusty = texture2D(tGrain, vP / 1700. + uTime * .0008).r, caps = smoothstep(.0, .22, w.pinch - 1.16 + uWind.z * .14 + (gusty - .5) * .7) * smoothstep(.3, .8, expo) * smoothstep(.2, .6, uWind.z); foam += caps * smoothstep(.25, .8, g2.g * .6 + g3.r * .6) * .9;
-    if (kelp > .05) { float bed = smoothstep(.45, .75, g1.r * .6 + g2.r * .5) * kelp; body = mix(body, vec3(.030, .026, .012), bed * .75); w.slope *= 1. - .6 * kelp; w.var += bed * .004; }
+    if (kelp > .05) { kelp *= smoothstep(.08, .25, expo); float bed = smoothstep(.45, .75, g1.r * .6 + g2.r * .5) * kelp; body = mix(body, vec3(.030, .026, .012), bed * .75); w.slope *= 1. - .6 * kelp; w.var += bed * .004; }
     col = seaLight(body, w, V, shade, fogDensity); foam = clamp(foam, 0., 1.);
     vec3 fl = (uSunColor * shade * max(uSunDir.y * .85 + .14, 0.) + uSkyColor * .95) * vec3(.80, .83, .84) * (.72 + .28 * g3.r + .1 * w.h * .3); col = mix(col, fl, foam * .93);
     col = mix(land, col, water);
@@ -103,6 +113,6 @@ void main() {
 export const blank = (() => { let t; return () => { if (!t) { t = new THREE.DataTexture(new Uint8Array([10, 34, 48, 255]), 1, 1); t.needsUpdate = true; } return t; }; })();
 export function surfaceMaterial() {
   const m = new THREE.ShaderMaterial({ vertexShader: VERT, fragmentShader: FRAG, lights: true, fog: true, uniforms: { ...THREE.UniformsUtils.clone(THREE.UniformsLib.lights), fogDensity: { value: null }, fogColor: { value: new THREE.Color() }, ...seaUniforms(),
-    tA: { value: blank() }, tB: { value: blank() }, tAux: { value: blank() }, uTA: { value: new THREE.Vector4(1, 1, 0, 0) }, uTB: { value: new THREE.Vector4(1, 1, 0, 0) }, uTX: { value: new THREE.Vector4(1, 1, 0, 0) }, uMix: { value: 0 }, uFine: { value: 0 }, uBlur: { value: 6 }, uRes: { value: 0 }, uOpen: { value: 0 }, uSize: { value: 4096 }, uSink: { value: 0 } } });
+    tA: { value: blank() }, tB: { value: blank() }, tAux: { value: blank() }, uTA: { value: new THREE.Vector4(1, 1, 0, 0) }, uTB: { value: new THREE.Vector4(1, 1, 0, 0) }, uTX: { value: new THREE.Vector4(1, 1, 0, 0) }, tG: { value: blank() }, uTG: { value: new THREE.Vector4(1, 1, 0, 0) }, uPaint: { value: 0 }, uMix: { value: 0 }, uFine: { value: 0 }, uBlur: { value: 6 }, uRes: { value: 0 }, uOpen: { value: 0 }, uSize: { value: 4096 }, uSink: { value: 0 } } });
   return m;
 }

@@ -17,6 +17,14 @@ BEA=[Polygon(r).buffer(0) for k,n,rs,hs in osm['land'] if k in('beach','sand','d
 def ras(tree,geo,x0,z0,n,res,touch=False):
     b=box(x0,z0,x0+n*res,z0+n*res); s=[geo[i] for i in tree.query(b)]; s=[g for g in s if not g.is_empty]
     return rf.rasterize([(g,1) for g in s],out_shape=(n,n),transform=Affine(res,0,x0,0,res,z0),dtype='uint8',all_touched=touch) if s else np.zeros((n,n),'u1')
+_LH={}
+def lakeh(x0,z0,n,res): # one level for the whole of each lagoon and lake: water does not slope
+    b=box(x0,z0,x0+n*res,z0+n*res); s=[]
+    for i in WT.query(b):
+        if i not in _LH:
+            q=WAT[i]; a,c,d,e=q.bounds; r=np.random.default_rng(int(i)); px,pz=r.uniform(a,d,600),r.uniform(c,e,600); import shapely; m=shapely.contains_xy(q,px,pz); v=dem(px[m],pz[m]) if m.sum()>4 else np.array([dem([q.centroid.x],[q.centroid.y])[0]]); v=float(np.nanmedian(v)); _LH[i]=.6 if v<7 else round(v,1)
+        s.append((WAT[i],_LH[i]))
+    s=[g for g in s if not g[0].is_empty]; return rf.rasterize(sorted(s,key=lambda g:-g[1]),out_shape=(n,n),transform=Affine(res,0,x0-res/2,0,res,z0-res/2),fill=-1,dtype='float32') if s else np.full((n,n),-1,'f4')
 def sm(a,b,x): t=np.clip((x-a)/(b-a),0,1); return t*t*(3-2*t)
 def masks(x0,z0,n,res,pad):
     N=n+2*pad; X=x0-pad*res; Z=z0-pad*res; land=ras(LT,LAND,X,Z,N,res); lake=ras(WT,WAT,X,Z,N,res)&land; dry=land&(1-lake)
@@ -47,7 +55,7 @@ def cell(a):
     if s<512: I=I.resize((s,s),Image.LANCZOS)
     I.save(f'{OUT}/c/{k}.webp',quality=80,method=6); A=Image.fromarray(aux); A=A if near else A.resize((256,256),Image.BILINEAR); A.save(f'{OUT}/x/{k}.webp',lossless=True,method=6,quality=90)
     v=np.arange(G)*32.; gx,gz=np.meshgrid(x0+v,z0+v); h=dem(gx,gz); c4=((v/4)+P).astype(int); s4=sd4[np.ix_(np.minimum(c4,N-1),np.minimum(c4,N-1))]; Lnd=land[np.ix_(np.minimum(c4,N-1),np.minimum(c4,N-1))]
-    h=np.where(Lnd>0,np.maximum(h,.4),0.); h=np.where((s4<0)&(Lnd>0),h,np.where(Lnd>0,h*sm(0,30,s4+8),0))
+    h=np.where(Lnd>0,np.maximum(h,.4),0.); _ds=ni.distance_transform_edt(land)*4 if (land<1).any() else np.full(land.shape,9e3); _lh=lakeh(x0,z0,G,32.); h=np.where(_lh>=0,_lh,h); h=np.where((s4<0)&(Lnd>0),h,np.where(Lnd>0,h*sm(0,30,_ds[np.ix_(np.minimum(c4,N-1),np.minimum(c4,N-1))]+8),0))
     u,vv=(gx-HZ0[0])/64-.5,(gz-HZ0[1])/64-.5; hz=[np.clip(ni.map_coordinates(HZ[q],[vv,u],order=1,mode='nearest')*255,0,255).round().astype('u1') for q in range(3)]
     s8=np.clip(128+s4/8,0,255).round().astype('u1'); d16=np.diff(np.r_[0,(h*10).round().astype('i4').ravel()]).astype('i2').tobytes(); d8=lambda a:np.diff(np.r_[0,a.astype('i4').ravel()]).astype('u1').tobytes()
     open(f'{OUT}/h/{k}.bin','wb').write(gzip.compress(d16+b''.join(d8(q) for q in hz)+d8(s8),9)); return k

@@ -42,7 +42,7 @@ void main() {
 }`;
 const FRAG = /* glsl */`
 uniform vec4 fogDensity[6]; uniform vec3 fogColor;
-varying vec3 vRel, vN, vCol, vP, vHz; varying vec2 vU; flat varying vec4 vA, vC;
+varying vec3 vRel, vN, vCol, vP, vHz; varying vec2 vU; flat varying vec4 vA, vC; uniform float uShow, uFine, uMix;
 #include <common>
 #include <packing>
 #include <lights_pars_begin>
@@ -56,16 +56,18 @@ float bx(float x, float c, float h, float w) { return clamp((min(x + w * .5, c +
 float box(vec2 p, vec2 c, vec2 h, vec2 w) { return bx(p.x, c.x, h.x, w.x) * bx(p.y, c.y, h.y, w.y); }
 float saw(float x, float w) { return mix(fract(x), .5, clamp(w * 2. - .3, 0., 1.)); }
 void main() {
+  if (uShow < 1. && fract(52.9829189 * fract(dot(gl_FragCoord.xy, vec2(.06711056, .00583715)))) > uShow) discard;
   float dist = length(vRel); vec3 V = -vRel / dist, N = normalize(vN); float kind = floor(vA.x + .5), seed = vA.y * .713 + 3.1, style = floor(vA.z + .5), px = uPixel * dist;
   vec3 al = vec3(.5), n = N, glow = vec3(0.); float ao = 1., gloss = 0., glassy = 0.; vec2 w = max(fwidth(vU), vec2(.004)); vec2 T = normalize(vec2(N.z, -N.x) + 1e-5); // T: along the wall
   vec4 g1 = texture2D(tGrain, vU / 5.3 + seed), g2 = texture2D(tGrain, vU / .83 + seed);
   float direct = max(dot(N, uSunDir), 0.);
+  vec3 roofC = vCol; if (uFine * uMix < 1.) { float p = h1(seed * 5.7); vec3 c = p < .34 ? vec3(.17, .16, .155) : p < .52 ? vec3(.085, .085, .09) : p < .74 ? vec3(.27, .13, .085) : p < .82 ? vec3(.10, .15, .115) : p < .92 ? vec3(.40, .39, .37) : vec3(.23, .19, .15); roofC = mix(mix(vCol, c * (.85 + .3 * h1(seed * 2.9)), .8), vCol, uFine * uMix); } // no aerial photograph: colours that roofs have here
   if (kind < .5) { // ---- wall: vC = length, height of the eaves (dm), how much it faces the sea (0..1000), storey count ----
     float L = vC.x * .1, H = vC.y * .1, sea = vC.z * .001; float pal = h1(seed * 1.7);
     vec3 paint = pal < .52 ? vec3(.50, .495, .48) : pal < .66 ? vec3(.47, .43, .35) : pal < .76 ? vec3(.40, .36, .29) : pal < .85 ? vec3(.33, .335, .33) : pal < .91 ? vec3(.42, .31, .20) : vec3(.27, .26, .24);
     if (style > 1.5 && style < 2.5) paint = vec3(.56, .555, .53);                              // whitewash
     float brick = style > .5 && style < 1.5 ? 1. : 0.;
-    if (brick > .5) { vec2 b = vec2(vU.x / .23 + .5 * mod(floor(vU.y / .085), 2.), vU.y / .085), f = fract(b); float m = max(bx(f.x, 0., .03, w.x / .23) + bx(f.x, 1., .03, w.x / .23), bx(f.y, 0., .07, w.y / .085) + bx(f.y, 1., .07, w.y / .085)); float t = h1(dot(floor(b), vec2(3.1, 17.7)) + seed); paint = mix(mix(vec3(.36, .17, .10), vec3(.44, .25, .15), mix(t, .5, smoothstep(.05, .2, px))) * (.9 + .2 * h1(seed)), vec3(.42, .37, .32), m * .7); }
+    if (brick > .5) { vec2 b = vec2(vU.x / .23 + .5 * mod(floor(vU.y / .085), 2.), vU.y / .085), f = fract(b); float m = max(bx(f.x, 0., .03, w.x / .23) + bx(f.x, 1., .03, w.x / .23), bx(f.y, 0., .07, w.y / .085) + bx(f.y, 1., .07, w.y / .085)); float t = h1(dot(floor(b), vec2(3.1, 17.7)) + seed); paint = mix(mix(vec3(.27, .145, .095), vec3(.34, .20, .13), mix(t, .5, smoothstep(.05, .2, px))) * (.9 + .2 * h1(seed)), vec3(.42, .37, .32), m * .7); }
     else paint *= .95 + .10 * g1.r - .05 * smoothstep(.6, .9, texture2D(tGrain, vec2(vU.x / 1.1, vU.y / 9.) + seed).r);
     paint *= mix(.80, 1., smoothstep(-.1, .55, vU.y + g1.r * .3));                             // splashed soil at the foot
     if (vU.y < 0.) paint = mix(paint * .85, vec3(.30, .28, .25), .35);
@@ -97,7 +99,7 @@ void main() {
     ao *= mix(.60, 1., smoothstep(0., .7, H - vU.y)) * mix(.75, 1., smoothstep(-.1, .8, vU.y)); if (vU.y > H) ao = 1.;
     if (style > 3.5) ao *= 1. - .35 * bx(fract(vU.y / 2.75), .97, .05, w.y / 2.75);           // floor slabs
   } else if (kind < 1.5) { // ---- pitched roof: vU = along the ridge from its middle, down the slope from the ridge (m); vC as in the vertex shader ----
-    al = vCol; vec3 tint = vec3(.86, .92, 1.0); float f2 = 1. - smoothstep(.05, .22, px); vec3 S2 = vec3(T.x, 0., T.y), D2 = normalize(cross(S2, N));
+    al = roofC; float f2 = 1. - smoothstep(.05, .22, px); vec3 S2 = vec3(T.x, 0., T.y), D2 = normalize(cross(S2, N));
     if (style < .5) { float row = vU.y / .345, r0 = fract(row), c0 = saw(vU.x / .30 + .5 * mod(floor(row), 2.), w.x / .30), k = f2 * (1. - clamp(w.x / .30 * 2. - .3, 0., 1.)); // concrete tiles
       n += S2 * cos(c0 * 6.283) * .55 * k; al *= 1. - .30 * bx(r0, .97, .09, w.y / .345) * f2; al *= .92 + .16 * mix(h1(floor(row) * 13.1 + floor(vU.x / .3) * 7.7 + seed), .5, 1. - k); }
     else if (style < 1.5) { float p = h1(seed) < .5 ? .19 : .30, c0 = saw(vU.x / p, w.x / p), k = 1. - clamp(w.x / p * 2. - .3, 0., 1.); n += S2 * cos(c0 * 6.283) * .6 * k; float sheet = floor(vU.x / .76); al *= .94 + .12 * h1(sheet + seed) ; float rust = smoothstep(.58, .85, texture2D(tGrain, vec2(vU.x / 2.1, vU.y / 11.) + seed).r) * step(.55, h1(seed * 5.)); al = mix(al, vec3(.26, .13, .07), rust * .45); gloss = .25; }
@@ -107,9 +109,9 @@ void main() {
       vec2 p = vec2(vU.x - (h1(seed * 2.3) - .5) * 3., vU.y - 2.), k = vec2(1.04, 1.7), sz = vec2(k.x * floor(2. + 3. * h1(seed * 4.1)), k.y * .5 * floor(1. + 1.7 * h1(seed * 5.9))); float in1 = box(p, vec2(0.), sz, w); vec2 f = fract(p / k + .5 * mod(sz / k, 1.)); float bar = 1. - bx(f.x, .5, .48, w.x / k.x) * bx(f.y, .5, .488, w.y / k.y);
       al = mix(al, mix(vec3(.012, .018, .04), vec3(.3), bar), in1); if (in1 > .5) { n = N; vec3 R = reflect(-V, N); float fr = .04 + .96 * pow(1. - max(dot(V, N), 0.), 5.); glow = in1 * (fr * skyAt(R, fogDensity) + uSunColor * smoothstep(.9985, .9997, dot(R, uSunDir)) * 3.); } }
     n = normalize(n); al = min(al * vec3(.70, .75, .82), vec3(.50)); direct = max(dot(n, uSunDir), 0.) * step(0., dot(N, uSunDir));
-  } else if (kind > 5.5) { al = min(vCol * vec3(.70, .75, .82), vec3(.45)) * (.88 + .24 * g1.r); al *= 1. - .25 * smoothstep(.55, .75, texture2D(tGrain, vU / 13. + seed).r); }   // flat roof
+  } else if (kind > 5.5) { al = min(roofC * vec3(.70, .75, .82), vec3(.45)) * (.88 + .24 * g1.r); al *= 1. - .25 * smoothstep(.55, .75, texture2D(tGrain, vU / 13. + seed).r); }   // flat roof
   else if (kind < 2.5) { al = style > .5 ? vec3(.16, .15, .15) : vec3(.50, .495, .475); }
-  else if (kind < 3.5) { al = h1(seed) < .5 ? vec3(.48, .47, .44) : vec3(.34, .19, .12); al *= .85 + .3 * g2.r; }
+  else if (kind < 3.5) { al = h1(seed) < .5 ? vec3(.48, .47, .44) : vec3(.29, .16, .11); al *= .85 + .3 * g2.r; }
   else if (kind < 4.5) { al = vec3(.20, .14, .09) * (.7 + .6 * texture2D(tGrain, vec2(vU.x / .1, vU.y / 2.) + seed).b); }
   else { al = vec3(.10, .13, .13); vec3 R = reflect(-V, N); glow = (.06 + .94 * pow(1. - max(dot(V, N), 0.), 5.)) * skyAt(vec3(R.x, abs(R.y), R.z), fogDensity); }
   float shade = mountainShade(vHz) * getShadowMask();
@@ -130,7 +132,7 @@ class Sink {
   tri(a, b, c) { let I = this.ix[this.part], n = this.ni[this.part]; if (n + 3 > I.length) { const J = new Uint32Array(I.length * 2); J.set(I); I = this.ix[this.part] = J; } I[n] = a; I[n + 1] = b; I[n + 2] = c; this.ni[this.part] = n + 3; }
   quad(a, b, c, d) { this.tri(a, b, c); this.tri(a, c, d); }
   // corners counter-clockwise seen from outside; uv given per corner
-  face(P, UV) { const [a, b, c] = P, ux = b[0] - a[0], uy = b[1] - a[1], uz = b[2] - a[2], vx = c[0] - a[0], vy = c[1] - a[1], vz = c[2] - a[2]; let nx = uy * vz - uz * vy, ny = uz * vx - ux * vz, nz = ux * vy - uy * vx; const l = Math.hypot(nx, ny, nz) || 1; nx /= l; ny /= l; nz /= l; const i = P.map((p, k) => this.v(p[0], p[1], p[2], nx, ny, nz, UV[k][0], UV[k][1])); this.tri(i[0], i[1], i[2]); if (i.length > 3) this.tri(i[0], i[2], i[3]); }
+  face(P, UV) { const [a, b, c] = P, d = P[3], e = d ? b : a, f = d || c, g = d ? c : b, ux = g[0] - a[0], uy = g[1] - a[1], uz = g[2] - a[2], vx = f[0] - e[0], vy = f[1] - e[1], vz = f[2] - e[2]; let nx = uy * vz - uz * vy, ny = uz * vx - ux * vz, nz = ux * vy - uy * vx; const l = Math.hypot(nx, ny, nz) || 1; nx /= l; ny /= l; nz /= l; const i = P.map((p, k) => this.v(p[0], p[1], p[2], nx, ny, nz, UV[k][0], UV[k][1])); this.tri(i[0], i[1], i[2]); if (i.length > 3) this.tri(i[0], i[2], i[3]); }
   // an upright box standing on (cx, y0, cz); a: half vector along, b: half vector across (both xz); faces: +a 1, -a 2, +b 4, -b 8, top 16, bottom 32
   box(cx, y0, cz, ax, az, bx, bz, h, faces = 31) {
     const A = [cx - ax - bx, cz - az - bz], B = [cx + ax - bx, cz + az - bz], C = [cx + ax + bx, cz + az + bz], D = [cx - ax + bx, cz - az + bz], y1 = y0 + h, la = 2 * Math.hypot(ax, az), lb = 2 * Math.hypot(bx, bz), side = (P, Q, l) => this.face([[Q[0], y0, Q[1]], [P[0], y0, P[1]], [P[0], y1, P[1]], [Q[0], y1, Q[1]]], [[0, 0], [l, 0], [l, h], [0, h]]);
@@ -141,9 +143,9 @@ class Sink {
 }
 const area2 = P => { let a = 0; for (let i = 0; i < P.length; i++) { const p = P[i], q = P[(i + 1) % P.length]; a += p[0] * q[1] - q[0] * p[1]; } return a; };
 // a pitched roof over a rectangle: centre, unit long axis (ax, az), half length L, half width W, eaves height y, slope t = tan(pitch)
-function pitched(K, cx, cz, ax, az, L, W, y, t, hip, over, style, seed, wallC) {
+function pitched(K, cx, cz, ax, az, L, W, y, t, hip, over, style, seed, wallC, kind = ROOF) {
   const bx = -az, bz = ax, Lo = L + (hip ? over : over * .7), Wo = W + over, drop = over * t, y0 = y - drop, y1 = y + W * t, c = [cx * 10, cz * 10, ax * L * 10, az * L * 10], at = (u, v, h) => [cx + ax * u + bx * v, h, cz + az * u + bz * v], sl = Wo * Math.sqrt(1 + t * t);
-  const R = hip ? Math.max(0, Lo - Wo) : Lo; K.mat(ROOF, seed, style, ...c);
+  const R = hip ? Math.max(0, Lo - Wo) : Lo; K.mat(kind, seed, style, ...c);
   K.face([at(Lo, Wo, y0), at(-Lo, Wo, y0), at(-R, 0, y1), at(R, 0, y1)].reverse(), [[R, 0], [-R, 0], [-Lo, sl], [Lo, sl]]); K.face([at(-Lo, -Wo, y0), at(Lo, -Wo, y0), at(R, 0, y1), at(-R, 0, y1)].reverse(), [[R, 0], [-R, 0], [Lo, sl], [-Lo, sl]].map((q, i) => i < 2 ? [-q[0], q[1]] : q));
   if (hip) { const uv = [[0, 0], [-Wo, sl], [Wo, sl]]; K.face([at(R, 0, y1), at(Lo, Wo, y0), at(Lo, -Wo, y0)], uv); K.face([at(-R, 0, y1), at(-Lo, -Wo, y0), at(-Lo, Wo, y0)], uv); }
   else if (wallC) for (const s of [1, -1]) { K.mat(WALL, seed, wallC.style, W * 20, y * 0 + wallC.H * 10, wallC.sea, wallC.st); const f = wallC.floor; K.face([at(s * L, -s * W, y), at(s * L, 0, y1), at(s * L, s * W, y)], [[0, y - f], [W, y1 - f], [2 * W, y - f]]); }
@@ -166,7 +168,7 @@ export async function create(ctx) {
   import('./landmarks.js').then(m => { keepOut = (m.KEEP_OUT || []).map(c => Array.isArray(c) ? { x: c[0], z: c[1], r: c[2] } : c); }).catch(() => {}).finally(() => { ready = true; });
   for (const k of terrain.index.o || []) KEEP.add(k); terrain.bytes('m/index.bin').then(b => { info = JSON.parse(new TextDecoder().decode(b)); for (const k of info.tiles) { more.add(k); KEEP.add(k); } known = [...KEEP].map(k => k.split('_').map(Number)); }).catch(e => { console.warn('towns: only OpenStreetMap houses', e.message); info = { roads: [], vines: [] }; });
   let known = [...KEEP].map(k => k.split('_').map(Number)); const group = new THREE.Group(); group.name = 'towns'; scene.add(group);
-  const tiles = new Map(), base = new THREE.ShaderMaterial({ vertexShader: VERT, fragmentShader: FRAG, lights: true, fog: true, uniforms: { ...lightUniforms(), ...photoUniforms(), uHz: { value: [0, 1, 2, 3].map(() => new THREE.Vector3()) } } });
+  const tiles = new Map(), base = new THREE.ShaderMaterial({ vertexShader: VERT, fragmentShader: FRAG, lights: true, fog: true, uniforms: { ...lightUniforms(), ...photoUniforms(), uShow: { value: 0 }, uHz: { value: [0, 1, 2, 3].map(() => new THREE.Vector3()) } } });
   const material = () => { const m = base.clone(), u = m.uniforms; Object.assign(u, seaUniforms(), photoUniforms()); return m; };
   ctx.view.warm?.(new THREE.Mesh(new THREE.BufferGeometry().setAttribute('position', new THREE.BufferAttribute(new Float32Array(9), 3)), base));
 
@@ -179,7 +181,7 @@ export async function create(ctx) {
   // what every other part needs to know of a tile before a wall stands: outlines, density of houses, where nothing may grow
   function plan(t) {
     const X = t.i * S, Z = t.j * S, near = keepOut.filter(c => c.x > X - c.r && c.x < X + S + c.r && c.z > Z - c.r && c.z < Z + S + c.r), H = []; t.mask = new Uint8Array(256 * 256); t.dens = new Uint8Array(32 * 32);
-    t.list.forEach((b, n) => { const P = []; let cx = 0, cz = 0; for (let k = 2; k < b.length; k += 2) { P.push([b[k] / 10, b[k + 1] / 10]); cx += b[k] / 10; cz += b[k + 1] / 10; } cx /= P.length; cz /= P.length; if (P.length < 3 || near.some(c => Math.hypot(cx + X - c.x, cz + Z - c.z) < c.r)) return; if (area2(P) < 0) P.reverse(); H.push({ type: b[0], P, cx, cz, n, block: clamp(cz / BS | 0, 0, NB - 1) * NB + clamp(cx / BS | 0, 0, NB - 1) });
+    t.list.forEach((b, n) => { const P = []; let cx = 0, cz = 0; for (let k = 2; k < b.length; k += 2) { P.push([b[k] / 10, b[k + 1] / 10]); cx += b[k] / 10; cz += b[k + 1] / 10; } cx /= P.length; cz /= P.length; if (P.length < 3) return; if (area2(P) < 0) P.reverse(); if (!near.some(c => Math.hypot(cx + X - c.x, cz + Z - c.z) < c.r)) H.push({ type: b[0], dm: b[1], P, cx, cz, n, block: clamp(cz / BS | 0, 0, NB - 1) * NB + clamp(cx / BS | 0, 0, NB - 1) });
       const di = clamp(cx / 32 | 0, 0, 31), dj = clamp(cz / 32 | 0, 0, 31); for (let j = Math.max(0, dj - 2); j <= Math.min(31, dj + 2); j++) for (let i = Math.max(0, di - 2); i <= Math.min(31, di + 2); i++) t.dens[j * 32 + i] = Math.min(255, t.dens[j * 32 + i] + (Math.abs(i - di) + Math.abs(j - dj) < 3 ? 12 : 4));
       let r = 0; for (const p of P) r = Math.max(r, Math.hypot(p[0] - cx, p[1] - cz)); for (let j = Math.max(0, (cz - r) / 4 | 0); j <= Math.min(255, (cz + r) / 4 | 0); j++) for (let i = Math.max(0, (cx - r) / 4 | 0); i <= Math.min(255, (cx + r) / 4 | 0); i++) { const x = i * 4 + 2, y = j * 4 + 2; let c = false; for (let a = 0, q = P.length - 1; a < P.length; q = a++) if ((P[a][1] > y) !== (P[q][1] > y) && x < (P[q][0] - P[a][0]) * (y - P[a][1]) / (P[q][1] - P[a][1]) + P[a][0]) c = !c; if (c) t.mask[j * 256 + i] = 1; } });
     H.sort((a, b) => a.block - b.block); t.houses = H; t.list = null;
@@ -200,24 +202,25 @@ export async function create(ctx) {
     const T = n > 65535 ? Uint32Array : Uint16Array; g.setIndex(new THREE.BufferAttribute(new T(K.ix[0].subarray(0, K.ni[0])), 1)); const g2 = new THREE.BufferGeometry(); for (const k in g.attributes) g2.setAttribute(k, g.attributes[k]); g2.setIndex(new THREE.BufferAttribute(new T(K.ix[1].subarray(0, K.ni[1])), 1));
     g.boundingSphere = g2.boundingSphere = new THREE.Sphere(new THREE.Vector3(S / 2, (lo + hi) / 2, S / 2), 760 + (hi - lo) / 2); sinks.push(K);
     const m = material(); t.shell = new THREE.Mesh(g, m); t.trim = new THREE.Mesh(g2, m); for (const q of [t.shell, t.trim]) { q.position.set(X, 0, Z); q.updateMatrixWorld(); q.matrixAutoUpdate = false; q.receiveShadow = true; q.castShadow = L > 0; q.visible = false; group.add(q); } t.trim.castShadow = L > 1;
-    t.first = first; t.mid = (lo + hi) / 2; t.half = (hi - lo) / 2; t.y = new Float32Array(NB * NB).fill(NaN); for (const h of t.houses) if (isNaN(t.y[h.block])) t.y[h.block] = h.y; t.m = m; t.tris = (K.ni[0] + K.ni[1]) / 3; t.state = 4;
+    t.first = first; t.mid = (lo + hi) / 2; t.half = (hi - lo) / 2; t.y = new Float32Array(NB * NB).fill(NaN); for (const h of t.houses) if (isNaN(t.y[h.block])) t.y[h.block] = h.y; t.m = m; t.born = 0; t.tris = (K.ni[0] + K.ni[1]) / 3; t.state = 4;
   }
   function house(K, t, h, X, Z, town, gr) {
-    const { P, type } = h, sd = hash2(X + (h.cx * 10 | 0), Z + (h.cz * 10 | 0)), r = k => hash2((sd * 1e6 | 0) + k * 131, 7), seed = sd * 255 | 0, A = Math.abs(area2(P)) / 2; K.part = 0;
-    let lo = 1e9, hi = -1e9; for (const p of P) { const y = terrain.heightAt(X + p[0], Z + p[1]); lo = Math.min(lo, y); hi = Math.max(hi, y); } const floor = Math.min(lo + (hi - lo) * .6 + .22, lo + 2.6); h.y = floor;
+    const { P } = h, sd = hash2(X + (h.cx * 10 | 0), Z + (h.cz * 10 | 0)), r = k => hash2((sd * 1e6 | 0) + k * 131, 7), seed = sd * 255 | 0, A = Math.abs(area2(P)) / 2; K.part = 0;
+    let lo = 1e9, hi = -1e9; for (const p of P) { const y = terrain.heightAt(X + p[0], Z + p[1]); lo = Math.min(lo, y); hi = Math.max(hi, y); } const drop = hi - lo, floor = Math.min(lo + drop * .6 + .22, lo + 2.6); h.y = floor; if (lo < .7 || drop > 7) return floor; // the outline hangs over the sea or a cliff: leave it to the photograph
     // the frame: along the longest side
+    const type = h.type === 0 && A > 420 && town && X + h.cx < -57000 && terrain.shoreAt(X + h.cx, Z + h.cz) < 170 ? 2 : h.type; // the flats along the beach front of Strand
     let bi = 0, bl = 0; for (let i = 0; i < P.length; i++) { const a = P[i], b = P[(i + 1) % P.length], l = Math.hypot(b[0] - a[0], b[1] - a[1]); if (l > bl) { bl = l; bi = i; } } let ax = (P[(bi + 1) % P.length][0] - P[bi][0]) / (bl || 1), az = (P[(bi + 1) % P.length][1] - P[bi][1]) / (bl || 1); const bx = -az, bz = ax;
     const Q = P.map(p => { const x = p[0] - h.cx, z = p[1] - h.cz; return [x * ax + z * az, x * bx + z * bz]; }); let D = rects(Q);
     // what sort of house
     const dens = t.dens[clamp(h.cz / 32 | 0, 0, 31) * 32 + clamp(h.cx / 32 | 0, 0, 31)], cottage = Math.hypot(X + h.cx - KB.x, Z + h.cz - KB.z) < 330 && A < 220, tiny = A < 62 && dens > 150, shed = A < 34;
     let st = 1, style = 0, roof = 0, t0 = .42; const f = r(1);
-    if (type === 2) { style = 4; st = clamp(Math.round((t.big?.(h) ?? 0) || (A > 500 ? 3 + f * 3 : 2 + f * 2)), 2, 12); } else if (type === 1) style = 3; else if (cottage) style = 2; else if (r(2) < (town ? .30 : .12)) style = 1;
+    if (type === 2) { style = 4; st = h.dm >= 90 ? Math.min(16, Math.round(h.dm / 30)) : A > 500 ? 3 + f * 3 | 0 : 2 + f * 2 | 0; } else if (type === 1) style = 3; else if (cottage) style = 2; else if (r(2) < (town ? .30 : .12)) style = 1;
     if (type === 0) st = tiny || shed || cottage ? 1 : A > 900 ? (r(3) < .5 ? 2 : 1) : r(3) < (A > 260 ? .55 : A > 160 ? .36 : A > 100 ? .16 : .04) ? 2 : 1; const H = type === 1 ? (A > 500 ? 5.4 : 3.6) : type === 3 ? 4.6 : tiny || shed ? 2.35 : cottage ? 2.45 : st * 2.75 + .12;
     let flat = type === 2 && f < .75 || type === 0 && !cottage && (A > 1500 ? f < .5 : tiny ? f < .15 : f < (st > 1 ? .24 : .10)); if (type === 1 && f < .3) flat = true; if (!D) flat = true;
     if (cottage) { roof = r(4) < .72 ? 2 : 1; t0 = roof === 2 ? .95 : .6; } else if (type === 1) { roof = 1; t0 = .22; } else if (tiny || shed) { roof = 1; t0 = .24; } else if (type === 3) { roof = r(4) < .5 ? 0 : 1; t0 = .95; } else { roof = r(4) < (town ? .78 : .55) ? 0 : 1; t0 = roof ? (r(5) < .4 ? .20 : .62) : .38 + r(5) * .16; if (!town && r(6) < .035) { roof = 2; t0 = .95; } }
     const hipped = type === 0 && !cottage && !tiny && roof !== 2 && r(7) < .5 || roof === 2 && !cottage, eave = floor + H, over = flat ? 0 : cottage ? .22 : shed || tiny ? .18 : .5;
     // walls, from the outline
-    const W = D ? D.P.map(q => [h.cx + q[0] * ax + q[1] * bx, h.cz + q[0] * az + q[1] * bz]) : P; if (area2(W) < 0) W.reverse(); const y0 = lo - 1.2, top = flat ? eave + (type === 2 ? .9 : .45) : eave; let seaI = 0, seaV = -2; const cs = terrain.shoreAt(X + h.cx, Z + h.cz), sx = terrain.shoreAt(X + h.cx + 60, Z + h.cz) - cs, sz = terrain.shoreAt(X + h.cx, Z + h.cz + 60) - cs, sl = Math.hypot(sx, sz) || 1, facing = cs < 900;
+    const W = D ? D.P.map(q => [h.cx + q[0] * ax + q[1] * bx, h.cz + q[0] * az + q[1] * bz]) : P; if (area2(W) < 0) W.reverse(); const y0 = lo - 1.2 - drop * .7, top = flat ? eave + (type === 2 ? .9 : .45) : eave; let seaI = 0, seaV = -2; const cs = terrain.shoreAt(X + h.cx, Z + h.cz), sx = terrain.shoreAt(X + h.cx + 60, Z + h.cz) - cs, sz = terrain.shoreAt(X + h.cx, Z + h.cz + 60) - cs, sl = Math.hypot(sx, sz) || 1, facing = cs < 900;
     for (let i = 0; i < W.length; i++) { const a = W[i], b = W[(i + 1) % W.length], dx = b[0] - a[0], dz = b[1] - a[1], l = Math.hypot(dx, dz); if (l < .1) continue; const nx = dz / l, nz = -dx / l, sea = facing ? clamp(-(nx * sx + nz * sz) / sl) : .15; if (l > 3 && sea * (1 + l * .02) > seaV) { seaV = sea * (1 + l * .02); seaI = i; }
       K.mat(WALL, seed, style, l * 10, H * 10, sea * 1000, type === 1 ? (H > 5 ? 2 : 1) : type === 3 ? 1 : st); K.face([[b[0], y0, b[1]], [a[0], y0, a[1]], [a[0], top, a[1]], [b[0], top, b[1]]], [[l, y0 - floor], [0, y0 - floor], [0, top - floor], [l, top - floor]]); }
     let peak = top, main = null;
@@ -243,7 +246,7 @@ export async function create(ctx) {
           if (deck) { K.mat(TRIM, seed, 0); K.box(cx + nx * d / 2, y1 - .16, cz + nz * d / 2, dx * hl, dz * hl, nx * d / 2, nz * d / 2, .2, 63); K.mat(GLASS, seed, 0); K.box(cx + nx * (d - .06), y1 + .04, cz + nz * (d - .06), dx * hl, dz * hl, nx * .02, nz * .02, .95, 31); }
           else { K.mat(ROOF, seed, 1, h.cx * 10, h.cz * 10, ax * bl * 4, az * bl * 4); K.face([e(-1, d, y2), e(1, d, y2), e(1, 0, y1), e(-1, 0, y1)].reverse(), [[-hl * l, 0], [hl * l, 0], [hl * l, d], [-hl * l, d]]); K.mat(TRIM, seed, 0); K.face([e(-1, d, y2 - .16), e(1, d, y2 - .16), e(1, d, y2), e(-1, d, y2)].reverse(), [[0, 0], [0, 1], [1, 1], [1, 0]]); K.face([e(-1, d, y2 - .02), e(1, d, y2 - .02), e(1, 0, y1 - .02), e(-1, 0, y1 - .02)], [[0, 0], [0, 1], [1, 1], [1, 0]]); }
           const n = Math.max(2, Math.round(hl * 2 * l / 3.2) + 1); K.mat(cottage || r(21) < .6 ? TRIM : WOOD, seed, 0); for (let k = 0; k < n; k++) { const s = -1 + 2 * (k + (k ? k === n - 1 ? -.03 : 0 : .03)) / (n - 1), p = e(s, d - .14, 0), w = cottage ? .16 : .08; K.box(p[0], y0, p[2], dx / l * w, dz / l * w, nx * w, nz * w, y2 - .12 - y0, 15); } K.mat(STONE, seed, 0); K.box(cx + nx * d / 2, y0, cz + nz * d / 2, dx * (hl + .01), dz * (hl + .01), nx * (d / 2 + .1), nz * (d / 2 + .1), floor - .06 - y0, 31); } } }
-    if (type === 3 && main && A > 180) { K.part = 0; const m = main, p = m.at(m.hu + 1.2, 0, 0), w = 1.7, hh = H + 6.5; K.mat(WALL, seed, 2, 34, hh * 10, 0, 0); K.box(p[0], y0, p[2], m.dx * w, m.dz * w, -m.dz * w, m.dx * w, floor - y0 + hh, 15); pitched(K, p[0], p[2], m.dx, m.dz, w, w, floor + hh, 2.4, true, .2, 1, seed); }
+    if (type === 3 && main && A > 180) { K.part = 0; const m = main, p = m.at(m.hu + 1.2, 0, 0), w = 1.7, hh = H + 6.5; K.mat(WALL, seed, 2, 34, hh * 10, 0, 0); K.box(p[0], y0, p[2], m.dx * w, m.dz * w, -m.dz * w, m.dx * w, floor - y0 + hh, 15); pitched(K, p[0], p[2], m.dx, m.dz, w, w, floor + hh, 2.4, true, .2, 1, seed, null, TRIM); }
     K.part = 0; return peak;
   }
 
@@ -265,7 +268,7 @@ export async function create(ctx) {
       const X = q.i * S, Z = q.j * S, skin = skins.get(key(q.i, q.j)); let a0 = -1, a1 = 0, b0 = -1, b1 = 0; ball.center.set(X + S / 2, q.mid, Z + S / 2); ball.radius = 740 + q.half;
       if (skin && q.d < far * 1.1 && frustum.intersectsSphere(ball)) for (let b = 0; b < NB * NB; b++) { if (q.first[0][b + 1] === q.first[0][b]) continue; const y = q.y[b], cx = X + (b % NB + .5) * BS, cz = Z + ((b / NB | 0) + .5) * BS, d = Math.hypot(cx - p.x, y - p.y, cz - p.z); if (d > far) continue; ball.center.set(cx, y, cz); ball.radius = 125; if (!frustum.intersectsSphere(ball)) continue; if (a0 < 0) a0 = b; a1 = b + 1; if (d < near + 90) { if (b0 < 0) b0 = b; b1 = b + 1; } }
       q.shell.visible = a0 >= 0; q.trim.visible = b0 >= 0; if (a0 < 0) continue; const s = q.first[0][a0], e = q.first[0][a1]; q.shell.geometry.setDrawRange(s, e - s); calls++; tris += (e - s) / 3; if (b0 >= 0) { const s = q.first[1][b0], e = q.first[1][b1]; q.trim.geometry.setDrawRange(s, e - s); calls++; tris += (e - s) / 3; }
-      const u = q.m.uniforms, v = skin.material.uniforms; for (const k of PHOTO_KEYS) { const c = v[k].value; if (c?.isVector4) u[k].value.copy(c); else u[k].value = c; } if (q.hzOf !== skin) { q.hzOf = skin; const a = skin.geometry.attributes.hz, n = Math.round(skin.geometry.boundingBox.max.x / (skin.geometry.attributes.position.getX(1) || 1)); [0, n, n * (n + 1), n * (n + 2)].forEach((i, k) => u.uHz.value[k].fromBufferAttribute(a, i)); }
+      if (!q.born) q.born = T0; const u = q.m.uniforms, v = skin.material.uniforms; for (const k of PHOTO_KEYS) { const c = v[k].value; if (c?.isVector4) u[k].value.copy(c); else u[k].value = c; } u.uShow.value = clamp((T0 - q.born) / 600 + .02); if (q.hzOf !== skin) { q.hzOf = skin; const a = skin.geometry.attributes.hz, n = Math.round(skin.geometry.boundingBox.max.x / (skin.geometry.attributes.position.getX(1) || 1)); [0, n, n * (n + 1), n * (n + 2)].forEach((i, k) => u.uHz.value[k].fromBufferAttribute(a, i)); }
     }
     api.stats.calls = calls; api.stats.tris = tris; const ms = performance.now() - T0; api.stats.ms += (ms - api.stats.ms) * .05; if (dt) api.stats.worst = Math.max(api.stats.worst, ms);
     scatter?.update(dt, t, env);

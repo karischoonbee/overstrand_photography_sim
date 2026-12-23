@@ -28,13 +28,13 @@ export function waveTile() {
 export function grainTile() {
   if (grain) return grain;
   const r = rng(5), G = {}, lat = n => G[n] ??= Float32Array.from({ length: n * n }, r), vn = (x, y, n) => { const g = lat(n), xi = Math.floor(x * n), yi = Math.floor(y * n), fx = x * n - xi, fy = y * n - yi, u = fx * fx * (3 - 2 * fx), v = fy * fy * (3 - 2 * fy), at = (a, b) => g[((b % n + n) % n) * n + (a % n + n) % n]; return (at(xi, yi) * (1 - u) + at(xi + 1, yi) * u) * (1 - v) + (at(xi, yi + 1) * (1 - u) + at(xi + 1, yi + 1) * u) * v; };
-  const C = 14, pts = Array.from({ length: C * C }, () => [r(), r()]), d = new Uint8Array(N * N * 4);
+  // foam: films of bubbles of every size, stretched and torn. Cell walls at three scales, bent hard by noise, some thick, some gone
+  const cells = C => { const pts = Array.from({ length: C * C }, () => [r(), r()]); return (u, v) => { const px = (u - Math.floor(u)) * C, py = (v - Math.floor(v)) * C, cx = Math.floor(px), cy = Math.floor(py); let d1 = 9, d2 = 9; for (let b = -1; b < 2; b++) for (let c = -1; c < 2; c++) { const p = pts[((cy + b + C) % C) * C + (cx + c + C) % C], q = Math.hypot(cx + c + p[0] - px, cy + b + p[1] - py); if (q < d1) { d2 = d1; d1 = q; } else if (q < d2) d2 = q; } return d2 - d1; }; }, c1 = cells(7), c2 = cells(17), c3 = cells(39), d = new Uint8Array(N * N * 4), wv = (u, v, n) => vn(((u % 1) + 1) % 1, ((v % 1) + 1) % 1, n) - .5;
   for (let y = 0; y < N; y++) for (let x = 0; x < N; x++) {
-    const u = x / N, v = y / N, i = (y * N + x) * 4, wob = (vn(u, v, 9) - .5) * .06, wob2 = (vn(v, u, 11) - .5) * .06;
-    let f = 0, a = .5, n = 4, ri = 0; for (let o = 0; o < 5; o++) { const s = vn(u, v, n); f += a * s; ri += a * (1 - Math.abs(2 * vn(v, u, n + 1) - 1)); a *= .5; n *= 2; }
-    const px = (u + wob) * C, py = (v + wob2) * C, cx = Math.floor(px), cy = Math.floor(py); let d1 = 9, d2 = 9;
-    for (let b = -1; b < 2; b++) for (let c = -1; c < 2; c++) { const p = pts[((cy + b + C) % C) * C + (cx + c + C) % C], q = Math.hypot(cx + c + p[0] - px, cy + b + p[1] - py); if (q < d1) { d2 = d1; d1 = q; } else if (q < d2) d2 = q; }
-    d[i] = f * 262; d[i + 1] = 255 * Math.max(0, 1 - (d2 - d1) * 2.6); d[i + 2] = 255 * (r() * .6 + vn(u, v, 128) * .4); d[i + 3] = Math.min(255, ri * 262);
+    const u = x / N, v = y / N, i = (y * N + x) * 4; let f = 0, a = .5, n = 4, ri = 0; for (let o = 0; o < 5; o++) { const s = vn(u, v, n); f += a * s; ri += a * (1 - Math.abs(2 * vn(v, u, n + 1) - 1)); a *= .5; n *= 2; }
+    const wu = wv(u, v, 5) * .22 + wv(u, v, 13) * .11 + wv(u, v, 37) * .035, wv2 = wv(v, u, 6) * .22 + wv(v, u, 11) * .11 + wv(v, u, 41) * .035, thick = .35 + 1.5 * vn(u, v, 8), thin = .3 + 1.4 * vn(v, u, 19);
+    const w1 = Math.max(0, 1 - c1(u + wu, v + wv2) * 3.2 / thick), w2 = Math.max(0, 1 - c2(u + wu * .6, v + wv2 * .6) * 2.4 / thin), w3 = Math.max(0, 1 - c3(u + wu * .3, v + wv2 * .3) * 1.9), film = Math.max(0, vn(u, v, 10) * .7 + vn(v, u, 27) * .5 - .42) * 1.3;
+    d[i] = f * 262; d[i + 1] = 255 * Math.min(1, Math.max(w1 * .85, w2 * .75 * (.3 + film), w3 * film) * .8 + film * .45); d[i + 2] = 255 * (r() * .6 + vn(u, v, 128) * .4); d[i + 3] = Math.min(255, ri * 262);
   }
   grain = new THREE.DataTexture(d, N, N); grain.wrapS = grain.wrapT = THREE.RepeatWrapping; grain.minFilter = THREE.LinearMipmapLinearFilter; grain.magFilter = THREE.LinearFilter; grain.generateMipmaps = true; grain.anisotropy = 4; grain.needsUpdate = true; return grain;
 }

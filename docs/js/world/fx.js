@@ -17,9 +17,13 @@ export function wet(material, { clear = 6 } = {}) {
           mvPosition = instanceMatrix * mvPosition;
         #endif
         vec4 wPw = modelMatrix * mvPosition; vWetY = wPw.y; float dW = max(-wPw.y, 0.);
-        wPw.xz += vec2(sin(wPw.z * 1.3 + uTimeW * 1.9) + .6 * sin(wPw.x * 2.7 - uTimeW * 2.6), sin(wPw.x * 1.1 - uTimeW * 1.7) + .6 * sin(wPw.z * 2.3 + uTimeW * 2.9)) * min(dW, 3.) * .05; vWetP = wPw.xyz;
-        mvPosition = viewMatrix * wPw; gl_Position = projectionMatrix * mvPosition;
-        { vec3 ray = wPw.xyz - cameraPosition; float k = dW > 0. ? cameraPosition.y / max(cameraPosition.y - wPw.y, .01) : 1.; k *= 1. - (3. - min(2.8, dW * .22)) / max(length(ray) * k, 6.); vec4 q = projectionMatrix * viewMatrix * vec4(cameraPosition + ray * k, 1.); gl_Position.z = q.z / q.w * gl_Position.w; }`);
+        vec2 oW = vec2(sin(wPw.z * 1.3 + uTimeW * 1.9) + .6 * sin(wPw.x * 2.7 - uTimeW * 2.6), sin(wPw.x * 1.1 - uTimeW * 1.7) + .6 * sin(wPw.z * 2.3 + uTimeW * 2.9)) * min(dW, 3.) * .05; wPw.xz += oW; vWetP = wPw.xyz;
+        mvPosition = modelViewMatrix * vec4(transformed, 1.); // own space first: world coordinates are too coarse this far out
+        #ifdef USE_INSTANCING
+          mvPosition = modelViewMatrix * instanceMatrix * vec4(transformed, 1.);
+        #endif
+        mvPosition.xyz += mat3(viewMatrix) * vec3(oW.x, 0., oW.y); gl_Position = projectionMatrix * mvPosition;
+        { vec3 ray = wPw.xyz - cameraPosition; float k = dW > 0. ? cameraPosition.y / max(cameraPosition.y - wPw.y, .01) : 1.; k *= 1. - (.9 - min(.8, dW * .1)) / max(length(ray) * k, 6.); vec4 q = projectionMatrix * viewMatrix * vec4(cameraPosition + ray * k, 1.); gl_Position.z = q.z / q.w * gl_Position.w; }`);
     s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\nvarying float vWetY; varying vec3 vWetP; uniform float uClear, uTimeW;')
       .replace('#include <opaque_fragment>', `#include <opaque_fragment>
         if (vWetY < .15) { float dW = max(-vWetY, 0.); vec3 vW = normalize(cameraPosition - vWetP); float path = dW * (1. + .6 / max(vW.y, .25)); vec3 tint = exp(-path * vec3(.30, .075, .06) * 6. / uClear);
@@ -58,7 +62,7 @@ export function createFx({ scene }) {
   const f0 = new THREE.InstancedBufferAttribute(new Float32Array(NF * 4).fill(-1e4), 4), f1 = new THREE.InstancedBufferAttribute(new Float32Array(NF * 4), 4), f2 = new THREE.InstancedBufferAttribute(new Float32Array(NF * 4), 4); for (const a of [f0, f1, f2]) a.setUsage(THREE.DynamicDrawUsage); fg.setAttribute('aP', f0); fg.setAttribute('aS', f1); fg.setAttribute('aK', f2); fg.instanceCount = NF; // aP: x, z, heading, birth  aS: half length, half width, growth, life  aK: kind, opacity, -, -
   const fm = new THREE.ShaderMaterial({ transparent: true, depthWrite: false, fog: true, uniforms: { ...light, tGrain: { value: grainTile() } }, vertexShader: `attribute vec4 aP, aS, aK; varying vec2 vQ, vW; varying float vU, vK, vO; uniform float uTime;
     #include <fog_pars_vertex>
-    void main(){ float a = uTime - aP.w, u = a / max(aS.w, .01); if (u < 0. || u > 1.) { gl_Position = vec4(2., 2., 2., 1.); return; } float g = 1. + aS.z * sqrt(u), c = cos(aP.z), s = sin(aP.z); vec2 q = vec2(position.x * aS.y, position.z * aS.x) * g; vec3 p = vec3(aP.x + q.x * c + q.y * s, .05, aP.y - q.x * s + q.y * c);
+    void main(){ float a = uTime - aP.w, u = a / max(aS.w, .01); if (u < 0. || u > 1.) { gl_Position = vec4(2., 2., 2., 1.); return; } float g = 1. + aS.z * sqrt(u), c = cos(aP.z), s = sin(aP.z); vec2 q = vec2(position.x * aS.y, position.z * aS.x) * g; vec3 p = vec3(aP.x + q.x * c + q.y * s, .05 + aK.z, aP.y - q.x * s + q.y * c);
       vQ = position.xz; vW = q; vU = u; vK = aK.x; vO = aK.y; vec4 mvPosition = viewMatrix * vec4(p, 1.); gl_Position = projectionMatrix * mvPosition; vec3 ray = p - cameraPosition; vec4 z = projectionMatrix * viewMatrix * vec4(cameraPosition + ray * (1. - 1.2 / max(length(ray), 4.)), 1.); gl_Position.z = z.z / z.w * gl_Position.w;
       #include <fog_vertex>
     }`, fragmentShader: `varying vec2 vQ, vW; varying float vU, vK, vO; uniform sampler2D tGrain; uniform vec3 uSunColor, uSkyColor, uSunDir; uniform float uTime;
@@ -82,7 +86,7 @@ export function createFx({ scene }) {
     // something heavy meets the water: radius m of the body, height m of the crown
     splash(x, z, radius = 1, height = 2, amount = 1) { const n = Math.min(150, ([14, 30, 60][Q] * Math.sqrt(radius + .3) * amount) | 0); for (let i = 0; i < n; i++) { const a = r() * 6.283, k = r(), v = Math.sqrt(19.6 * height) * (.3 + .8 * r()); drop(x + Math.cos(a) * radius * (.5 + .5 * k), 0, z + Math.sin(a) * radius * (.5 + .5 * k), Math.cos(a) * v * .42, v, Math.sin(a) * v * .42, .5 + v * .13 + r() * .5, .12 + radius * .1, .35 + radius * .5 * r(), .7, 9.8, r() * .12); if (i % 3 === 0) drop(x + Math.cos(a) * radius * k, .1, z + Math.sin(a) * radius * k, Math.cos(a) * v * .15, v * .4, Math.sin(a) * v * .15, 1.5 + r() * 1.5, radius * .4, radius * 1.6, .22, 1.5, .1); } fx.mark('foam', x, z, radius * 1.7, radius * 1.7, 6 + radius * 2.2); },
     // kind: 'foam' | 'ring' | 'slick' | 'wake'. heading: 0 = north, positive left. Wakes: call every ~0.3 s behind a moving boat, or attach wake()
-    mark(kind, x, z, halfLen, halfWid = halfLen, life = 6, { heading = 0, grow = .8, opacity = .9 } = {}) { const a = (nf++ % NF) * 4; f0.array.set([x, z, heading, U.uTime.value], a); f1.array.set([halfLen, halfWid, grow, life], a); f2.array.set([KIND[kind], opacity, 0, 0], a); dirtyF = true; },
+    mark(kind, x, z, halfLen, halfWid = halfLen, life = 6, { heading = 0, grow = .8, opacity = .9, y = 0 } = {}) { const a = (nf++ % NF) * 4; f0.array.set([x, z, heading, U.uTime.value], a); f1.array.set([halfLen, halfWid, grow, life], a); f2.array.set([KIND[kind], opacity, y, 0], a); dirtyF = true; },
     update() { if (dirtyP) { p0.needsUpdate = v0.needsUpdate = k0.needsUpdate = true; dirtyP = false; } if (dirtyF) { f0.needsUpdate = f1.needsUpdate = f2.needsUpdate = true; dirtyF = false; } },
   };
   return fx;

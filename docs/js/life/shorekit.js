@@ -3,7 +3,7 @@
 // sculpt() and makeRig() are adapted from beastkit.js and kit.js in Mabamba by soldierinwhite (GPL-3.0).
 import * as THREE from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
-import { U, clamp, noise2 } from '../shared.js';
+import { U, clamp, noise2, quality } from '../shared.js';
 import { grainTile } from '../world/sea.js';
 
 // ---------- work in small steps, so that no frame ever waits for a model ----------
@@ -179,8 +179,8 @@ export class Crowd {
 // ---------- rock ----------
 /* Sandstone by the sea: colour, damp, guano and cracks by the place on the island (metres from the group's origin), so a boulder belongs to the ledge it lies on.
    guano: 0..1 white of the birds; stain: 0..1 brown polish of the seals; tide: height of the dark wet band */
-export function rockMaterial({ guano = .3, stain = .5, tide = 1.1, warm = 0 } = {}) {
-  const m = new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: .95 }), u = { tG: { value: grainTile() }, uRk: { value: new THREE.Vector4(guano, stain, tide, warm) }, uTimeR: U.uTime };
+export function rockMaterial({ guano = .3, stain = .5, tide = 1.1, warm = 0, dip = [.6, .8] } = {}) {
+  const m = new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: .95 }); if (quality.level) m.defines.FINE_ROCK = 1; const u = { tG: { value: grainTile() }, uRk: { value: new THREE.Vector4(guano, stain, tide, warm) }, uTimeR: U.uTime, uDip: { value: new THREE.Vector2(...dip) } };
   m.onBeforeCompile = s => { Object.assign(s.uniforms, u);
     s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vLp, vLn;').replace('#include <project_vertex>', `vec4 lp = vec4(transformed, 1.); vec3 ln = objectNormal;
       #ifdef USE_INSTANCING
@@ -189,23 +189,32 @@ export function rockMaterial({ guano = .3, stain = .5, tide = 1.1, warm = 0 } = 
       vLp = lp.xyz; vLn = ln;
       #include <project_vertex>`);
     s.fragmentShader = s.fragmentShader.replace('#include <common>', `#include <common>
-      varying vec3 vLp, vLn; uniform sampler2D tG; uniform vec4 uRk; uniform float uTimeR;
-      vec4 tri(float k, vec3 w) { return texture2D(tG, vLp.zy * k) * w.x + texture2D(tG, vLp.xz * k) * w.y + texture2D(tG, vLp.xy * k) * w.z; }`)
+      varying vec3 vLp, vLn; uniform sampler2D tG; uniform vec4 uRk; uniform float uTimeR; uniform vec2 uDip;
+      vec4 tri(float k, vec3 w) { return texture2D(tG, vLp.zy * k) * w.x + texture2D(tG, vLp.xz * k) * w.y + texture2D(tG, vLp.xy * k) * w.z; }
+      float relief_(vec3 p, vec3 w, float wob) { vec2 q = w.y > .4 ? p.xz : w.x > w.z ? p.zy : p.xy; vec4 a = texture2D(tG, q * .17), b = texture2D(tG, q * .83); vec2 d = vec2(dot(p.xz, uDip) + p.y * .8 + wob, dot(p.xz, vec2(-uDip.y, uDip.x)));
+        return texture2D(tG, vec2(d.x * .034, d.y * .0055)).a * 1.56 + texture2D(tG, vec2(d.x * .13 + .4, d.y * .022)).a * 1.04 + texture2D(tG, q * .031).a * .5 + a.a * .8 + a.r * .5 + b.a * .16 + b.r * .14 + texture2D(tG, q * 3.1).b * .02; }`)
       .replace('#include <color_fragment>', `
-        vec3 rw = pow(abs(normalize(vLn)), vec3(3.)); rw /= rw.x + rw.y + rw.z; vec4 r1 = tri(.031, rw), r2 = tri(.17, rw), r3 = tri(.83, rw), r4 = tri(3.1, rw); float up = normalize(vLn).y;
-        float hR = r1.a * .5 + r2.a * .8 + r2.r * .5 + r3.a * .30 + r3.r * .22 + r4.b * .05, crack = smoothstep(.62, .92, r2.g) * .5 + smoothstep(.6, .95, r3.g) * .35;
-        vec3 base = mix(vec3(.17, .135, .10), vec3(.36, .29, .215), smoothstep(.3, .75, r1.r * .6 + r2.r * .5)); base = mix(base, vec3(.40, .26, .14), uRk.w * smoothstep(.45, .7, r1.g * .4 + r2.r * .6) * .6);
-        base = mix(base, vec3(.12, .092, .068), uRk.y * smoothstep(.42, .66, r1.r * .7 + r2.g * .35) * .7);                                  // where the seals lie the stone is dark and polished
-        base = mix(base, vec3(.56, .53, .46), uRk.x * smoothstep(.55, .8, up) * smoothstep(.50, .74, r1.a * .35 + r2.r * .5 + r3.r * .25 + clamp(vLp.y * .04, 0., .2))); // guano
-        base *= (.62 + .76 * (r3.r * .55 + r4.b * .45)) * (1. - .55 * crack);
+        vec3 rw = pow(abs(normalize(vLn)), vec3(3.)); rw /= rw.x + rw.y + rw.z; float up = normalize(vLn).y; vec4 r1 = tri(.031, rw), r2 = tri(.17, rw), r3 = tri(.83, rw), r4 = tri(3.1, rw);
+        vec2 dq = vec2(dot(vLp.xz, uDip) + vLp.y * .8 + (r1.r - .5) * 5., dot(vLp.xz, vec2(-uDip.y, uDip.x))); vec4 sA = texture2D(tG, vec2(dq.x * .034, dq.y * .0055)), sB = texture2D(tG, vec2(dq.x * .13 + .4, dq.y * .022)); float bed = sA.a * .6 + sB.a * .4, groove = smoothstep(.56, .36, bed) * smoothstep(.55, .85, up) + smoothstep(.45, .25, sB.a) * .4;   // the edges of the beds
+        float hR = bed * 2.6 + r1.a * .5 + r2.a * .8 + r2.r * .5 + r3.a * .16 + r3.r * .14 + r4.b * .02, crack = smoothstep(.7, .95, r2.g + (r3.r - .5) * .5) * .55 * smoothstep(.4, .6, r1.r) + smoothstep(.75, .98, r3.g + (r4.r - .5) * .6) * .22;
+        vec4 r0 = texture2D(tG, vLp.xz * .0083 + .3); vec3 base = mix(vec3(.15, .12, .092), vec3(.37, .305, .23), smoothstep(.3, .72, r1.r * .45 + r2.r * .3 + r0.r * .35)); base = mix(base, vec3(.40, .26, .14), uRk.w * smoothstep(.45, .7, r1.g * .4 + r2.r * .6) * .6);
+        base = mix(base, vec3(.12, .092, .068), uRk.y * smoothstep(.66 - .3 * uRk.y, .84 - .3 * uRk.y, r0.r * .45 + r1.r * .4 + bed * .2 + r2.g * .12) * .8);                                  // where the seals lie the stone is dark and polished
+        base = mix(base, vec3(.62, .585, .50), uRk.x * smoothstep(.55, .8, up) * smoothstep(.45, .64, r0.a * .3 + r1.a * .25 + r2.r * .3 + r3.r * .2 + clamp(vLp.y * .04, 0., .2))); // guano
+        base *= (.62 + .76 * (r3.r * .55 + r4.b * .45)) * (1. - .55 * crack) * (1. - .62 * groove);
         float line = uRk.z + (r1.r - .5) * 1.6 + (r2.r - .5) * .7 + .12 * sin(uTimeR * .45 + vLp.x * .05), damp_ = smoothstep(line + .35, line - .25, vLp.y); base = mix(base, base * vec3(.32, .31, .28), damp_); base = mix(base, vec3(.045, .06, .022), damp_ * smoothstep(.5, .75, r2.r) * smoothstep(.8, .1, vLp.y) * .7);
         diffuseColor.rgb = base;`)
       .replace('#include <roughnessmap_fragment>', 'float roughnessFactor = mix(mix(.95, .72, uRk.y * .5), .30 + .25 * r3.r, damp_);')
-      .replace('#include <normal_fragment_maps>', `{ vec3 dx = dFdx(vViewPosition), dy = dFdy(vViewPosition), q1 = cross(dy, normal), q2 = cross(normal, dx); float dt = dot(dx, q1), px = length(dx) + length(dy); vec2 dh = vec2(dFdx(hR), dFdy(hR)) * .42; dh = clamp(dh, -px * 1.2, px * 1.2); vec3 gr = sign(dt) * (dh.x * q1 + dh.y * q2); normal = normalize(abs(dt) * normal - gr); }`); };
+      .replace('#include <normal_fragment_maps>', `{ vec3 dx = dFdx(vViewPosition), dy = dFdy(vViewPosition), q1 = cross(dy, normal), q2 = cross(normal, dx); float dt = dot(dx, q1), px = length(dx) + length(dy); 
+        #ifdef FINE_ROCK
+          float wb = (r1.r - .5) * 5., h0 = relief_(vLp, rw, wb); vec2 dh = vec2(relief_(vLp + dFdx(vLp), rw, wb) - h0, relief_(vLp + dFdy(vLp), rw, wb) - h0) * .22;
+        #else
+          vec2 dh = vec2(dFdx(hR), dFdy(hR)) * .22;
+        #endif
+        dh = clamp(dh, -px * .5, px * .5); vec3 gr = sign(dt) * (dh.x * q1 + dh.y * q2); normal = normalize(abs(dt) * normal - gr); }`); };
   m.customProgramCacheKey = () => 'shorerock'; return m;
 }
 // three weathered boulders, flat-bottomed, about 1 m in radius
-let stones; export function boulders() { return stones ??= [0, 1, 2].map(k => [3, 1].map(det => { const g = new THREE.IcosahedronGeometry(1, det), p = g.attributes.position, v = new THREE.Vector3(), seen = new Map(), idx = [], P = [], n3 = (x, y, z) => { const f = (a, b) => noise2(a + 90 + k * 17, b + 90); return (f(x + z * .5, y) + f(z - y * .4, x) + f(y + x * .3, z)) / 3; };
+let stones; export function boulders() { return stones ??= [0, 1].map(k => [3, 1].map(det => { const g = new THREE.IcosahedronGeometry(1, det), p = g.attributes.position, v = new THREE.Vector3(), seen = new Map(), idx = [], P = [], n3 = (x, y, z) => { const f = (a, b) => noise2(a + 90 + k * 17, b + 90); return (f(x + z * .5, y) + f(z - y * .4, x) + f(y + x * .3, z)) / 3; };
   for (let i = 0; i < p.count; i++) { v.fromBufferAttribute(p, i); const key = v.toArray().map(c => c.toFixed(3)).join(); if (!seen.has(key)) { let r = .72 + .75 * (n3(v.x * 1.3, v.y * 1.3, v.z * 1.3) - .3) + .25 * (n3(v.x * 3.3, v.y * 3.3, v.z * 3.3) - .5); const a = [v.x * 1.15 + v.y * .15, v.y * .8, v.z * .92]; let q = Math.max(Math.abs(a[0] * .8 + a[1] * .55), Math.abs(a[1] + a[2] * .2) * 1.05, Math.abs(a[2] * .9 - a[0] * .3)); r *= 1 - .42 * Math.max(0, q - .62); seen.set(key, P.length / 3); P.push(a[0] * r * 1.25, a[1] * r * 1.15, a[2] * r * 1.25); } idx.push(seen.get(key)); }
   const o = new THREE.BufferGeometry(); o.setAttribute('position', new THREE.BufferAttribute(new Float32Array(P), 3)); o.setIndex(idx); o.computeVertexNormals(); return o; })); }
 /* an islet from its outline: poly [[x, z], ...] in metres from the origin. height(d, x, z): d metres inside the outline (negative: outside). Generator; returns { mesh, at(x, z), inside(x, z) } */

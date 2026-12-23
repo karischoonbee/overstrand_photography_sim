@@ -40,7 +40,7 @@ export function createView({ canvas, scene, camera, cabin }) { // cabin: a secon
     if (sky) { scene.remove(sky.dome); sky.dispose(); post.dispose(); }
     level = l; cfg = CFG[l]; renderer.shadowMap.type = l ? THREE.PCFSoftShadowMap : THREE.PCFShadowMap;
     sky = createSky({ renderer, level: l }); post = createPost({ renderer, level: l, bytes: !F32 }); scene.add(sky.dome);
-    const s = sun.shadow; s.map?.dispose(); s.map = null; s.mapSize.set(cfg.sm, cfg.sm); s.camera.near = 1; s.normalBias = .05; s.bias = -.0006;
+    const s = sun.shadow; s.map?.dispose(); s.map = null; s.mapSize.set(cfg.sm, cfg.sm); s.camera.near = 1; s.normalBias = .05; s.bias = -.00006;
   }
   function size(w, h) {
     W = Math.max(64, w | 0); H = Math.max(64, h | 0); main?.depthTexture.dispose(); main?.dispose();

@@ -6,7 +6,7 @@ const { abs, max, min, pow, sqrt, sign, cos, sin, PI, hypot } = Math;
 
 // ---------- shell: stations [z, half width, top, bottom, squareness] ----------
 const NOSE = [[-2.10, .17, -.42, -.74, 2.1], [-2.04, .29, -.35, -.86, 2.4], [-1.85, .385, -.292, -.94, 2.8], [-1.5, .455, -.262, -.985, 3.2], [-1.12, .52, -.24, -1.01, 4]];
-const TAIL = [[-.62, .56, .46, -1.02, 5], [-.2, .565, .465, -1.02, 5], [.55, .56, .46, -1.01, 5], [.95, .535, .41, -.96, 4.6], [1.6, .42, .16, -.84, 3.6], [2.6, .27, -.08, -.64, 2.8], [3.6, .15, -.16, -.47, 2.3], [4.42, .05, -.17, -.34, 2.1]];
+const TAIL = [[-.62, .56, .46, -1.02, 5], [-.2, .565, .465, -1.02, 5], [.55, .56, .46, -1.01, 5], [.95, .535, .41, -.96, 4.6], [1.6, .42, .16, -.84, 3.6], [2.6, .27, -.08, -.64, 2.8], [3.6, .15, -.16, -.47, 2.3], [4.40, .055, -.17, -.34, 2.1], [4.46, .010, -.225, -.265, 2]];
 function curve(T, z, c) { // monotone cubic through the stations
   let i = 0; while (i < T.length - 2 && z > T[i + 1][0]) i++; const n = T.length, d = j => (T[j + 1][c] - T[j][c]) / (T[j + 1][0] - T[j][0]), sl = j => j <= 0 ? d(0) : j >= n - 1 ? d(n - 2) : d(j - 1) * d(j) <= 0 ? 0 : 2 * d(j - 1) * d(j) / (d(j - 1) + d(j));
   const h = T[i + 1][0] - T[i][0], t = max(0, min(1, (z - T[i][0]) / h)), t2 = t * t, t3 = t2 * t; return (2 * t3 - 3 * t2 + 1) * T[i][c] + (t3 - 2 * t2 + t) * h * sl(i) + (3 * t2 - 2 * t3) * T[i + 1][c] + (t3 - t2) * h * sl(i + 1);
@@ -33,6 +33,8 @@ export function outline(sdf, cx, cy, n) { // the zero line of an opening as seen
   const o = []; for (let i = 0; i < n; i++) { const a = i / n * 2 * PI, c = cos(a), s = sin(a); let lo = 0, hi = 1.6; for (let k = 0; k < 26; k++) { const m = (lo + hi) / 2; if (sdf(cx + c * m, cy + s * m) < 0) lo = m; else hi = m; } o.push([cx + c * lo, cy + s * lo]); } return o;
 }
 
+let F = 1; export const setDetail = f => { F = f; }; const seg = (n, lo) => max(min(n, lo), Math.round(n * F)); // fewer segments on slower machines
+
 // ---------- builder ----------
 const tc = new THREE.Color();
 export class Builder {
@@ -51,9 +53,10 @@ export class Builder {
     const ix = g.index; if (ix) for (let i = 0; i < ix.count; i++) this.I.push(base + ix.getX(i)); else for (let i = 0; i < p.count; i++) this.I.push(base + i);
     this.n += p.count; g.dispose(); return this;
   }
-  build() {
+  build(isCut) { // isCut(kind): triangles whose shader discards go last, as a second group, so the rest keeps its early depth test
+    if (isCut) { const a = [], c = []; for (let i = 0; i < this.I.length; i += 3) (isCut(this.K[this.I[i] * 4]) ? c : a).push(this.I[i], this.I[i + 1], this.I[i + 2]); this.I = a.concat(c); this.split = a.length; }
     const g = new THREE.BufferGeometry(), A = (n, a, k) => g.setAttribute(n, new THREE.BufferAttribute(new Float32Array(a), k)); A('position', this.P, 3); A('normal', this.N, 3); A('color', this.C, 3); A('uv', this.T, 2); A('aK', this.K, 4); A('aPiv', this.V, 3);
-    g.setIndex(new THREE.BufferAttribute(this.n > 65535 ? new Uint32Array(this.I) : new Uint16Array(this.I), 1)); g.boundingSphere = new THREE.Sphere(new THREE.Vector3(), 9); return g;
+    g.setIndex(new THREE.BufferAttribute(this.n > 65535 ? new Uint32Array(this.I) : new Uint16Array(this.I), 1)); g.boundingSphere = new THREE.Sphere(new THREE.Vector3(), 9); if (isCut) { g.addGroup(0, this.split, 0); g.addGroup(this.split, this.I.length - this.split, 1); } return g;
   }
 }
 export function grid(nu, nv, f, closeV = false) { // f(u, v) -> [x, y, z, tu?, tv?], u and v 0..1
@@ -61,17 +64,18 @@ export function grid(nu, nv, f, closeV = false) { // f(u, v) -> [x, y, z, tu?, t
   for (let i = 0; i < nu; i++) for (let j = 0; j < nv; j++) { const a = i * w + j, b = i * w + (j + 1) % w, c = a + w, d = b + w; I.push(a, b, c, b, d, c); }
   const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(P, 3)); g.setAttribute('uv', new THREE.Float32BufferAttribute(T, 2)); g.setIndex(I); g.computeVertexNormals(); return g;
 }
-export const loft = (zs, inset = 0, na = 56) => grid(zs.length - 1, na, (u, v) => { const z = zs[Math.round(u * (zs.length - 1))], s = station(z, inset), a = v * 2 * PI, c = cos(a), q = sin(a), e = 2 / s.n; return [s.hw * sign(c) * pow(abs(c), e), s.yc + s.hh * sign(q) * pow(abs(q), e), z]; }, true);
+export const loft = (zs, inset = 0, na = 56) => grid(zs.length - 1, seg(na, 32), (u, v) => { const z = zs[Math.round(u * (zs.length - 1))], s = station(z, inset), a = v * 2 * PI, c = cos(a), q = sin(a), e = 2 / s.n; return [s.hw * sign(c) * pow(abs(c), e), s.yc + s.hh * sign(q) * pow(abs(q), e), z]; }, true);
 export const vec = p => new THREE.Vector3(p[0], p[1], p[2]);
 // a tube along points; r may be a number or (t) => radius; flat squashes it along `up`
 export function tube(pts, r, { ns = 24, nr = 8, closed = false, flat = 1, up = null, caps = true, sharp = false } = {}) {
+  ns = seg(ns, 2); nr = seg(nr, 5);
   const V = pts.map(vec), cv = sharp ? { getPoint(t) { const f = t * (V.length - 1), i = min(V.length - 2, f | 0); return V[i].clone().lerp(V[i + 1], f - i); }, getTangent(t) { const f = t * (V.length - 1), i = min(V.length - 2, f | 0); return V[i + 1].clone().sub(V[i]).normalize(); } } : new THREE.CatmullRomCurve3(V, closed, 'centripetal'), R = typeof r === 'function' ? r : () => r; let u = null; const rows = [];
   for (let i = 0; i <= ns; i++) { const t = i / ns, p = cv.getPoint(closed && i === ns ? 0 : t), d = cv.getTangent(closed && i === ns ? 0 : t).normalize(); if (up) u = vec(up); else if (!u) u = abs(d.y) < .9 ? new THREE.Vector3(0, 1, 0) : new THREE.Vector3(1, 0, 0); u = u.clone().addScaledVector(d, -u.dot(d)).normalize(); rows.push([p, u, new THREE.Vector3().crossVectors(d, u), R(t)]); }
   const e = caps && !closed ? 1 : 0, n = ns + e * 2; return grid(n, nr, (a, b) => { const i = Math.round(a * n) - e, q = rows[max(0, min(ns, i))], cap = i < 0 || i > ns ? .02 : 1, an = b * 2 * PI, c = cos(an) * q[3] * flat * cap, s = sin(an) * q[3] * cap; return [q[0].x + q[1].x * c + q[2].x * s, q[0].y + q[1].y * c + q[2].y * s, q[0].z + q[1].z * c + q[2].z * s]; }, true);
 }
-export function lathe(prof, n = 28) { return new THREE.LatheGeometry(prof.map(p => new THREE.Vector2(p[0], p[1])), n); } // about y
+export function lathe(prof, n = 28) { return new THREE.LatheGeometry(prof.map(p => new THREE.Vector2(p[0], p[1])), seg(n, 10)); } // about y
 export const M = (x = 0, y = 0, z = 0, rx = 0, ry = 0, rz = 0, s = 1) => new THREE.Matrix4().compose(new THREE.Vector3(x, y, z), new THREE.Quaternion().setFromEuler(new THREE.Euler(rx, ry, rz, 'YXZ')), Array.isArray(s) ? vec(s) : new THREE.Vector3(s, s, s));
-export function foil(secs, axis, na = 26, camber = .022) { // a wing through sections { at: [x, y, z] leading edge, chord, thick }; thickness grows along axis ('y' or 'x')
+export function foil(secs, axis, na = 26, camber = .022) { na = seg(na, 16); // a wing through sections { at: [x, y, z] leading edge, chord, thick }; thickness grows along axis ('y' or 'x')
   return grid(secs.length - 1, na, (u, v) => { const s = secs[Math.round(u * (secs.length - 1))], a = v * 2 * PI, x = .5 + .5 * cos(a), t = s.thick / .2 * (.2969 * sqrt(x) - .126 * x - .3516 * x * x + .2843 * x ** 3 - .1036 * x ** 4), y = (sin(a) >= 0 ? t : -t) + camber * 4 * x * (1 - x); return axis === 'y' ? [s.at[0], s.at[1] + y * s.chord, s.at[2] + x * s.chord] : [s.at[0] + y * s.chord, s.at[1], s.at[2] + x * s.chord]; }, true);
 }
 
@@ -109,4 +113,12 @@ export function sculpt(L, { cell, displace, paint, mix = 1.2 }) {
     let a = F(x + e, y, z) - F(x - e, y, z), b = F(x, y + e, z) - F(x, y - e, z), g = F(x, y, z + e) - F(x, y, z - e); const l = hypot(a, b, g) || 1; a /= l; b /= l; g /= l; N.set([a, b, g], q * 3);
     let r = 0, gg = 0, bb = 0, w = 0; for (let i = 0; i < ps.length; i++) if (!ps[i].sub) { const k = Math.exp((m - all[i]) / cs); r += ps[i].col.r * k; gg += ps[i].col.g * k; bb += ps[i].col.b * k; w += k; } c.setRGB(r / w, gg / w, bb / w); paint?.(c, x, y, z, a, b, g); C.set([c.r, c.g, c.b], q * 3); }
   const G = new THREE.BufferGeometry(); G.setAttribute('position', new THREE.Float32BufferAttribute(P, 3)); G.setAttribute('normal', new THREE.BufferAttribute(N, 3)); G.setAttribute('color', new THREE.BufferAttribute(C, 3)); G.setIndex(I); return G;
+}
+
+export function cull(g, eye, margin) { // drops triangles that face away from every place the eye can be
+  const p = g.attributes.position, n = g.attributes.normal, ix = g.index.array, keep = [], away = i => n.getX(i) * (eye[0] - p.getX(i)) + n.getY(i) * (eye[1] - p.getY(i)) + n.getZ(i) * (eye[2] - p.getZ(i)) < -margin;
+  for (let i = 0; i < ix.length; i += 3) if (!(away(ix[i]) && away(ix[i + 1]) && away(ix[i + 2]))) keep.push(ix[i], ix[i + 1], ix[i + 2]); g.setIndex(keep); return pack(g);
+}
+export function pack(g) { // drops vertices nobody uses
+  const o = Array.from(g.index.array), m = new Map(), r = new THREE.BufferGeometry(), id = o.map(i => { if (!m.has(i)) m.set(i, m.size); return m.get(i); }); for (const [n, a] of Object.entries(g.attributes)) { const k = a.itemSize, t = new Float32Array(m.size * k); for (const [i, j] of m) for (let q = 0; q < k; q++) t[j * k + q] = a.array[i * k + q]; r.setAttribute(n, new THREE.BufferAttribute(t, k)); } r.setIndex(id); return r;
 }

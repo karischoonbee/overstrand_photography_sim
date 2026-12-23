@@ -28,13 +28,13 @@ const SPECIES = {
     neck: [[[.047, .002], [.094, .004], [.14, .004], -.03], [[.06, .04], [.05, .12], [.085, .165], .02], [[.05, .002], [.10, -.005], [.13, -.035], -.75]],
     wing: { x: .052, y: .028, z: .035, L: .84, fw: .40, le: [[0, .055], [.2, .075], [.38, .098], [.5, .085], [.68, .028], [.85, -.062], [1, -.185]], te: [[0, -.125], [.2, -.108], [.4, -.098], [.6, -.122], [.8, -.165], [.93, -.198], [1, -.20]], cov: .52, sec: 16, prim: 10, pw: .034, sharp: .85 },
     wingCol(f, c) { const w = smooth(.50, .43, f - (1 - c) * .06); return [mix3([.012, .011, .012], W0, w), mix3([.016, .015, .015], W0, smooth(.54, .47, f))]; }, flightCol: () => [[.012, .011, .012], [.02, .018, .018]],
-    tail: { n: 12, z: -.29, y: .003, len: .20, mid: .075, spread: .30, w: .024, sharp: 1, col: () => [.011, .011, .012] },
-    legs: { x: .026, y: -.055, z: -.09, l1: .05, l2: .06, r: .006, web: .06, col: '#1d2422', tuck: 1 }, eye: { a: .137, h: .22, r: .0068, iris: '#d6e4e6', ring: '#5fa9cf', rw: 1.75 },
+    tail: { n: 12, z: -.29, y: .003, len: .20, mid: .075, spread: .26, w: .034, sharp: 1, col: () => [.011, .011, .012] },
+    legs: { x: .026, y: -.055, z: -.09, l1: .05, l2: .06, r: .006, web: .06, col: '#1d2422', tuck: 1 }, stand: .12, eye: { a: .137, h: .22, r: .0068, iris: '#d6e4e6', ring: '#5fa9cf', rw: 1.75 },
     paint(a, p, h, m) { // golden head, blue-grey bill ruled with black, bare black skin round it
       const white = [.965, .96, .945], gold = srgb('#e3ae52'), cream = srgb('#efd09a'), bill = srgb('#b4c5cf'), black = [.05, .05, .055];
-      if (a < .104 - .012 * Math.max(0, h) * (1 - h)) { let c = mix3(bill, srgb('#8fa6b5'), smooth(.02, 0, a)); const gape = Math.abs(h + .12) < .05 + .02 * (a < .02) ? 1 : 0; c = mix3(c, black, gape * .9); c = mix3(c, black, smooth(.05, .02, Math.abs(h - .52)) * smooth(.02, .035, a) * .75); return mix3(c, black, smooth(.092, .101, a) * .95); }
+      if (a < .104 - .012 * Math.max(0, h) * (1 - h)) { let c = mix3(bill, srgb('#8fa6b5'), smooth(.02, 0, a)); const gape = Math.abs(h + .12) < .05 + .02 * (a < .02) ? 1 : 0; c = mix3(c, black, gape * .9); c = mix3(c, black, smooth(.05, .02, Math.abs(h - .52)) * smooth(.02, .035, a) * .75); return mix3(c, black, smooth(.096, .102, a) * .95); }
       let c = mix3(gold, cream, smooth(.17, .25, a + (1 - h) * .012)); c = mix3(c, white, smooth(.215, .335, a + .03 * (m - .5) - h * .02));
-      c = mix3(c, black, smooth(.121, .114, a) * smooth(-1, .1, h)); // lores
+      c = mix3(c, black, smooth(.115, .109, a) * smooth(-1, .1, h)); // lores
       c = mix3(c, black, smooth(-.955, -.975, h) * smooth(.25, .235, a)); return c;
     },
   },
@@ -44,7 +44,7 @@ const SPECIES = {
     neck: [[[.05, .0], [.10, .018], [.148, .026], -.02], [[.07, .02], [.02, .12], [.06, .165], .05], [[.05, .0], [.10, .015], [.14, .01], -.3]],
     wing: { x: .036, y: .02, z: .02, L: .51, fw: .42, le: [[0, .045], [.2, .06], [.40, .078], [.55, .068], [.75, .03], [.9, -.018], [1, -.075]], te: [[0, -.125], [.2, -.118], [.42, -.105], [.65, -.115], [.85, -.125], [.95, -.115], [1, -.09]], cov: .55, sec: 14, prim: 10, pw: .029, sharp: .5 },
     wingCol: (f, c) => [mix3([.017, .020, .020], [.030, .034, .030], c * .6), [.022, .021, .020]], flightCol: () => [[.014, .0145, .015], [.026, .025, .024]],
-    tail: { n: 12, z: -.175, y: .004, len: .135, mid: .035, spread: .34, w: .016, sharp: .5, col: () => [.013, .013, .013] },
+    tail: { n: 12, z: -.175, y: .004, len: .135, mid: .035, spread: .30, w: .024, sharp: .5, col: () => [.013, .013, .013] },
     legs: { x: .02, y: -.04, z: -.10, l1: .035, l2: .05, r: .005, web: .05, col: '#141414', tuck: 1 }, eye: { a: .064, h: .42, r: .0038, iris: '#3ec4b2', ring: '#1a2524', rw: 1.4 },
     paint(a, p, h, m) { const base = mix3(srgb('#20262a'), srgb('#2f4140'), clamp(m * 1.2 - .2)); if (a < .05) return mix3(srgb('#3a3c3c'), srgb('#191b1c'), smooth(.2, .6, h)); let c = mix3(base, srgb('#e39b2c'), smooth(.077, .068, a - h * .004) * smooth(.30, .05, h)); return mix3(c, srgb('#3a322c'), smooth(-.2, -.8, h) * smooth(.1, .16, a) * .4); },
   },
@@ -53,9 +53,9 @@ const SPECIES = {
     body: [[0, .0025, .003, .003, -.008], [.012, .0045, .007, .005, -.003], [.035, .006, .0085, .011, 0], [.052, .0095, .0125, .0125, .001], [.068, .0215, .0225, .021, .003], [.09, .0275, .0265, .0265, .003], [.115, .0285, .026, .029, .001], [.15, .039, .033, .041, -.002], [.185, .053, .042, .054, -.004], [.25, .069, .051, .069, -.007], [.32, .069, .049, .067, -.006], [.39, .051, .039, .049, -.002], [.45, .027, .023, .025, .003], [.49, .004, .004, .004, .004]],
     neck: [[[.024, .002], [.047, .006], [.07, .008], -.02], [[.03, .025], [.03, .055], [.05, .085], 0], [[.024, 0], [.045, -.004], [.064, -.018], -.6]],
     wing: { x: .044, y: .026, z: .03, L: .63, fw: .41, le: [[0, .045], [.2, .074], [.39, .105], [.52, .09], [.7, .035], [.86, -.04], [1, -.145]], te: [[0, -.115], [.2, -.098], [.41, -.078], [.6, -.098], [.8, -.135], [.93, -.158], [1, -.16]], cov: .56, sec: 14, prim: 10, pw: .029, sharp: .7 },
-    wingCol: (f, c) => [mix3(mix3([.020, .021, .023], [.027, .029, .032], c), W0, smooth(.09, .03, c) * smooth(.75, .5, f) * .8), W0], flightCol(f, r, prim) { const tip = prim ? smooth(.93, .985, r) : smooth(.74, .80, r); return [mix3([.019, .020, .022], W0, tip), mix3(prim ? [.10, .105, .115] : [.40, .42, .44], W0, tip)]; },
-    tail: { n: 12, z: -.175, y: .004, len: .13, mid: .006, spread: .40, w: .022, sharp: .25, col: () => W0 },
-    legs: { x: .022, y: -.045, z: -.06, l1: .05, l2: .065, r: .0045, web: .042, col: '#b9ad62', tuck: 1 }, eye: { a: .074, h: .36, r: .0048, iris: '#d9cf9a', ring: '#c9502a', rw: 1.35 },
+    wingCol: (f, c) => [mix3(mix3([.020, .021, .023], [.027, .029, .032], c), W0, 0), W0], flightCol(f, r, prim) { const tip = prim ? smooth(.93, .985, r) : smooth(.74, .80, r); return [mix3([.019, .020, .022], W0, tip), mix3(prim ? [.10, .105, .115] : [.40, .42, .44], W0, tip)]; },
+    tail: { n: 12, z: -.175, y: .004, len: .13, mid: .006, spread: .36, w: .034, sharp: .25, col: () => W0 },
+    legs: { x: .022, y: -.045, z: -.06, l1: .05, l2: .065, r: .0045, web: .042, col: '#b9ad62', tuck: 1 }, stand: .10, eye: { a: .074, h: .36, r: .0048, iris: '#d9cf9a', ring: '#c9502a', rw: 1.35 },
     paint(a, p, h, m) { const white = [.97, .97, .955]; if (a < .053 - .004 * h) { let c = mix3(srgb('#f1bd2e'), srgb('#f6d978'), smooth(.01, 0, a)); c = mix3(c, srgb('#d3341f'), smooth(.0075, .004, Math.hypot(a - .015, (h + .55) * .012))); return mix3(c, srgb('#7a5a20'), Math.abs(h + .18) < .05 ? .6 : 0); } const back = smooth(-.02, .10, h - .22 + .1 * (m - .5)) * smooth(.165, .195, a + (h < .5 ? -.01 : 0)) * smooth(.425, .395, a); return mix3(white, srgb('#24272a'), back); },
   },
   african_oystercatcher: {
@@ -64,8 +64,8 @@ const SPECIES = {
     neck: [[[.017, .001], [.034, .003], [.05, .004], -.05], [[.026, .02], [.012, .05], [.036, .072], -.22], [[.028, -.005], [.052, -.03], [.045, -.055], -1.15]],
     wing: { x: .034, y: .018, z: .022, L: .386, fw: .40, le: [[0, .032], [.2, .046], [.38, .062], [.52, .054], [.7, .022], [.86, -.024], [1, -.092]], te: [[0, -.088], [.2, -.076], [.4, -.062], [.6, -.074], [.8, -.092], [.93, -.102], [1, -.10]], cov: .55, sec: 13, prim: 10, pw: .021, sharp: .8 },
     wingCol: () => [[.016, .016, .017], [.022, .021, .020]], flightCol: () => [[.012, .012, .012], [.030, .028, .026]],
-    tail: { n: 10, z: -.13, y: .003, len: .085, mid: .008, spread: .30, w: .014, sharp: .2, col: () => [.013, .013, .013] },
-    legs: { x: .018, y: -.035, z: -.035, l1: .048, l2: .066, r: .0045, toes: .034, col: '#d8604f', trail: 1.72 }, eye: { a: .086, h: .30, r: .0042, iris: '#e8361c', ring: '#f0552e', rw: 1.55 },
+    tail: { n: 10, z: -.13, y: .003, len: .085, mid: .008, spread: .28, w: .019, sharp: .2, col: () => [.013, .013, .013] },
+    legs: { x: .018, y: -.035, z: -.035, l1: .048, l2: .066, r: .0045, toes: .034, col: '#d8604f', trail: 1.72 }, stand: .06, eye: { a: .086, h: .30, r: .0042, iris: '#e8361c', ring: '#f0552e', rw: 1.55 },
     paint(a, p, h, m) { if (a < .070) return mix3(srgb('#ea4322'), srgb('#f3823c'), smooth(.02, 0, a) * .7 + smooth(.05, .066, a) * .15); return mix3(srgb('#17181a'), srgb('#26262a'), m * .7); },
   },
   great_white_pelican: {
@@ -74,7 +74,7 @@ const SPECIES = {
     neck: [[[.40, -.13], [-.16, .13], [.13, .165], -.12], [[.38, -.02], [-.12, .22], [.10, .40], -.35], [[.3, -.1], [.1, .2], [.25, .25], -.6]],
     wing: { x: .10, y: .05, z: .05, L: 1.375, fw: .44, le: [[0, .10], [.2, .135], [.43, .185], [.55, .17], [.75, .10], [.9, .015], [1, -.09]], te: [[0, -.30], [.2, -.275], [.44, -.225], [.65, -.235], [.85, -.23], [.95, -.20], [1, -.13]], cov: .52, sec: 24, prim: 10, pw: .058, sharp: .45, finger: 1 },
     wingCol(f, c) { const w = smooth(.60, .50, f - (1 - c) * .05); return [mix3([.014, .013, .014], [.92, .89, .84], w), [.9, .87, .82]]; }, flightCol: () => [[.013, .012, .013], [.022, .02, .021]],
-    tail: { n: 16, z: -.40, y: .018, len: .17, mid: .03, spread: .5, w: .035, sharp: .15, col: () => [.88, .85, .80] },
+    tail: { n: 16, z: -.40, y: .018, len: .17, mid: .03, spread: .5, w: .045, sharp: .15, col: () => [.88, .85, .80] },
     legs: { x: .06, y: -.10, z: -.17, l1: .08, l2: .12, r: .012, web: .12, col: '#e5a08c', trail: 1.62, tuck: .5 }, eye: { a: .405, h: .30, r: .0078, iris: '#6b2016', ring: '#f3c3a0', rw: 2.1 },
     paint(a, p, h, m) { const white = mix3([.965, .945, .905], srgb('#f4d3bd'), clamp(.25 + (m - .5) * .5)); if (a < .39 - .012 * h) { const up = mix3(srgb('#8fa5b4'), srgb('#c9a79c'), smooth(.35, .8, h)); let c = mix3(srgb('#f1b63a'), srgb('#e59a35'), m * .6), k = smooth(.05, .16, h); c = mix3(c, up, k); return mix3(c, srgb('#d8602f'), smooth(.02, .008, a)); } let c = mix3(white, srgb('#f0b795'), smooth(.428, .41, a) * smooth(.75, .45, Math.abs(h - .25)) * .85); return mix3(c, srgb('#e8c272'), smooth(.10, 0, Math.abs(a - 1.0)) * smooth(.1, -.7, h) * .5); },
   },
@@ -83,19 +83,19 @@ const SPECIES = {
     body: [[0, .003, .004, .004, -.060], [.025, .008, .011, .011, -.050], [.055, .012, .017, .015, -.026], [.085, .0135, .018, .016, -.008], [.11, .019, .021, .021, 0], [.135, .023, .0245, .025, 0], [.165, .0175, .019, .0205, -.004], [.24, .0148, .015, .0155, 0], [.5, .0158, .016, .0165, 0], [.67, .023, .022, .026, 0], [.785, .056, .05, .062, -.006], [.87, .098, .078, .105, -.014], [.97, .116, .09, .122, -.014], [1.08, .096, .078, .096, -.004], [1.18, .046, .04, .045, .01], [1.24, .006, .006, .006, .015]],
     neck: [[[.2, .015], [.42, .0], [.615, -.05], -.10], [[.34, -.06], [-.17, .40], [.10, .50], -.28], [[.34, .06], [.36, -.36], [.14, -.665], -2.65]],
     wing: { x: .072, y: .035, z: .03, L: .70, fw: .42, le: [[0, .06], [.2, .082], [.41, .108], [.55, .095], [.74, .04], [.88, -.025], [1, -.13]], te: [[0, -.185], [.2, -.170], [.42, -.142], [.62, -.158], [.82, -.175], [.94, -.175], [1, -.15]], cov: .60, sec: 18, prim: 10, pw: .038, sharp: .6 },
-    wingCol(f, c) { const hand = smooth(.86, .97, f); return [mix3(mix3([.72, .105, .15], [.80, .30, .32], smooth(.5, 1, c) * .45), [.013, .012, .013], hand), mix3([.74, .15, .19], [.02, .018, .02], hand)]; }, flightCol: () => [[.012, .011, .012], [.02, .017, .018]],
-    tail: { n: 10, z: -.24, y: .014, len: .09, mid: .01, spread: .36, w: .022, sharp: .3, col: () => [.86, .62, .60] },
+    wingCol(f, c) { const hand = smooth(.72, .84, f); return [mix3(mix3([.76, .19, .20], [.86, .47, .44], smooth(.35, 1, c) * .6 + smooth(.14, 0, f) * .9), [.013, .012, .013], hand), mix3([.74, .15, .19], [.02, .018, .02], hand)]; }, flightCol: () => [[.012, .011, .012], [.02, .017, .018]],
+    tail: { n: 10, z: -.24, y: .014, len: .09, mid: .01, spread: .36, w: .026, sharp: .3, col: () => [.86, .62, .60] },
     legs: { x: .032, y: -.085, z: -.03, l1: .35, l2: .37, r: .0072, web: .055, col: '#e88797', trail: 1.60 }, eye: { a: .122, h: .30, r: .0042, iris: '#e9d77e', ring: '#eab3b3', rw: 1.4 },
-    paint(a, p, h, m) { const body = mix3(srgb('#f7e4de'), srgb('#efbfbb'), clamp((m - .45) * 1.4)), neck = mix3(srgb('#f6d9d3'), srgb('#efb2b0'), clamp(m * .8)); if (a < .10) { const pk = mix3(srgb('#ef9ca6'), srgb('#f3c7c3'), smooth(.08, .1, a)); return mix3(pk, [.05, .045, .05], smooth(.047, .036, a)); } return mix3(neck, body, smooth(.7, .82, a)); },
+    paint(a, p, h, m) { const body = mix3(srgb('#f8d9d0'), srgb('#f0b0aa'), clamp((m - .4) * 1.4)), neck = mix3(srgb('#f7cdc5'), srgb('#efa5a2'), clamp(m * .8)); if (a < .10) { const pk = mix3(srgb('#ef9ca6'), srgb('#f3c7c3'), smooth(.08, .1, a)); return mix3(pk, [.05, .045, .05], smooth(.047, .036, a)); } return mix3(neck, body, smooth(.7, .82, a)); },
   },
   blue_crane: {
     span: 1.95, aH: .15, aN: .52, a0: .70, hz: 2.9, seed: 17,
     body: [[0, .0025, .003, .003, -.003], [.03, .0055, .006, .006, 0], [.07, .009, .0095, .009, 0], [.085, .017, .0165, .0145, .002], [.108, .027, .0285, .023, .003], [.13, .028, .026, .024, .001], [.15, .0205, .018, .0195, -.003], [.21, .0165, .0165, .0165, 0], [.32, .019, .019, .019, 0], [.43, .029, .028, .031, 0], [.52, .062, .054, .068, -.006], [.60, .096, .076, .102, -.012], [.71, .108, .084, .112, -.012], [.82, .088, .07, .088, -.002], [.92, .045, .038, .044, .01], [.98, .006, .006, .006, .014]],
     neck: [[[.12, .008], [.25, .004], [.368, -.01], -.04], [[.15, .03], [.0, .22], [.05, .345], -.08], [[.18, .05], [.24, -.16], [.13, -.30], -1.55]],
     wing: { x: .066, y: .035, z: .035, L: .905, fw: .47, le: [[0, .07], [.2, .096], [.45, .13], [.58, .12], [.78, .07], [.92, .005], [1, -.07]], te: [[0, -.25], [.2, -.225], [.46, -.175], [.65, -.175], [.85, -.165], [.95, -.14], [1, -.10]], cov: .55, sec: 18, prim: 10, pw: .042, sharp: .4, finger: 1 },
-    wingCol: (f, c) => [mix3([.285, .355, .415], [.36, .435, .49], c * .8), [.42, .47, .50]], flightCol(f, r, prim) { return prim ? [mix3([.10, .125, .145], [.035, .04, .047], r), [.13, .145, .16]] : [mix3([.24, .30, .35], [.07, .085, .10], smooth(.35, .8, r)), [.2, .225, .25]]; },
-    tail: { n: 12, z: -.25, y: .014, len: .20, mid: .02, spread: .28, w: .035, sharp: .2, col: () => [.075, .09, .105] },
-    legs: { x: .034, y: -.075, z: -.03, l1: .25, l2: .30, r: .0082, toes: .075, col: '#26272a', trail: 1.60 }, eye: { a: .10, h: .12, r: .0055, iris: '#3b1c10', ring: '#c9cdcc', rw: 1.3 }, plume: 1,
+    wingCol: (f, c) => [mix3([.285, .355, .415], [.36, .435, .49], c * .8), [.42, .47, .50]], flightCol(f, r, prim) { return prim ? [mix3([.10, .125, .145], [.035, .04, .047], r), [.13, .145, .16]] : [mix3([.24, .30, .35], [.026, .03, .036], smooth(.35, .8, r)), [.2, .225, .25]]; },
+    tail: { n: 12, z: -.25, y: .014, len: .20, mid: .02, spread: .26, w: .042, sharp: .2, col: () => [.075, .09, .105] },
+    legs: { x: .034, y: -.075, z: -.03, l1: .25, l2: .30, r: .0082, toes: .075, col: '#26272a', trail: 1.60 }, stand: .16, eye: { a: .10, h: .12, r: .0055, iris: '#3b1c10', ring: '#c9cdcc', rw: 1.3 }, plume: 1,
     paint(a, p, h, m) { const grey = mix3(srgb('#93a7b6'), srgb('#a9bac6'), m); if (a < .077) return mix3(srgb('#c2ad98'), srgb('#d9b9a8'), smooth(.06, .04, a)); let c = mix3(srgb('#f3f3ef'), srgb('#dfe5e7'), m * .5); c = mix3(c, srgb('#8f9ca6'), smooth(.125, .16, a + (h < 0 ? .0 : -.012)) * .8); return mix3(c, grey, smooth(.2, .32, a)); },
   },
 };
@@ -131,7 +131,7 @@ function profile(S) { const k = [1, 2, 3, 4].map(i => curve(S.body.map(s => [s[0
 function vane(B, a, b, wid, o) {
   const R = o.rows, dx = b[0] - a[0], dy = b[1] - a[1], dz = b[2] - a[2], L = Math.sqrt(dx * dx + dy * dy + dz * dz), sx = dz / L, sz = -dx / L, sh = o.sharp ?? .3, cols = o.cols ?? 2;
   B.sheet(R, cols, (r, c) => {
-    const e = c * 2 - 1, body = Math.pow(clamp(r / .25), .5) * .3 + .7, end = 1 - Math.pow(clamp((r - (1 - sh * .55 - .12)) / (sh * .55 + .12)), 2.2), w = wid * .5 * body * Math.max(.05, end) * (o.finger ? 1 - .38 * smooth(.45, .72, r) : 1), y = -e * o.tilt * wid + (o.curl || 0) * r * r * L - Math.abs(e) * wid * .05;
+    r = 1 - Math.pow(1 - r, 1.9); const e = c * 2 - 1, body = Math.pow(clamp(r / .25), .5) * .3 + .7, end = Math.max((1 - sh) * .42, 1 - Math.pow(clamp((r - (.93 - sh * .55)) / (sh * .55 + .07)), 2.2)), w = wid * .5 * body * Math.max(.05, end) * (o.finger ? 1 - .38 * smooth(.45, .72, r) : 1), y = -e * o.tilt * wid + (o.curl || 0) * r * r * L - Math.abs(e) * wid * .05;
     const p = [a[0] + dx * r + sx * e * w, a[1] + dy * r + y, a[2] + dz * r + sz * e * w], [ct, cu] = o.col(r, e), k = e * (o.lee ?? 1);
     return { p, n: norm([-(o.tilt * 1.3 + e * .16) * sx * (o.ny || 1), 1, -(o.tilt * 1.3 + e * .16) * sz * (o.ny || 1)]), t: uvIn(FEA, k * .5 + .5, r), c: ct, u: cu || ct, b: o.b(p) };
   }, true);
@@ -145,7 +145,7 @@ function* buildGeometry(S, lod) {
   const long = S.aN - S.aH > .3, hd = [12, 6, 2][lod], nk = [long ? 16 : 6, long ? 9 : 3, long ? 4 : 1][lod], tr = [13, 7, 4][lod], C = [16, 8, 4][lod], R = hd + nk + tr;
   B.sheet(R, C, (_, c, i) => {
     let a, s, part = 1, z; if (i <= hd) { const k = i / hd; a = S.aH * (lod < 2 ? lerp(k, k * k, .12) : k); s = 1; z = S.aH - a; } else if (i < hd + nk) { s = 1 - (i - hd) / nk; a = S.aH + (S.aN - S.aH) * (1 - s); z = 0; } else { s = 0; a = lerp(S.aN, F.end, (i - hd - nk) / tr); part = 0; z = S.a0 - a; }
-    const t = c * TAU, x = F.w(a) * Math.sin(t), co = Math.cos(t), y = F.y(a) + (co > 0 ? F.u(a) : F.d(a)) * co, f = c < .5 ? c * 2 : 2 - c * 2;
+    const t = c * TAU, fat = long && part ? 1 + [0, .55, 1.3][lod] * smooth(0, .3, s) * smooth(S.aH * .5, S.aH, a) : 1, x = F.w(a) * fat * Math.sin(t), co = Math.cos(t), y = F.y(a) + (co > 0 ? F.u(a) : F.d(a)) * fat * co, f = c < .5 ? c * 2 : 2 - c * 2;
     return { p: [x, y, z], q: [x, y, -a], t: uvIn(BODY, f, alongV(S, a)), c: ONE, b: [part, s, 0] };
   }, false, true);
   if (lod < 2) yield;
@@ -156,13 +156,13 @@ function* buildGeometry(S, lod) {
     if (lod === 0) {
       const NF = 15, prof = [[1, 0], [.86, .60], [.62, 1], [.3, .8], [0, .22], [0, -.14], [.4, -.3], [.8, -.32], [1, 0]]; // section: forward..back over the top, then below
       B.sheet(NF, 8, (f0, _, i, j) => {
-        const f = f0 * .93, c = prof[j], ch = chord(f), th = ch * .125 * (1 - f * .72), back = lerp(CV, .72 * CV, smooth(W.fw, .9, f)) * ch, z = LE(f) - (1 - c[0]) * back, p = M([wx(f), W.y + arch(f) + c[1] * th, W.z + z]), [t, u] = S.wingCol(f, c[0]);
-        return { p, t: uvIn(COV, f0, 1 - c[0]), c: j <= 4 ? t : u, u, b: wb(p) };
+        const f = lerp(-.06, .975, f0), c = prof[j], ch = chord(f), root = smooth(.15, -.05, f), th = ch * .125 * (1 - f * .72) * smooth(1.02, .8, f) * (1 + root * (c[1] > 0 ? .75 : .4)), back = lerp(lerp(CV, .46 * CV, smooth(W.fw - .06, .70, f)) * lerp(1, .45, smooth(.68, 1, f)), .97, root * root) * ch, z = LE(f) - (1 - c[0]) * back, p = M([wx(f), W.y + arch(f) + c[1] * th, W.z + z]), [t, u] = S.wingCol(f, c[0]);
+        return { p, t: uvIn(COV, f0, 1 - c[0]), c: j <= 5 ? t : u, u, b: wb(p) };
       }, sd > 0);
       const tone = () => .88 + .24 * r(), tint = (c, k) => [c[0] * k, c[1] * k, c[2] * k];
-      for (let j = W.sec - 1; j >= 0; j--) { const k = (j + .5) / W.sec, f = k * (W.fw + .02), g = f + .012 * (1 - k), ch = chord(f), kk = tone(), a = M([wx(f), W.y + arch(f) + .002, W.z + LE(f) - ch * CV * .72]), b = M([wx(g), W.y + arch(f) - ch * .035, W.z + TE(f) + ch * .03 * (r() - .5)]); vane(B, a, b, W.L * W.fw / W.sec * 1.75, { rows: 4, tilt: .035 * sd, sharp: .3, col: q => { const c = S.flightCol(f, q, false); return [tint(c[0], kk), c[1]]; }, b: wb, lee: sd }); }
+      for (let j = W.sec - 1; j >= 0; j--) { const k = (j + .5) / W.sec, f = k * (W.fw + .05), g = f + .012 * (1 - k), ch = chord(f), kk = tone(), a = M([wx(f), W.y + arch(f) + .002, W.z + LE(f) - ch * CV * .72]), b = M([wx(g), W.y + arch(f) - ch * .035, W.z + TE(f) + ch * .03 * (r() - .5)]); vane(B, a, b, W.L * (W.fw + .05) / W.sec * 1.9, { rows: 4, tilt: .03 * sd, sharp: .06, col: q => { const c = S.flightCol(f, q, false); return [tint(c[0], kk), c[1]]; }, b: wb, lee: sd }); }
       for (let j = 0; j < W.prim; j++) { // the hand: a fan from the wrist to the tip
-        const k = j / (W.prim - 1), fb = lerp(W.fw - .01, W.fw + (1 - W.fw) * .62, k), ft = lerp(W.fw + .045, 1, Math.pow(k, .82)), kk = tone(), zb = LE(fb) - chord(fb) * lerp(CV * .72, .30, k), zt = lerp(TE(ft), LE(1), k ** 6), out = W.finger ? .02 * W.L * Math.sin(k * PI) : 0;
+        const k = j / (W.prim - 1), fb = lerp(W.fw - .01, W.fw + (1 - W.fw) * .62, k), ft = lerp(W.fw + .075, 1, Math.pow(k, .85)), kk = tone(), zb = LE(fb) - chord(fb) * lerp(CV * .62, .22, k), zt = lerp(TE(ft), LE(1), k ** 6), out = W.finger ? .02 * W.L * Math.sin(k * PI) : 0;
         const a = M([wx(fb), W.y + arch(fb) + .002 - k * .002, W.z + zb]), b = M([wx(ft) + out * .5, W.y + arch(ft) - .004 + .012 * k * W.L * (W.finger ? 1.6 : .5), W.z + zt - out]);
         vane(B, a, b, W.pw * lerp(1.45, 1.25, k), { rows: 6, tilt: .03 * sd, sharp: lerp(.35, W.sharp, k), finger: W.finger && k > .3, col: q => { const c = S.flightCol(ft, q, true); return [tint(c[0], kk), c[1]]; }, b: wb, lee: sd, curl: .01 });
       }
@@ -174,21 +174,21 @@ function* buildGeometry(S, lod) {
   }
   // ---- tail ----
   const T = S.tail;
-  if (lod === 0) for (let j = 0; j < T.n; j++) { const o = (j + .5) / T.n * 2 - 1, k = Math.abs(o), an = o * T.spread, len = T.len + T.mid * (1 - k), y = T.y - k * .006 + .003, a = [o * .012, T.y, T.z + .02], b = [Math.sin(an) * len + o * .01, y - .004, T.z - Math.cos(an) * len]; vane(B, a, b, T.w, { rows: 4, tilt: .04 * Math.sign(o), sharp: T.sharp, col: () => { const c = T.col(); return [c]; }, b: () => [0, 0, 0], curl: 0 }); }
+  if (lod === 0) for (let j = 0; j < T.n; j++) { const o = (j + .5) / T.n * 2 - 1, k = Math.abs(o), an = o * T.spread, len = T.len + T.mid * (1 - k), y = T.y - k * .006 + .003, a = [o * .012, T.y, T.z + .02], b = [Math.sin(an) * len + o * .01, y - .004, T.z - Math.cos(an) * len]; vane(B, a, b, T.w, { rows: 4, tilt: .02 * Math.sign(o), sharp: T.sharp * .6, col: () => { const c = T.col(); return [c]; }, b: () => [0, 0, 0], curl: 0 }); }
   else B.sheet(1, lod === 1 ? 4 : 2, (q, c) => { const o = c * 2 - 1, an = o * T.spread * 1.05, len = (T.len + T.mid * (1 - Math.abs(o))) * q; return { p: [Math.sin(an) * len + o * .014, T.y + (1 - Math.abs(o)) * .004, T.z + .02 - Math.cos(an) * (len + .02 * q)], n: [0, 1, 0], t: FLATUV, c: T.col(), b: [0, 0, 0] }; }, false);
   // ---- folded wings, for a bird on its feet ----
   const za = S.aN + .015, zb = S.a0 - T.z + (T.len + T.mid) * (S.plume ? .3 : S.wing.sharp > .55 ? .92 : .62);
   for (const sd of [1, -1]) B.sheet([12, 7, 3][lod], [8, 5, 2][lod], (q, c) => {
     const a = lerp(za, zb, q), a1 = Math.min(a, F.end - .10), cap = Math.sin(clamp(q * 5, 0, 1) * PI / 2) * Math.pow(1 - q, .45), top = lerp(.10, .02, q), low = lerp(.66, .16, Math.pow(q, 1.6)), an = lerp(top, low, c) * PI, puff = (1 - Math.pow(Math.abs(c * 2 - 1), 3)) * .10 * F.w(S.a0) * cap + .004;
     const w = Math.max(F.w(a1), .02) * lerp(1, .55, q * q), up = Math.max(F.u(a1), .016), dn = F.d(a1), co = Math.cos(an), p = [sd * (Math.sin(an) * (w + puff) + .002), F.y(a1) + co * ((co > 0 ? up : dn) + puff), S.a0 - a], tip = smooth(.66, .82, q + (c - .5) * .12), col = mix3(S.wingCol(.15, 1 - c)[0], S.flightCol(.9, .5, true)[0], tip);
-    const pale = S.plume || S.span === 1.55 ? mix3(S.wingCol(.15, 1 - c)[0], S.span === 1.55 ? [.86, .68, .66] : [.30, .37, .43], S.span === 1.55 ? .86 * smooth(1.05, .55, c) : .5) : null;
+    const pale = S.plume || S.span === 1.55 ? mix3(S.wingCol(.15, 1 - c)[0], S.span === 1.55 ? [.86, .68, .66] : [.38, .46, .53], S.span === 1.55 ? .86 * smooth(1.05, .55, c) : .5) : null;
     return { p, t: uvIn(COV, q, c), c: pale ? mix3(pale, col, tip * (S.plume ? .3 : .8)) : col, b: [3, q, sd] };
   }, sd < 0);
-  if (S.plume && lod < 2) for (let j = 0; j < 12; j++) { const o = j / 11 * 2 - 1, L = .40 + .14 * r(), sd = Math.sign(o), a = [o * .05, .045 - Math.abs(o) * .012, -.13], b = [o * .10, -.09 - .10 * r(), -.13 - L]; vane(B, a, b, .034, { rows: lod ? 3 : 6, cols: lod ? 1 : 2, tilt: .06 * sd, sharp: .95, curl: -.22, col: q => [mix3([.20, .25, .30], [.032, .038, .046], smooth(.1, .5, q))], b: () => [3, .5, 0] }); }
+  if (S.plume && lod < 2) for (let j = 0, n = lod ? 7 : 18; j < n; j++) { const o = j / (n - 1) * 2 - 1, L = .46 + .16 * r() - .08 * Math.abs(o), sd = Math.sign(o) || 1, a = [o * .066, .068 - Math.abs(o) * .035, -.04 - .05 * r()], b = [o * .085, .055 - .05 * r(), a[2] - L]; vane(B, a, b, .046, { rows: lod ? 4 : 7, cols: lod ? 1 : 2, tilt: .10 * sd, sharp: .8, curl: -.34 - .16 * r(), col: q => [mix3([.33, .41, .48], [.028, .034, .042], smooth(.18, .62, q))], b: () => [3, .5, 0] }); }
   // ---- legs ----
   const Q = S.legs, lc = lin(Q.col); if (lod < 2 || Q.l1 > .2) for (const sd of [1, -1]) {
     const nr = [7, 4, 2][lod], tot = Q.l1 + Q.l2, thigh = Q.r * 2.6;
-    B.sheet(nr, [6, 4, 3][lod], (q, c, i) => { const l = q * tot, s = l / Q.l1 < 1 ? l / Q.l1 : 1 + (l - Q.l1) / Q.l2, t = c * TAU, kn = Math.exp(-(((l - Q.l1) / (Q.r * 2.2)) ** 2)), rad = (lod === 2 ? 1.7 : 1) * Q.r * (1 + kn * .55) + (thigh - Q.r) * smooth(.45, 0, s); return { p: [sd * Q.x + Math.sin(t) * rad, -l, Math.cos(t) * rad], t: FLATUV, c: S.wingCol && s < .3 && lod < 2 ? mix3(S.paint(F.end * .8, .8, -.7, .5).map(x => x ** 2.2), lc, smooth(.05, .3, s)) : lc, b: [4, s, sd] }; }, true, true);
+    B.sheet(nr, [6, 4, 3][lod], (q, c, i) => { const l = q * tot, s = l / Q.l1 < 1 ? l / Q.l1 : 1 + (l - Q.l1) / Q.l2, t = c * TAU, kn = Math.exp(-(((l - Q.l1) / (Q.r * 2.2)) ** 2)), rad = [1, 1.5, 2][lod] * Q.r * (1 + kn * .55) + (thigh - Q.r) * smooth(.45, 0, s); return { p: [sd * Q.x + Math.sin(t) * rad, -l, Math.cos(t) * rad], t: FLATUV, c: S.wingCol && s < .3 && lod < 2 ? mix3(S.paint(F.end * .8, .8, -.7, .5).map(x => x ** 2.2), lc, smooth(.05, .3, s)) : lc, b: [4, s, sd] }; }, true, true);
     if (lod === 0) { const foot = Q.web || Q.toes, y = -tot; if (Q.web) B.sheet(2, 4, (q, c) => { const an = (c * 2 - 1) * .55; return { p: [sd * Q.x + Math.sin(an) * foot * q, y + .002, Math.cos(an) * foot * q * (1 - .12 * (((c * 4) | 0) % 2))], n: [0, 1, 0], t: FLATUV, c: lc, b: [4, 2, sd] }; }, true); else for (const an of [-.5, 0, .5, PI]) B.sheet(1, 2, (q, c) => { const e = (c * 2 - 1) * Q.r * .9 * (1 - q * .5), l = foot * q * (an > 2 ? .4 : 1); return { p: [sd * Q.x + Math.sin(an) * l + Math.cos(an) * e, y + .003 + (c === .5 ? Q.r * .8 : 0), Math.cos(an) * l - Math.sin(an) * e], n: [0, 1, 0], t: FLATUV, c: lc, b: [4, 2, sd] }; }, true); }
   }
   // ---- eyes ----
@@ -201,8 +201,8 @@ function* buildGeometry(S, lod) {
 let neutral = null; // the part every species shares: overlapping coverts, one flight feather, a plain patch
 function neutralAtlas() {
   if (neutral) return neutral; const c = document.createElement('canvas'); c.width = AT.w; c.height = AT.h; const g = c.getContext('2d'), R = makeRng(4); g.fillStyle = '#fff'; g.fillRect(0, 0, AT.w, AT.h);
-  g.save(); g.beginPath(); g.rect(COV[0], COV[1], COV[2], COV[3]); g.clip(); g.fillStyle = '#eee'; g.fillRect(COV[0], COV[1], COV[2], COV[3]);
-  const rows = [30, 26, 22, 18, 16, 14, 13, 12, 11, 10, 10, 9, 9, 8]; let y = COV[1] + COV[3] - 34; rows.forEach((h, i) => { const w = [23, 20, 17, 15, 13, 12, 11, 10, 10, 9, 9, 8, 8, 8][i]; for (let x = COV[0] - w * (i & 1 ? .5 : 0); x < COV[0] + COV[2] + w; x += w) { const l = h * 2.1, v = 214 + R() * 34 | 0, q = g.createLinearGradient(0, y - l * .3, 0, y + h); q.addColorStop(0, `rgb(${v - 44},${v - 44},${v - 42})`); q.addColorStop(.7, `rgb(${v},${v},${v})`); q.addColorStop(1, '#fff'); g.fillStyle = q; g.beginPath(); g.moveTo(x, y - l); g.lineTo(x, y + h * .45); g.quadraticCurveTo(x, y + h, x + w / 2, y + h * 1.02); g.quadraticCurveTo(x + w, y + h, x + w, y + h * .45); g.lineTo(x + w, y - l); g.fill(); g.strokeStyle = 'rgba(40,40,44,.22)'; g.lineWidth = .8; g.stroke(); g.strokeStyle = 'rgba(60,60,60,.16)'; g.beginPath(); g.moveTo(x + w / 2, y - l * .3); g.lineTo(x + w / 2, y + h * .8); g.stroke(); } y -= h * .86; });
+  g.save(); g.beginPath(); g.rect(COV[0], COV[1], COV[2], COV[3]); g.clip(); g.fillStyle = '#fbfbfb'; g.fillRect(COV[0], COV[1], COV[2], COV[3]);
+  const rows = [30, 26, 22, 18, 16, 14, 13, 12, 11, 10, 10, 9, 9, 8]; let y = COV[1] + COV[3] - 34; rows.forEach((h, i) => { const w = [23, 20, 17, 15, 13, 12, 11, 10, 10, 9, 9, 8, 8, 8][i]; const y1 = y; for (let x0 = COV[0] - w * (i & 1 ? .5 : 0); x0 < COV[0] + COV[2] + w; x0 += w) { const x = x0 + (R() - .5) * w * .3; y = y1 + (R() - .5) * h * .45; const l = h * 2.1, v = 232 + R() * 23 | 0, q = g.createLinearGradient(0, y - l * .3, 0, y + h); q.addColorStop(0, `rgb(${v - 30},${v - 30},${v - 29})`); q.addColorStop(.7, `rgb(${v},${v},${v})`); q.addColorStop(1, '#fff'); g.fillStyle = q; g.beginPath(); g.moveTo(x, y - l); g.lineTo(x, y + h * .45); g.quadraticCurveTo(x, y + h, x + w / 2, y + h * 1.02); g.quadraticCurveTo(x + w, y + h, x + w, y + h * .45); g.lineTo(x + w, y - l); g.fill(); g.strokeStyle = 'rgba(50,50,56,.12)'; g.lineWidth = .8; g.stroke(); g.strokeStyle = 'rgba(60,60,60,.16)'; g.beginPath(); g.moveTo(x + w / 2, y - l * .3); g.lineTo(x + w / 2, y + h * .8); g.stroke(); } y = y1 - h * .86; });
   g.restore();
   { const [x, y0, w, h] = FEA, q = g.createLinearGradient(x, 0, x + w, 0); q.addColorStop(0, '#fff'); q.addColorStop(.08, '#dcdcdc'); q.addColorStop(.48, '#e8e8e8'); q.addColorStop(.56, '#c9c9c9'); q.addColorStop(.94, '#b4b4b4'); q.addColorStop(1, '#8a8a8a'); g.fillStyle = q; g.fillRect(x - 4, y0 - 4, w + 8, h + 8); g.lineWidth = .7; for (let i = -40; i < h; i += 2.4) { g.strokeStyle = `rgba(${R() < .5 ? '30,30,30' : '255,255,255'},${.05 + R() * .13})`; g.beginPath(); g.moveTo(x, y0 + i + 34); g.lineTo(x + w * .45, y0 + i); g.lineTo(x + w, y0 + i + 44); g.stroke(); } g.fillStyle = 'rgba(255,252,240,.8)'; g.beginPath(); g.moveTo(x + w * .43, y0); g.lineTo(x + w * .47, y0); g.lineTo(x + w * .455, y0 + h * .95); g.lineTo(x + w * .445, y0 + h * .95); g.fill(); g.fillStyle = 'rgba(20,20,20,.3)'; g.fillRect(x + w * .47, y0, 1.6, h * .9); }
   g.fillStyle = '#fff'; g.fillRect(404, 256, AT.w - 404, 256); return neutral = c;
@@ -261,7 +261,7 @@ function makeMaterials(S, map) {
     s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\n' + POSE + '\nattribute vec3 aU; varying vec3 vUnder; varying float vThin;').replace('#include <beginnormal_vertex>', 'vec3 objectNormal = vec3(normal), bP = vec3(position); birdPose(bP, objectNormal);').replace('#include <begin_vertex>', 'vec3 transformed = bP;')
       .replace('#include <color_vertex>', '#include <color_vertex>\n float own = 1. + (iC.w - .5) * .16; vColor *= own; vUnder = aU * own; vThin = (aB.x > 1.5 && aB.x < 2.5) ? smoothstep(-.02, .06, abs(position.x) - uSh.x) : 0.;');
     s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec3 vUnder; varying float vThin; uniform vec3 uSunDirB, uSunColB;').replace('#include <color_fragment>', 'diffuseColor.rgb *= gl_FrontFacing ? vColor : vUnder;')
-      .replace('#include <opaque_fragment>', `{ vec3 lv = normalize((viewMatrix * vec4(uSunDirB, 0.)).xyz); float th = max(0., -dot(normal, lv)); outgoingLight += diffuseColor.rgb * mix(vec3(1.), diffuseColor.rgb, .4) * uSunColB * th * .13 * vThin; }\n#include <opaque_fragment>`); // light through the vanes
+      .replace('#include <opaque_fragment>', `{ vec3 lv = normalize((viewMatrix * vec4(uSunDirB, 0.)).xyz); float th = max(0., -dot(normal, lv)); outgoingLight += diffuseColor.rgb * mix(vec3(1.), diffuseColor.rgb, .4) * uSunColB * (th * .13 * vThin + .022 * (1. - .6 * dot(normal, lv))); }\n#include <opaque_fragment>`); // light through the vanes
   };
   m.customProgramCacheKey = () => 'bird1';
   const dm = new THREE.MeshDepthMaterial({ depthPacking: THREE.RGBADepthPacking, side: THREE.DoubleSide }); dm.onBeforeCompile = s => { Object.assign(s.uniforms, u); s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\n' + POSE).replace('#include <begin_vertex>', 'vec3 transformed = vec3(position), bN = vec3(0., 1., 0.); birdPose(transformed, bN);'); }; dm.customProgramCacheKey = () => 'birdDepth1';
@@ -270,26 +270,26 @@ function makeMaterials(S, map) {
 
 // ------------------------------------------------------------------ pools ------------------------------------------------------------------
 // one set of draw calls per species for the whole coast. Every bird is culled and given its level of detail by its size in pixels.
-const CAP = [[40, 110, 260], [72, 170, 300], [96, 240, 420]], NEEDS = [[110, 22], [64, 15], [46, 12]];
+const CAP = [[16, 90, 260], [30, 150, 300], [44, 240, 420]], NEEDS = [[110, 22], [70, 15], [52, 12]];
 const _m = new THREE.Matrix4(), _q = new THREE.Quaternion(), _e = new THREE.Euler(0, 0, 0, 'YXZ'), _p = V(), _s = V(), _v = V(), frustum = new THREE.Frustum(), _pv = new THREE.Matrix4(), _sph = new THREE.Sphere(), camPos = V();
 let camera = null, root = null, fresh = false, prepare = null;
 const bird = (o = {}) => ({ x: 0, y: 0, z: 0, h: 0, pi: 0, ro: 0, sc: 1, ph: 0, amp: 0, tuck: 0, dih: .05, legs: 0, up: 0, down: 0, fold: 0, walk: 0, stride: 0, yaw: 0, id: .5, hide: false, ...o });
 class Pool {
-  constructor(name) { this.name = name; this.S = SPECIES[name]; this.meshes = null; this.job = null; this.near = 0; }
+  constructor(name) { this.name = name; this.S = SPECIES[name]; this.meshes = null; this.job = null; this.strict = 1; }
   *build() {
     const geo = []; for (let l = 0; l < 3; l++) { geo.push(yield* buildGeometry(this.S, l)); yield; } const map = yield* buildAtlas(this.S), { m, dm } = makeMaterials(this.S, map); this.group = new THREE.Group();
     this.meshes = geo.map((g, l) => { const cap = CAP[quality.level][l], k = new THREE.InstancedMesh(g, m, cap); k.customDepthMaterial = dm; k.frustumCulled = false; k.castShadow = k.receiveShadow = true; k.count = 0; k.visible = false; k.instanceMatrix.setUsage(THREE.DynamicDrawUsage); k.at = ['iA', 'iB', 'iC'].map(n => { const a = new THREE.InstancedBufferAttribute(new Float32Array(cap * 4), 4); a.setUsage(THREE.DynamicDrawUsage); g.setAttribute(n, a); return a.array; }); this.group.add(k); return k; }); root.add(this.group);
   }
   ready() { if (this.meshes) return true; this.want = true; return false; }
-  begin() { const o = this.group.position; o.set(Math.round(camPos.x), 0, Math.round(camPos.z)); for (const k of this.meshes) k.count = 0; this.near = 0; }
+  begin() { const o = this.group.position; o.set(Math.round(camPos.x), 0, Math.round(camPos.z)); for (const k of this.meshes) k.count = 0; }
   draw(b, shade = 3) {
     if (b.hide || !this.meshes) return; if (!fresh) prepare(); const dx = b.x - camPos.x, dy = b.y - camPos.y, dz = b.z - camPos.z, d = Math.sqrt(dx * dx + dy * dy + dz * dz), px = this.S.span * b.sc / (d * U.uPixel.value + 1e-6); b.px = px; if (px < .35) return;
     _sph.center.set(b.x, b.y, b.z); _sph.radius = this.S.span + shade; if (!frustum.intersectsSphere(_sph)) return;
-    const T = NEEDS[quality.level]; let l = px > T[0] ? 0 : px > T[1] ? 1 : 2; while (l < 2 && this.meshes[l].count >= CAP[quality.level][l]) l++; const k = this.meshes[l], i = k.count; if (i >= CAP[quality.level][l]) return; k.count++;
+    const T = NEEDS[quality.level]; let l = px > T[0] * this.strict ? 0 : px > T[1] ? 1 : 2; while (l < 2 && this.meshes[l].count >= CAP[quality.level][l]) l++; const k = this.meshes[l], i = k.count; if (i >= CAP[quality.level][l]) return; k.count++;
     const s = b.sc * (px < 6 ? Math.min(1.5, Math.sqrt(6 / px)) : 1), o = this.group.position; _e.set(-b.pi, b.h, b.ro); _q.setFromEuler(_e); _m.compose(_p.set(b.x - o.x, b.y, b.z - o.z), _q, _s.set(s, s, s)); _m.toArray(k.instanceMatrix.array, i * 16);
     const j = i * 4, [A, B, C] = k.at; A[j] = b.ph; A[j + 1] = b.amp; A[j + 2] = b.tuck; A[j + 3] = b.dih; B[j] = b.legs; B[j + 1] = b.up; B[j + 2] = b.down; B[j + 3] = b.fold; C[j] = b.walk; C[j + 1] = b.stride; C[j + 2] = b.yaw; C[j + 3] = b.id;
   }
-  end() { for (const k of this.meshes) { const n = k.count; k.visible = n > 0; if (!n) continue; for (const a of [k.instanceMatrix, k.geometry.attributes.iA, k.geometry.attributes.iB, k.geometry.attributes.iC]) { a.clearUpdateRanges(); a.addUpdateRange(0, n * a.itemSize); a.needsUpdate = true; } } }
+  end() { const full = this.meshes[0].count >= CAP[quality.level][0]; this.strict = clamp(this.strict * (full ? 1.04 : .995), 1, 4); for (const k of this.meshes) { const n = k.count; k.visible = n > 0; if (!n) continue; for (const a of [k.instanceMatrix, k.geometry.attributes.iA, k.geometry.attributes.iB, k.geometry.attributes.iC]) { a.clearUpdateRanges(); a.addUpdateRange(0, n * a.itemSize); a.needsUpdate = true; } } }
 }
 // where the parts of a posed bird are, for framing and focus
 const LP = Array.from({ length: 6 }, () => V());
@@ -333,19 +333,21 @@ export async function create(ctx) {
   // ================= Cape gannets =================
   // a tall, thin, white spout where the bird went in
   function plunge(x, z, vol) {
-    const n = [7, 12, 18][quality.level]; for (let i = 0; i < n; i++) { const k = Math.random(), a = Math.random() * TAU, v = Math.sqrt(19.6 * 2.9) * (.25 + .8 * k), o = .35 + (1 - k) * .75; fx.drop(x + Math.cos(a) * .12, 0, z + Math.sin(a) * .12, Math.cos(a) * o, v, Math.sin(a) * o, .55 + v * .13, .10 + .10 * (1 - k), .30 + .30 * (1 - k), .8, 9.8, Math.random() * .09); }
-    for (let i = 0; i < 3; i++) fx.drop(x, .15, z, (Math.random() - .5) * .8, 1.6 + i, (Math.random() - .5) * .8, 1.5, .35, 1.3, .2, 1.6, .15); fx.mark('foam', x, z, .55, .55, 7, { grow: 1.6, opacity: .8 });
+    const n = [12, 22, 34][quality.level], hi = 2.1 + 1.2 * Math.random(), lx = (Math.random() - .5) * .5, lz = (Math.random() - .5) * .5; for (let i = 0; i < n; i++) { const k = i / n, v = Math.sqrt(19.6 * hi) * (.10 + .90 * k * (.9 + .2 * Math.random())), a = Math.random() * TAU, o = .14 + .30 * (1 - k); fx.drop(x + Math.cos(a) * .1, 0, z + Math.sin(a) * .1, Math.cos(a) * o + lx * k, v, Math.sin(a) * o + lz * k, .34 + v * .19, .30 - .12 * k, .66 - .26 * k, .40, 9.8, Math.random() * .07); }
+    for (let i = 0; i < 7; i++) { const a = Math.random() * TAU; fx.drop(x, .05, z, Math.cos(a) * 1.7, 1.5 + Math.random() * 1.3, Math.sin(a) * 1.7, .6, .12, .4, .5, 9.8); } for (let i = 0; i < 3; i++) fx.drop(x, .3, z, 0, 1.2 + i * .9, 0, 1.6, .3, 1.1, .16, 1.6, .2); fx.mark('foam', x, z, .42, .42, 8, { grow: 2.4, opacity: .42 });
   }
   function gannets(place, n, host = null) {
     const it = flock('cape_gannet', place.x, place.z, { y: 14, n: Math.round(n * Qn), reach: 3600, home: { ...place }, host, wave: 6, waveOn: 0, last: 0, snd: 0,
-      start(t) { for (let i = 0; i < it.n; i++) { const a = r() * TAU, R = 14 + 56 * Math.pow(r(), .8), dir = r() < .82 ? 1 : -1; it.birds.push(bird({ id: r(), R, H: 13 + r() * 17, dir, st: r() < .12 ? 4 : 0, tm: 2 + r() * 8, x: it.home.x + Math.sin(a) * R, z: it.home.z + Math.cos(a) * R, y: 13 + r() * 17, h: a + dir * PI / 2, v: 14, ph: r() * 9, rate: .93 + r() * .14, sc: .96 + r() * .08, down: .5, nx: 0 })); } },
+      start(t) { for (let i = 0; i < it.n; i++) { const a = r() * TAU, R = 9 + 46 * Math.pow(r(), .9), dir = r() < .82 ? 1 : -1; it.birds.push(bird({ id: r(), R, H: 13 + r() * 17, dir, st: r() < .12 ? 4 : 0, tm: 2 + r() * 8, x: it.home.x + Math.sin(a) * R, z: it.home.z + Math.cos(a) * R, y: 13 + r() * 17, h: a + dir * PI / 2, v: 14, ph: r() * 9, rate: .93 + r() * .14, sc: .96 + r() * .08, down: .5, nx: 0 })); } it.birds.forEach((b, i) => { if (i % 9 === 4) { b.scout = 1; b.st = 0; b.dir = i & 1 ? 1 : -1; b.R = 26 + 30 * r(); } }); it.gate(true); },
+      gate(jump) { const o = it.leg = flight.outward ? 1 : 0, q = flight.nearest(it.home.x, it.home.z, o ? 0 : flight.TURN, o ? flight.TURN : flight.LEN), p = flight.path(q.s, V()), k = Math.min(.45, 105 / Math.max(q.d, 1)); it.lane = { x: lerp(p.x, it.home.x, k), y: Math.max(28, p.y - 52), z: lerp(p.z, it.home.z, k) }; if (jump) for (const b of it.birds) if (b.scout) { const a = r() * TAU; b.x = it.lane.x + Math.sin(a) * b.R * 1.5; b.z = it.lane.z + Math.cos(a) * b.R * 1.5; b.y = it.lane.y; b.h = a; } },
       run(dt, t) {
         const hx = it.host ? it.host.center.x : it.home.x, hz = it.host ? it.host.center.z : it.home.z; it.cx = damp(it.cx ?? hx, hx, .12, dt); it.cz = damp(it.cz ?? hz, hz, .12, dt);
-        const S = SPECIES.cape_gannet; it.wave -= dt; it.waveOn -= dt; let diving = 0; const feast = it.host?.special && it.waveOn < -6; if (it.wave < 0 || feast) { it.wave = 19 + 9 * Math.random(); it.waveOn = 5.5; for (const b of it.birds) if (b.st === 0) b.nx = Math.random() < .62 ? .1 + 4.6 * Math.random() : 0; }
+        const S = SPECIES.cape_gannet, near0 = camD(it.cx, it.cz); it.wave -= dt; it.waveOn -= dt; let diving = 0; const feast = it.host?.special && it.waveOn < -6; if (it.wave < 0 || feast) { it.wave = 19 + 9 * Math.random(); it.waveOn = 5.5; for (const b of it.birds) if (b.st === 0) b.nx = Math.random() < .62 ? .1 + 4.6 * Math.random() : 0; }
         it.last -= dt; if (it.last < 0) { it.last = .5 + 1.3 * Math.random(); const b = it.birds[Math.random() * it.birds.length | 0]; if (b.st === 0 && !b.nx) b.nx = .05; }
-        it.snd -= dt; const near = camD(it.cx, it.cz);
+        if (it.leg !== (flight.outward ? 1 : 0)) it.gate(near0 > 1800); it.snd -= dt; const near = camD(it.cx, it.cz);
         for (const b of it.birds) {
           b.tm -= dt; b.star = b.st === 2 ? .25 : 0;
+          if (b.scout) { const L = it.lane; soar(b, S, dt, t, L.x, L.y + (b.id - .5) * 26, L.z, b.R, 14.5, { turn: .6, hv: 10, climb: 3.2, wander: 1.5, flap: .8 }); b.tuck = damp(b.tuck, .08, 4, dt); b.down = damp(b.down, .3, 2, dt); b.yaw = (noise2(t * .35, b.id * 60) - .5) * .9; continue; } // a few come out to look at the aeroplane
           if (b.st === 0) { soar(b, S, dt, t, it.cx, b.H, it.cz, b.R, 14.5, { turn: .75, hv: 7, climb: 3.2, wander: 1.1 }); b.tuck = damp(b.tuck, .10, 4, dt); b.fold = damp(b.fold, 0, 8, dt); b.up = damp(b.up, 0, 4, dt); b.legs = 0; b.down = damp(b.down, .55, 2, dt); if (b.nx > 0 && (b.nx -= dt) <= 0) { b.nx = 0; if (b.y > 9) { b.st = 1; b.tm = .42 + .12 * Math.random(); b.spin = (Math.random() < .5 ? -1 : 1) * (.7 + .9 * Math.random()); b.om = 0; } } }
           else if (b.st === 1) { // folds over on one wing
             const k = 1 - clamp(b.tm / .5); b.v = damp(b.v, 5.5, 2.6, dt); b.vy = damp(b.vy, -7, 3, dt); b.ro = damp(b.ro, b.spin, 7, dt); b.h += b.spin * -1.2 * dt; b.tuck = lerp(b.tuck, .5, k * .3); b.amp = damp(b.amp, .05, 8, dt); b.pi = damp(b.pi, -1.05, 5, dt); b.down = damp(b.down, 0, 6, dt); move(b, dt); if (b.tm <= 0) { b.st = 2; } diving++; }
@@ -353,7 +355,7 @@ export async function create(ctx) {
             if (b.y < .1) { b.st = 3; b.tm = 2.4 + 3.5 * Math.random(); b.hide = true; plunge(b.x, b.z); if (it.snd < 0 && near < 1500) { it.snd = .22 + .25 * Math.random(); say('splash', sp.set(b.x, 1, b.z), .35 + .25 * Math.random()); } } }
           else if (b.st === 3) { if (b.tm <= 0) { b.st = 4; b.tm = 3 + 7 * Math.random(); b.hide = false; Object.assign(b, { y: .0, pi: 0, ro: 0, tuck: 0, fold: 1, up: 1, down: 0, amp: 0, v: .3, vy: 0, dih: .05 }); fx.mark('ring', b.x, b.z, .5, .5, 2.4, { grow: 1.6, opacity: .4 }); } }
           else if (b.st === 4) { b.y = .035 + .06 * Math.sin(t * 1.3 + b.id * 40); b.pi = .05 * Math.sin(t * 1.1 + b.id * 20); b.yaw = (noise2(t * .5, b.id * 60) - .5) * 1.6; b.fold = 1; b.up = 1; b.down = 0; if (b.tm <= 0) { b.st = 5; b.tm = 3.2; b.t0 = 0; b.h = Math.atan2(-wind().x, -wind().y) + (Math.random() - .5) * .6; b.v = 1; } }
-          else { b.t0 += dt; const k = clamp(b.t0 / 2.6); b.fold = damp(b.fold, 0, 7, dt); b.up = damp(b.up, .2, 2, dt); b.yaw = damp(b.yaw, 0, 4, dt); b.v = damp(b.v, 13, .75, dt); b.vy = k > .55 ? 1.8 : .12; b.y = Math.max(b.y, .12); b.amp = damp(b.amp, .85, 5, dt); b.ph += dt * TAU * 4.6; b.pi = .22; move(b, dt); b.kick = (b.kick || 0) - dt; if (k < .6 && b.kick < 0) { b.kick = .2; fx.drop(b.x, 0, b.z, 0, 1.4, 0, .5, .12, .4, .6); fx.mark('ring', b.x, b.z, .22, .22, 1.8, { grow: 1.6, opacity: .45 }); } if (b.tm <= 0) b.st = 0; }
+          else { b.t0 += dt; const k = clamp(b.t0 / 2.6); b.fold = damp(b.fold, 0, 7, dt); b.up = damp(b.up, .2, 2, dt); b.yaw = damp(b.yaw, 0, 4, dt); b.v = damp(b.v, 13, .75, dt); b.vy = k > .55 ? 1.8 : .12; b.y = Math.max(b.y, .12); b.amp = damp(b.amp, .85, 5, dt); b.ph += dt * TAU * 4.6; b.pi = .22; move(b, dt); b.kick = (b.kick || 0) - dt; if (k < .6 && b.kick < 0) { b.kick = .19; for (let i = 0; i < 3; i++) fx.drop(b.x + (Math.random() - .5) * .3, 0, b.z + (Math.random() - .5) * .3, (Math.random() - .5), 1.2 + Math.random(), (Math.random() - .5), .5, .10, .32, .55); fx.mark('foam', b.x, b.z, .2, .2, 2.2, { grow: 1.8, opacity: .4 }); } if (b.tm <= 0) b.st = 0; }
         }
         it.special = it.waveOn > -.5 && diving >= Math.min(3, it.n * .1); it.center.set(it.cx, 9, it.cz); if (near < 1200) voice(it, 'gull', it.cx, 15, it.cz, .25, 5);
       } }); return it;
@@ -367,14 +369,21 @@ export async function create(ctx) {
     for (let k = 0; k < 40; k++) for (let i = 1; i < K.length - 1; i++) { K[i][0] += ((K[i - 1][0] + K[i + 1][0]) / 2 - K[i][0]) * .6; K[i][1] += ((K[i - 1][1] + K[i + 1][1]) / 2 - K[i][1]) * .6; }
     const out = [[K[0][0], K[0][1], 0]]; for (let i = 1; i < K.length; i++) { const a = out[out.length - 1], l = Math.hypot(K[i][0] - a[0], K[i][1] - a[1]); if (l > 2) out.push([K[i][0], K[i][1], a[2] + l]); } return out;
   }
+  // keep the part of the line still ahead of the birds well outside the rocks (the shore is only known near the aeroplane)
+  function seaward(K, from) {
+    let i0 = 1; while (i0 < K.length - 2 && K[i0][2] < from) i0++; let moved = false; const push = new Float32Array(K.length);
+    for (let i = i0; i < K.length - 1; i++) { const a = K[i - 1], b = K[i + 1], l = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1, nx = -(b[1] - a[1]) / l * K.side, nz = (b[0] - a[0]) / l * K.side; let p = 0; while (p < 1600 && terrain.shoreAt(K[i][0] + nx * p, K[i][1] + nz * p) > -130) p += 40; if (p) moved = true; push[i] = p; K[i][3] = nx; K[i][4] = nz; }
+    if (!moved) return; for (let k = 0; k < 14; k++) { for (let i = i0; i < K.length - 1; i++) push[i] = Math.max(push[i], (push[i - 1] + push[i + 1]) / 2 - .5); } for (let k = 0; k < 6; k++) for (let i = i0 + 1; i < K.length - 1; i++) push[i] = (push[i - 1] + push[i] * 2 + push[i + 1]) / 4;
+    for (let i = i0; i < K.length - 1; i++) { K[i][0] += K[i][3] * push[i]; K[i][1] += K[i][4] * push[i]; } for (let k = 0; k < 10; k++) for (let i = i0 + 1; i < K.length - 1; i++) for (const c of [0, 1]) K[i][c] = (K[i - 1][c] + K[i][c] * 2 + K[i + 1][c]) / 4; for (let i = i0; i < K.length; i++) K[i][2] = K[i - 1][2] + Math.hypot(K[i][0] - K[i - 1][0], K[i][1] - K[i - 1][1]);
+  }
   const lk = [0, 0, 0]; let ki = 0;
   function onLine(K, s) { while (ki > 0 && K[ki][2] > s) ki--; while (ki < K.length - 2 && K[ki + 1][2] < s) ki++; const a = K[ki], b = K[ki + 1], t = (s - a[2]) / (b[2] - a[2]); lk[0] = lerp(a[0], b[0], t); lk[1] = lerp(a[1], b[1], t); lk[2] = Math.atan2(b[0] - a[0], b[1] - a[1]); return lk; }
-  function cormorants(sKm, n, off = 430) {
+  function cormorants(sKm, n, off = 310) {
     const p0 = coastLine(sKm * 1000, 1, 100, off), m = p0[Math.min(p0.length - 1, 30)];
     const it = flock('cape_cormorant', m[0], m[1], { y: 2, n: Math.round(n * Math.max(.6, Qn)), reach: 3400, hs: sKm * 1000, awake: -9,
       start() { for (let i = 0, d = 0; i < it.n; i++) { d += (1.25 + .9 * r()) * (r() < .035 ? 7 : 1); it.birds.push(bird({ id: r(), d, jl: (r() - .5) * 1.1, jy: (r() - .5) * .5, ph: r() * 9, rate: .95 + .1 * r(), sc: .95 + .1 * r(), amp: .5 })); } it.long = it.birds[it.n - 1].d; },
       run(dt, t) {
-        if (t - it.awake > 20 || !it.K) { it.dir = flight.outward ? 1 : -1; it.K = coastLine(it.hs, it.dir, 7000, off); it.s = 900 + it.long * .5; it.seed = r() * 50; } it.awake = t; it.s += 16.2 * dt; if (it.s > it.K[it.K.length - 1][2] - 60) it.s = 900 + it.long;
+        if (t - it.awake > 20 || !it.K) { it.dir = flight.outward ? 1 : -1; it.K = coastLine(it.hs, it.dir, 7000, off); it.K.side = it.dir; seaward(it.K, 0); it.fix = 1; const o = it.dir > 0, q = flight.nearest(m[0], m[1], o ? 0 : flight.TURN, o ? flight.TURN : flight.LEN); it.s = clamp(900 + flight.s - q.s + 1300, 60 + it.long, it.K[it.K.length - 1][2] - 2500); it.seed = r() * 50; } it.awake = t; it.s += 16.2 * dt; if ((it.fix -= dt) < 0) { it.fix = 1.5; seaward(it.K, it.s + 90); } if (it.s > it.K[it.K.length - 1][2] - 60) it.s = 60 + it.long;
         const S = SPECIES.cape_cormorant, sd = it.seed; ki = 1e9; ki = it.K.length - 2; let mx = 0, mz = 0;
         for (const b of it.birds) {
           const s = Math.max(1, it.s - b.d), q = onLine(it.K, s), h0 = q[2], lat = (noise2(b.d * .012 + sd, t * .06) - .5) * 26 + (noise2(b.d * .07 + sd, 5 + t * .11) - .5) * 5 + b.jl, cx = Math.cos(h0), cz = -Math.sin(h0), x = q[0] + cx * lat, z = q[1] + cz * lat;
@@ -427,19 +436,19 @@ export async function create(ctx) {
     const loop = (tau, out) => { // out and round over the water and back to the same place, starting and ending at a run
       const a = tau < 3 ? tau * tau / 6 : tau > T - 3 ? T - 3 - (T - tau) * (T - tau) / 6 : tau - 1.5, u = clamp(a / (T - 3)), th = u * TAU, x = Math.sin(th) * lb, z = (1 - Math.cos(th)) * la; out[0] = x * ct + z * st; out[1] = z * ct - x * st; out[2] = u; return out; }, L = [0, 0, 0];
     const it = flock('greater_flamingo', place.x, place.z, { y: 1, n: Math.round(n * Qn), reach: 3800, shade: 9, lift: -1, next: 5,
-      start() { const m = 5; const hubs = Array.from({ length: m }, () => [(r() + r() - 1) * rx, (r() + r() - 1) * rz, 5 + r() * 9]); let tries = 0; for (let i = 0; i < it.n && tries < 6000; tries++) { const q = hubs[r() * m | 0], a = r() * TAU, k = Math.sqrt(r()) * q[2] * 1.5, X = q[0] + Math.cos(a) * k * 1.5, Z = q[1] + Math.sin(a) * k, x = X * ct + Z * st, z = Z * ct - X * st; if (terrain.shoreAt(place.x + x, place.z + z) > -8 || it.birds.some(b => (b.ox - x) ** 2 + (b.oz - z) ** 2 < .75)) continue; it.birds.push(bird({ id: r(), ox: x, oz: z, wait: smooth(-rx * 1.3, rx * 1.3, X) * 3.2 + r() * 1.1, jy: r() * 9, jl: (r() - .5) * 8, h: r() * TAU, ph: r() * 9, rate: .94 + .12 * r(), legs: 1, fold: 1, sc: .9 + .17 * r(), tm: r() * 6, mode: r() < .7 ? 0 : 1, wade: .12 + .1 * r(), depth: 0 })); i++; } },
+      start() { const m = 5; const hubs = Array.from({ length: m }, () => [(r() + r() - 1) * rx, (r() + r() - 1) * rz, 5 + r() * 9]); let tries = 0; for (let i = 0; i < it.n && tries < 6000; tries++) { const q = hubs[r() * m | 0], a = r() * TAU, k = Math.sqrt(r()) * q[2] * 1.5, X = q[0] + Math.cos(a) * k * 1.5, Z = q[1] + Math.sin(a) * k, x = X * ct + Z * st, z = Z * ct - X * st; if (terrain.shoreAt(place.x + x, place.z + z) > -8 || it.birds.some(b => (b.ox - x) ** 2 + (b.oz - z) ** 2 < .75)) continue; it.birds.push(bird({ id: r(), ox: x, oz: z, wait: smooth(-rx * 1.3, rx * 1.3, X) * 3.2 + r() * 1.1, jy: r() * 9, jl: (r() - .5) * 8, h: r() * TAU, ph: r() * 9, rate: .94 + .12 * r(), legs: 1, fold: 1, sc: .9 + .17 * r(), tm: r() * 6, mode: r() < .7 ? 0 : 1, wade: .12 + .1 * r(), g: ground(place.x + x, place.z + z) })); i++; } },
       run(dt, t) {
-        const near = camD(place.x, place.z); it.next -= dt; if (it.lift < 0 && it.next < 0 && near < (o.near ?? 1300)) { it.lift = 0; say('flamingo', sp.set(place.x, 2, place.z), 1); } let up = 0; if (it.lift >= 0) { it.lift += dt; if (it.lift > T + 6) { it.lift = -1; it.next = 15 + 9 * Math.random(); } }
+        const near = camD(place.x, place.z); it.next -= dt; if (it.lift < 0 && (it.feet = (it.feet || 0) - dt) < 0) { it.feet = 2; it.base = ground(place.x, place.z); for (const b of it.birds) b.g = ground(place.x + b.ox, place.z + b.oz); } if (it.lift < 0 && it.next < 0 && near < (o.near ?? 850)) { it.lift = 0; say('flamingo', sp.set(place.x, 2, place.z), 1); } let up = 0; if (it.lift >= 0) { it.lift += dt; if (it.lift > T + 6) { it.lift = -1; it.next = 15 + 9 * Math.random(); } }
         for (const b of it.birds) {
           const tau = it.lift - b.wait * (1), fly = it.lift >= 0 && tau > 0 && tau < T;
-          if (fly) { up++; loop(tau, L); const k = smooth(0, .16, L[2]) * smooth(1, .84, L[2]), x = place.x + b.ox * (1 - .42 * k) + L[0] + b.jl * k, z = place.z + b.oz * (1 - .3 * k) + L[1], alt = (13 + b.jy) * smooth(.02, .22, L[2]) * smooth(.985, .78, L[2]) + (noise2(t * .3, b.id * 50) - .5) * 1.6 * k, y = alt + leg - b.wade * (1 - smooth(0, .03, L[2])), vx = (x - b.x) / dt, vz = (z - b.z) / dt, v = Math.hypot(vx, vz), h = Math.atan2(vx, vz); if (dt > 0 && v > .3) { const om = clamp(angleDelta(b.h, h) / dt, -2, 2); b.h += angleDelta(b.h, h) * Math.min(1, dt * 5); b.ro = damp(b.ro, clamp(bankFor(v, om * .8), -.6, .6), 3, dt); }
+          if (fly) { up++; loop(tau, L); const k = smooth(0, .16, L[2]) * smooth(1, .84, L[2]), x = place.x + b.ox * (1 - .42 * k) + L[0] + b.jl * k, z = place.z + b.oz * (1 - .3 * k) + L[1], alt = (13 + b.jy) * smooth(.02, .22, L[2]) * smooth(.985, .78, L[2]) + (noise2(t * .3, b.id * 50) - .5) * 1.6 * k, y = b.g + alt + leg - b.wade * (1 - smooth(0, .03, L[2])), vx = (x - b.x) / dt, vz = (z - b.z) / dt, v = Math.hypot(vx, vz), h = Math.atan2(vx, vz); if (dt > 0 && v > .3) { const om = clamp(angleDelta(b.h, h) / dt, -2, 2); b.h += angleDelta(b.h, h) * Math.min(1, dt * 5); b.ro = damp(b.ro, clamp(bankFor(v, om * .8), -.6, .6), 3, dt); }
             b.pi = damp(b.pi, clamp((y - b.y) / Math.max(dt, .001) / 13, -.25, .4), 3, dt); b.x = x; b.z = z; b.y = y; const run = alt < .35 && tau < 6, land = tau > T - 5.5; b.fold = damp(b.fold, 0, 8, dt); b.amp = damp(b.amp, run ? .72 : land ? .5 : .40, 5, dt); b.ph += dt * TAU * S.hz * b.rate; b.legs = damp(b.legs, run || land && alt < 6 ? 1 : 0, run ? 6 : 2.4, dt); b.up = damp(b.up, land ? .25 : 0, 3, dt); b.down = damp(b.down, 0, 7, dt); b.yaw = damp(b.yaw, 0, 5, dt); b.stride = run ? 1.1 : damp(b.stride, 0, 5, dt); b.walk += dt * 14; b.dih = .03;
-            if ((run || land && alt < .3) && near < 1500 && (b.kick = (b.kick || 0) - dt) < 0) { b.kick = .26; fx.drop(b.x, 0, b.z, 0, 1.3, 0, .5, .12, .45, .5); if (b.id > .6) fx.mark('ring', b.x, b.z, .3, .3, 2, { grow: 1.5, opacity: .35 }); } }
+            if ((run || land && alt < .3) && near < 1500 && (b.kick = (b.kick || 0) - dt) < 0) { b.kick = .26; for (let i = 0; i < 2; i++) fx.drop(b.x + (Math.random() - .5) * .3, b.g, b.z + (Math.random() - .5) * .3, Math.random() - .5, 1 + Math.random(), Math.random() - .5, .45, .08, .26, .4); if (b.id > .6 && b.g < .1) fx.mark('ring', b.x, b.z, .3, .3, 2, { grow: 1.5, opacity: .35 }); } }
           else { // wading, heads down, sweeping from side to side; a few stand and look
-            b.tm -= dt; if (b.tm < 0) { b.tm = 4 + 9 * Math.random(); b.mode = Math.random() < .68 ? 0 : 1; b.th = b.h + (Math.random() - .5) * 1.6; } const alarm = it.lift >= 0 && tau <= 0 || it.next < 1.6 && near < 1300 && it.lift < 0; const feed = b.mode === 0 && !alarm ? 1 : 0; if (it.lift >= 0 && tau >= T || !b.on) { b.x = place.x + b.ox; b.z = place.z + b.oz; b.on = 1; }
-            const v = feed ? .10 : 0; b.ox += Math.sin(b.h) * v * dt * (b.back || 1); b.oz += Math.cos(b.h) * v * dt * (b.back || 1); b.x = place.x + b.ox; b.z = place.z + b.oz; b.h += clamp(angleDelta(b.h, b.th ?? b.h), -1, 1) * dt * .35; b.walk += dt * (feed ? 1.5 : 0); b.stride = damp(b.stride, feed ? .30 : 0, 3, dt); b.down = damp(b.down, feed, 2.2, dt); b.up = damp(b.up, 1, 3, dt); b.yaw = damp(b.yaw, feed ? Math.sin(t * 1.5 + b.id * 60) * .5 : (noise2(t * .3, b.id * 90) - .5) * 1.6, 3, dt); b.fold = damp(b.fold, 1, 3.5, dt); b.legs = damp(b.legs, 1, 6, dt); b.amp = damp(b.amp, 0, 5, dt); b.ro = damp(b.ro, 0, 5, dt); b.pi = damp(b.pi, 0, 5, dt); b.y = leg - b.wade; }
+            b.tm -= dt; if (b.tm < 0) { b.tm = 4 + 9 * Math.random(); b.mode = Math.random() < .68 ? 0 : 1; b.th = b.h + (Math.random() - .5) * 1.6; } const alarm = it.lift >= 0 && tau <= 0 || it.next < 1.6 && near < 850 && it.lift < 0; const feed = b.mode === 0 && !alarm ? 1 : 0; if (it.lift >= 0 && tau >= T || !b.on) { b.x = place.x + b.ox; b.z = place.z + b.oz; b.on = 1; }
+            const v = feed ? .10 : 0; b.ox += Math.sin(b.h) * v * dt * (b.back || 1); b.oz += Math.cos(b.h) * v * dt * (b.back || 1); b.x = place.x + b.ox; b.z = place.z + b.oz; b.h += clamp(angleDelta(b.h, b.th ?? b.h), -1, 1) * dt * .35; b.walk += dt * (feed ? 1.5 : 0); b.stride = damp(b.stride, feed ? .30 : 0, 3, dt); b.down = damp(b.down, feed, 2.2, dt); b.up = damp(b.up, 1, 3, dt); b.yaw = damp(b.yaw, feed ? Math.sin(t * 1.5 + b.id * 60) * .5 : (noise2(t * .3, b.id * 90) - .5) * 1.6, 3, dt); b.fold = damp(b.fold, 1, 3.5, dt); b.legs = damp(b.legs, 1, 6, dt); b.amp = damp(b.amp, 0, 5, dt); b.ro = damp(b.ro, 0, 5, dt); b.pi = damp(b.pi, 0, 5, dt); b.y = b.g + leg - b.wade; }
         }
-        it.special = it.lift > .6 && it.lift < 13; if (up > it.n * .6) middle(it); else it.center.set(place.x, 1.2, place.z); if (near < 1400) voice(it, 'flamingo', it.center.x, 2, it.center.z, up ? .7 : .35, up ? 3.5 : 8);
+        it.special = it.lift > .6 && it.lift < 13; if (up > it.n * .6) middle(it); else it.center.set(place.x, 1.2 + (it.base || 0), place.z); if (near < 1400) voice(it, 'flamingo', it.center.x, 2, it.center.z, up ? .7 : .35, up ? 3.5 : 8);
       } }); return it;
   }
 
@@ -471,9 +480,9 @@ export async function create(ctx) {
     if ((scan -= dt) < 0) { scan = 1; for (const o of ctx.items) if (o.id === 'fishing_boat' && !boats.has(o)) boats.set(o, { o, birds: null, last: V().copy(o.center), v: V(), quiet: 1 }); }
     for (const g of boats.values()) {
       const c = g.o.center, d = camD(c.x, c.z); if (d > 2400) { g.last.copy(c); continue; } if (dt > 0) { g.v.x = damp(g.v.x, clamp((c.x - g.last.x) / dt, -15, 15), 1, dt); g.v.z = damp(g.v.z, clamp((c.z - g.last.z) / dt, -15, 15), 1, dt); g.last.copy(c); } const sp0 = Math.hypot(g.v.x, g.v.z), hx = sp0 > .4 ? g.v.x / sp0 : Math.sin(g.o.group?.rotation.y || 0), hz = sp0 > .4 ? g.v.z / sp0 : Math.cos(g.o.group?.rotation.y || 0);
-      g.birds ??= Array.from({ length: Math.round((14 + 16 * r()) * Math.max(.6, Qn)) }, () => bird({ id: r(), ph: r() * 9, rate: .95 + .2 * r(), sc: .93 + .13 * r(), dir: r() < .5 ? 1 : -1, v: 11, R: 5 + 17 * r(), H: 2 + 11 * r() * r() + 1, back: 8 + 26 * r(), x: c.x + (r() - .5) * 40, z: c.z + (r() - .5) * 40, y: 6 }));
+      g.birds ??= Array.from({ length: Math.round((14 + 16 * r()) * Math.max(.6, Qn)) }, (_, i) => bird({ id: r(), k: i, ph: r() * 9, rate: .95 + .2 * r(), sc: .93 + .13 * r(), dir: r() < .5 ? 1 : -1, v: 11, R: 5 + 17 * r(), H: 2 + 11 * r() * r() + 1, back: 8 + 26 * r(), x: c.x + (r() - .5) * 40, z: c.z + (r() - .5) * 40, y: 6 }));
       if ((g.quiet -= dt) < 0 && d < 1000) { g.quiet = 2.5 + 4 * Math.random(); say('gull', sp.set(c.x, 6, c.z), .55); }
-      for (const b of g.birds) { soar(b, gullS, dt, t, c.x - hx * b.back, b.H, c.z - hz * b.back, b.R, 10, { wander: 1.6, turn: 1.5, hv: 5, climb: 3.5, amp: .58, wx: g.v.x * .8, wz: g.v.z * .8 }); P.draw(b); }
+      for (const b of g.birds) { soar(b, gullS, dt, t, c.x - hx * b.back, b.H, c.z - hz * b.back, b.R, 10, { wander: 1.6, turn: 1.5, hv: 5, climb: 3.5, amp: .58, wx: g.v.x * .8, wz: g.v.z * .8 }); if (b.k < (sp0 > .6 ? 99 : 5)) P.draw(b); }
     }
     // strays along the surf line, met again and again
     if (fly && (strayT -= dt) < 0) { strayT = .8; const want = Math.round(16 * Qn); for (let i = strays.length - 1; i >= 0; i--) { const b = strays[i]; if (camD(b.x, b.z) > 1700) strays.splice(i, 1); } if (strays.length < want) { const s = flight.s + 350 + 1100 * Math.random(), h = flight.headingAt(clamp(s, 0, flight.LEN)); flight.path(clamp(s, 0, flight.LEN), far); const off = flight.outward ? 90 + 330 * Math.random() : 330 + 420 * Math.random(), x = far.x + Math.cos(h) * off, z = far.z - Math.sin(h) * off, n = Math.random() < .3 ? 3 : 1; const a = Math.random() * TAU; for (let i = 0; i < n; i++) strays.push(bird({ id: Math.random(), ph: r() * 9, rate: 1, dir: 1, sc: .95 + .1 * r(), v: 11, h: a, y: 14 + 30 * Math.random(), cx: x, cz: z, x: x + i * 5, z: z + i * 4, H: 9 + 34 * Math.random(), gx: Math.sin(h) * 5 * (Math.random() < .5 ? 1 : -1), gz: Math.cos(h) * 5 * (Math.random() < .5 ? 1 : -1) })); } }
@@ -514,12 +523,12 @@ export async function create(ctx) {
 // ------------------------------------------------------------------ places ------------------------------------------------------------------
 // world metres. The gannets hunt over the shoals of life/fish.js (BAITBALLS) and wherever life/whales.js has put a Bryde's whale.
 const SITES = {
-  gannets: [[-60400, -8260, 60], [-12330, 18420, 110], [26980, 38200, 60], [44180, 43660, 90]],
+  gannets: [[-60400, -8260, 60], [-12510, 18410, 110], [26980, 38200, 60], [44180, 43660, 90]],
   cormorants: [[-58199, -19736, 60], [-53566, -4337, 110], [-28620, 808, 80], [-12445, 20171, 70], [-5015, 29024, 190], [15524, 39557, 90], [47090, 44638, 120], [66000, 29700, 60]],
   oystercatchers: [[-56180, -4654], [-14348, 2224], [224, 26587], [48652, 44868], [69917, 27269]],
-  pelicans: [[-35420, -6780, 24, { y: 150 }], [-15650, -820, 15, { y: 165, dir: -1 }], [58900, 31150, 18, { y: 140, dir: -1 }]],
+  pelicans: [[-35640, -6470, 24, { y: 150, ax: 60, az: 50 }], [-16030, -330, 15, { y: 150, dir: -1, ax: 60, az: 50 }], [59480, 31130, 18, { y: 125, dir: -1, ax: 60, az: 50 }]],
   flamingos: [[-35750, -6560, 170, { turn: .955, rx: 24, rz: 46, la: 190, lb: 80 }], [-15860, -520, 70, { turn: 2.2, rx: 20, rz: 30, la: 150, lb: 65 }], [58230, 31440, 55, { turn: 1.2, rx: 12, rz: 34, la: 150, lb: 50, near: 1700 }]],
-  cranes: [[-60680, -41850, 4], [59380, 30690, 4], [58430, 30540, 12]],
+  cranes: [[-60830, -41950, 4], [59380, 30690, 4], [58430, 30540, 12]],
 };
 
 // ------------------------------------------------------------------ for the studio ------------------------------------------------------------------
@@ -530,6 +539,6 @@ export function buildModel(name, { rng }) {
   function show(k, list) { list.forEach((b, i) => { _e.set(-b.pi, b.h, b.ro); _q.setFromEuler(_e); _m.compose(_p.set(b.x, b.y, b.z), _q, _s.set(1, 1, 1)); k.setMatrixAt(i, _m); [[b.ph, b.amp, b.tuck, b.dih], [b.legs, b.up, b.down, b.fold], [b.walk, b.stride, b.yaw, b.id]].forEach((v, j) => k.at[j].array.set(v, i * 4)); }); k.count = list.length; k.instanceMatrix.needsUpdate = true; for (const a of k.at) a.needsUpdate = true; }
   const stand = o => bird({ legs: 1, up: 1, fold: 1, y: leg, ...o });
   return { group, S, setAction(a) { act = a; B.length = 0; const P = { fly: [bird({ amp: .5 })], glide: [bird({ dih: .07, amp: .03 })], dive: [bird({ tuck: 1, pi: -1.3 }), bird({ tuck: .55, x: S.span, pi: -.8 }), bird({ tuck: .3, x: -S.span })], float: [bird({ fold: 1, up: 1 })], stand: [stand({})], feed: [stand({ down: 1 })], walk: [stand({ stride: .8, down: .3 })],
-      poses: [0, 1, 2, 3, 4, 5].map(i => bird({ amp: .5, ph: i * TAU / 6, x: (i % 3 - 1) * S.span * 1.15, z: (i / 3 | 0) * S.span * .7 })), group: [stand({ x: 0 }), stand({ x: .8, z: .5, h: 1.2, down: 1 }), stand({ x: -.9, z: -.3, h: -.8, stride: .7, walk: 1 }), stand({ x: .3, z: -1.2, h: 2.4, up: .8, fold: 0, amp: .6, ph: 1.4, dih: .35 })] }[act] || [bird({ amp: .5 })]; B.push(...P); mk(gs[act === 'mid' ? 1 : act === 'lo' ? 2 : 0], B.length); },
+      poses: [0, 1, 2, 3, 4, 5].map(i => bird({ amp: .5, ph: i * TAU / 6, x: (i % 3 - 1) * S.span * 1.15, z: (i / 3 | 0) * S.span * .7 })), group: [stand({ x: 0 }), stand({ x: .8, z: .5, h: 1.2, down: 1 }), stand({ x: -.9, z: -.3, h: -.8, stride: .7, walk: 1 }), stand({ x: .3, z: -1.2, h: 2.4, up: .8, fold: 0, amp: .6, ph: 1.4, dih: .35 })] }[act] || [bird({ amp: .5 })]; if (!/float|stand|feed|walk|group/.test(a)) for (const b of P) b.y += 2; B.push(...P); mk(gs[act === 'mid' ? 1 : act === 'lo' ? 2 : 0], B.length); },
     update(dt) { for (const b of B) { if (act !== 'poses') b.ph += dt * TAU * S.hz; b.walk += dt * 5; } if (meshes[0]) show(meshes[0], B); } };
 }
