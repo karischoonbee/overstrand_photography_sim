@@ -71,7 +71,7 @@ export async function createTerrain({ scene, camera, view }) {
     const drop = 14, at = (x, y) => H[clamp(y, 0, h - 1) * w + clamp(x, 0, w - 1)] / 10;
     for (let cy = 0; cy < (h - 1) / cut; cy++) for (let cx = 0; cx < (w - 1) / cut; cx++) { // geometry in blocks, so what is behind us costs nothing
       const ox = cx * cut, oy = cy * cut, g = sheet(cut * step, cut, (x, y) => at(ox + x, oy + y) - drop, (x, y, o) => { const i = clamp(oy + y, 0, h - 1) * w + clamp(ox + x, 0, w - 1); o[0] = hz[0][i]; o[1] = hz[1][i]; o[2] = hz[2][i]; }, 200), m = make(cut * step, x0 + ox * step, z0 + oy * step, g, 50), u = m.material.uniforms;
-      u.tB.value = far.tex; u.tAux.value = far.aux; const T = [cut * step / W, cut * step / D, ox * step / W, oy * step / D]; u.uTB.value.set(...T); u.uTX.value.set(...T); far.meshes.push(m);
+      u.uSink.value = R0; u.tB.value = far.tex; u.tAux.value = far.aux; const T = [cut * step / W, cut * step / D, ox * step / W, oy * step / D]; u.uTB.value.set(...T); u.uTX.value.set(...T); far.meshes.push(m);
     }
   }
   const farUV = (x, z, size) => [size / ((farI.w - 1) * farI.step), size / ((farI.h - 1) * farI.step), (x - farI.x0) / ((farI.w - 1) * farI.step), (z - farI.z0) / ((farI.h - 1) * farI.step)];

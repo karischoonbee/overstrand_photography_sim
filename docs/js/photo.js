@@ -1,28 +1,31 @@
-// Watches the viewfinder: what is in frame, is it clear of reeds, is it sharp. Then judges the picture.
+// Watches the viewfinder: what is in frame, is anything in the way, is it sharp. Then judges the picture. From Mabamba by soldierinwhite (GPL-3.0),
+// refitted for long lenses, groups, landmarks and morning light.
 import * as THREE from 'three';
 import { clamp, smooth, damp } from './shared.js';
-import { byId } from './species.js';
+import { byId } from './subjects.js';
+import { P as L } from './render/palette.js';
 
 const v = new THREE.Vector3(), fw = new THREE.Vector3(), ASPECT = 1.5; // photographs are 3:2
-export function createPhotographer({ camera, view, animals }) {
-  let live = null, veiled = null, busy = false, focus = 12, wantFocus = 12, settled = 0, shake = 0;
+export function createPhotographer({ camera, view, items }) {
+  let live = null, veiled = null, busy = false, focus = 300, wantFocus = 300, settled = 0, shake = 0;
   const lastQ = new THREE.Quaternion(), inv = new THREE.Quaternion(), drift = new THREE.Vector3(1, 0, 0), smear = { x: 1, y: 0 }; // smear: which way the view was moving on screen
   // frame height is the full screen height on wide screens; narrower screens crop to 3:2
   const frame = () => { const h = Math.min(1, camera.aspect / ASPECT); return { h, w: h * ASPECT / camera.aspect }; };
 
   function measure(a) {
-    if (a.visible !== undefined && a.visible < 0.05) return null;
+    if (!byId[a.id] || a.visible !== undefined && a.visible < 0.05) return null;
     const pts = a.points(), f = frame(); let x0 = 9, x1 = -9, y0 = 9, y1 = -9, inside = 0;
     for (const p of pts) { v.copy(p).project(camera); if (v.z > 1 || v.z < -1) return null;
       const x = v.x / f.w, y = v.y / f.h; x0 = Math.min(x0, x); x1 = Math.max(x1, x); y0 = Math.min(y0, y); y1 = Math.max(y1, y); if (Math.abs(x) < 1 && Math.abs(y) < 1) inside++; }
     if (!inside) return null;
     const dist = camera.position.distanceTo(pts[0]), rad = a.size * .5 / (dist * Math.tan(camera.fov * Math.PI / 360) * f.h); // body radius in half-frames
     v.copy(pts[0]).project(camera); const hx = v.x / f.w, hy = v.y / f.h;
-    a.facing(fw); const toCam = v.copy(camera.position).sub(pts[0]).setY(0).normalize(), face = fw.setY(0).normalize().dot(toCam);
-    return { a, id: a.id, special: !!a.special, pts, dist, inside: inside / pts.length, size: Math.max(rad * .24, (x1 - x0) / 2 * .85, (y1 - y0) / 2), w: (x1 - x0) / 2, h: (y1 - y0) / 2, cx: (x0 + x1) / 2, cy: (y0 + y1) / 2, hx, hy, face, headIn: Math.abs(hx) < .97 && Math.abs(hy) < .97, clear: 1 };
+    let face = .3; if (a.facing) { a.facing(fw); face = fw.setY(0).normalize().dot(v.copy(camera.position).sub(pts[0]).setY(0).normalize()); }
+    v.copy(pts[0]).sub(camera.position).setY(0).normalize(); const sun = v.x * L.sunDir.x + v.z * L.sunDir.z; // 1: straight into the light, -1: sun behind the photographer
+    return { a, id: a.id, special: !!a.special, pts, dist, sun, inside: inside / pts.length, size: Math.max(rad * .24, (x1 - x0) / 2 * .85, (y1 - y0) / 2), w: (x1 - x0) / 2, h: (y1 - y0) / 2, cx: (x0 + x1) / 2, cy: (y0 + y1) / 2, hx, hy, face, headIn: Math.abs(hx) < .97 && Math.abs(hy) < .97, clear: 1 };
   }
-  const weigh = m => m.size * (0.3 + m.inside) * (1.4 - clamp(Math.hypot(m.cx, m.cy), 0, 1)) * (0.6 + byId[m.id].level * .15);
-  function candidates() { return animals.filter(a => a.group.visible && a.group.parent).map(measure).filter(Boolean).sort((p, q) => weigh(q) - weigh(p)); }
+  const weigh = m => m.size * (0.3 + m.inside) * (1.4 - clamp(Math.hypot(m.cx, m.cy), 0, 1)) * (0.6 + byId[m.id].level * .15) * (byId[m.id].kind === 'places' ? .45 : 1) * (m.special ? 1.5 : 1);
+  function candidates() { return items.filter(a => a.dist < (a.reach ?? 3000) && (!a.group || a.group.visible)).map(measure).filter(Boolean).sort((p, q) => weigh(q) - weigh(p)); }
 
   // depth-test the best candidates against the real picture; everything is measured before the first wait
   async function test() {
@@ -30,12 +33,12 @@ export function createPhotographer({ camera, view, animals }) {
       const c = candidates().slice(0, 3), aim = camera.getWorldDirection(new THREE.Vector3()).multiplyScalar(5).add(camera.position), pts = [aim];
       c.forEach(m => { m.pts = m.pts.map(p => Object.assign(p.clone(), { z0: v.copy(p).sub(at).dot(dir) })); pts.push(...m.pts); });
       const d = await Promise.race([view.probe(pts), new Promise(r => setTimeout(r, 900, null))]); let i = 1; if (!d) return null;
-      for (const m of c) { let ok = 0; for (const p of m.pts) { const z = p.z0; if (d[i++] > z - m.a.size * .45 - .12) ok++; } m.clear = ok / m.pts.length; }
-      const seen = c.filter(m => m.clear > .2 && m.size > .012); const veil = c.find(m => m.clear > .04 && m.clear <= .2 && m.size > .04) || null; /* a glimpse through the reeds */ return { m: seen.sort((p, q) => weigh(q) * q.clear - weigh(p) * p.clear)[0] || null, veil, ahead: d[0] };
+      for (const m of c) { let ok = 0; for (const p of m.pts) { const z = p.z0; if (d[i++] > z - m.a.size * .6 - 4) ok++; } m.clear = ok / m.pts.length; }
+      const seen = c.filter(m => m.clear > .2 && m.size > .008); const veil = c.find(m => m.clear > .04 && m.clear <= .2 && m.size > .04) || null; /* a glimpse through the reeds */ return { m: seen.sort((p, q) => weigh(q) * q.clear - weigh(p) * p.clear)[0] || null, veil, ahead: d[0] };
   }
   async function look() {
     if (busy) return; busy = true;
-    try { const r = await test(); if (r) { live = r.m; veiled = r.veil; wantFocus = live && Math.hypot(live.cx, live.cy) < .8 ? live.dist : clamp(r.ahead, .8, 400); } } catch (e) { console.warn(e); } finally { busy = false; }
+    try { const r = await test(); if (r) { live = r.m; veiled = r.veil; wantFocus = live && Math.hypot(live.cx, live.cy) < .8 ? live.dist : clamp(r.ahead, 20, 20000); } } catch (e) { console.warn(e); } finally { busy = false; }
   }
   let acc = 0;
   return {
@@ -51,22 +54,22 @@ export function createPhotographer({ camera, view, animals }) {
       shake = damp(shake, w / (camera.fov * Math.PI / 180), 10, dt); // frame-heights per second
     },
     async judge() { // call right after capture
-      const sharp = clamp(1.15 - shake * .55) * (settled > 0 ? 1 : .55); const r = await test() || { m: live, veil: veiled }, m = r.m;
+      const sharp = clamp(1.15 - shake * .8) * (settled > 0 ? 1 : .55); const r = await test() || { m: live, veil: veiled }, m = r.m;
       if (!m && r.veil) return { ok: false, why: 'hidden', id: r.veil.id };
-      if (!m || m.size < .025) return { ok: false, why: m ? 'far' : 'empty', id: m?.id };
-      const s = byId[m.id], small = s.size < .05 ? .2 : s.size < .2 ? .34 : s.size < .5 ? .4 : .46;
+      if (!m || m.size < .018) return { ok: false, why: m ? 'far' : 'empty', id: m?.id };
+      const s = byId[m.id], small = s.kind === 'places' ? .42 : s.size < 1 ? .10 : s.size < 1.6 ? .15 : s.size < 3.2 ? .20 : .36;
       if (m.clear < .3) return { ok: false, why: 'hidden', id: m.id };
-      const size = smooth(.02, small, m.size) * (1 - smooth(1.05, 1.9, m.size) * .5);
+      const size = smooth(.012, small, m.size) * (1 - smooth(1.05, 1.9, m.size) * .5);
       const off = Math.min(Math.hypot(m.hx, m.hy), ...[-1, 1].flatMap(a => [-1, 1].map(b => Math.hypot(m.hx - a / 3, m.hy - b / 3) + .05)), Math.hypot(m.cx, m.cy));
-      const framing = (m.headIn ? 1 : .35) * (1 - smooth(.35, .95, off) * .7) * (.55 + .45 * m.inside), clear = smooth(.25, .95, m.clear), pose = smooth(-.7, .25, m.face), special = m.special;
-      const score = Math.round(clamp(size * .33 + framing * .15 + clear * .16 + sharp * .14 + pose * .12 + (special ? .14 : 0)) * (.7 + .3 * smooth(0, .5, size)) * (m.headIn ? 1 : .75) * (.7 + .3 * smooth(0, .6, sharp)) * 100); // a speck, a cut-off head or a smear never makes a good picture, whatever else is right
+      const framing = (m.headIn ? 1 : .35) * (1 - smooth(.35, .95, off) * .7) * (.55 + .45 * m.inside), clear = smooth(.25, .95, m.clear), pose = smooth(-.9, .1, m.face), special = m.special, n = m.a.count || 1, light = L.elev < .30 ? 1 : .6;
+      const score = Math.round(clamp(size * .36 + framing * .17 + clear * .15 + sharp * .14 + pose * .06 + light * .05 + (special ? .12 : s.special ? 0 : .08)) * (.7 + .3 * smooth(0, .5, size)) * (m.headIn ? 1 : .75) * (.7 + .3 * smooth(0, .6, sharp)) * 100); // a speck, a cut-off head or a smear never makes a good picture, whatever else is right
       const stars = score >= 86 ? 5 : score >= 74 ? 4 : score >= 58 ? 3 : score >= 38 ? 2 : 1;
       const notes = [];
-      if (special) notes.push(s.special);
-      if (m.size > 1.05) notes.push('Too close, zoom out a little'); else if (size <= .5) notes.push('Get closer or zoom in'); // what to do better comes first, the card shows three
-      if (!m.headIn) notes.push('Head cut off'); if (sharp < .6) notes.push('A little blurred, hold still'); if (clear < .7) notes.push('Something in the way'); if (pose < .4) notes.push('Facing away');
+      if (special && s.special) notes.push(s.special);
+      if (m.size > 1.05) notes.push('Very tight, zoom out a little'); else if (size <= .5) notes.push('Zoom in, or ask Tannie Bets to circle'); // what to do better comes first, the card shows three
+      if (!m.headIn) notes.push('Cut off at the edge'); if (sharp < .6) notes.push('A little blurred, hold still'); if (clear < .7) notes.push('Something in the way'); if (pose < .4) notes.push('Facing away'); if (m.sun > .75) notes.push('Against the light'); else if (m.sun < -.5 && light === 1) notes.push('Golden light'); if (n > 20) notes.push('A whole crowd of them');
       if (m.size <= 1.05 && size > .5) notes.push(size > .85 ? 'Fills the frame' : 'Good size'); if (sharp > .92) notes.push('Pin sharp'); if (m.headIn && framing > .88 && size > .5) notes.push('Well composed');
-      return { ok: true, id: m.id, score, stars, special, notes, dist: m.dist, parts: { size, framing, clear, sharp, pose } };
+      return { ok: true, id: m.id, title: m.a.title, score, stars, special, notes, dist: m.dist, parts: { size, framing, clear, sharp, pose } };
     },
   };
 }

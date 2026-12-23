@@ -11,7 +11,7 @@ float mountainShade(vec3 hz) { // hz: tan of the skyline's elevation towards azi
   float e = uSunDir.y / max(length(uSunDir.xz), .001); return smoothstep(h - .012, h + .022, e + .004); }
 `;
 const VERT = /* glsl */`
-attribute vec3 hz; varying vec3 vRel, vHz, vN; varying vec2 vUv0, vP; varying float vY; uniform vec3 uAnchor; uniform float uSize;
+attribute vec3 hz; varying vec3 vRel, vHz, vN; varying vec2 vUv0, vP; varying float vY; uniform vec3 uAnchor; uniform float uSize, uSink;
 #include <common>
 #include <fog_pars_vertex>
 #include <shadowmap_pars_vertex>
@@ -19,7 +19,7 @@ void main() {
   vec3 objectNormal = normal, transformedNormal = normalMatrix * normal; vN = normal; vHz = hz; vUv0 = position.xz / uSize;
   vP = position.xz + (modelMatrix[3].xz - uAnchor.xz);
   vec4 worldPosition = modelMatrix * vec4(position, 1.); vY = worldPosition.y; vec2 far = worldPosition.xz - cameraPosition.xz;
-  worldPosition.y -= dot(far, far) / 14.8e6;                       // the round earth, with a little refraction
+  worldPosition.y -= dot(far, far) / 14.8e6 + (uSink > 0. ? 700. * (1. - smoothstep(uSink - 2600., uSink - 500., length(far))) : 0.); // the far sheet stays below the detailed tiles;                      // the round earth, with a little refraction
   vec4 mvPosition = viewMatrix * worldPosition; gl_Position = projectionMatrix * mvPosition; vRel = worldPosition.xyz - cameraPosition;
   #include <shadowmap_vertex>
   #include <fog_vertex>
@@ -66,7 +66,7 @@ void main() {
     float nl = max(dot(n, uSunDir), 0.), soft = max(dot(n, normalize(uSunDir + vec3(0., .6, 0.))), 0.);
     float trans = veg * pow(max(dot(-V, uSunDir), 0.), 3.) * .35 * f1;                          // leaves lit from behind
     vec3 lit = uSunColor * shade * (nl * .8 + soft * .16 + trans) + uSkyColor * (.55 + .45 * n.y) * (1. - veg * .25 * (1. - g2.r) * f2);
-    al = min(al * mix(vec3(.78, .84, .94), vec3(.70, .90, 1.12), veg), vec3(.80));
+    al = min(al * mix(vec3(.78, .84, .94), vec3(.70, .90, 1.12), veg) * (1. - .22 * sand), vec3(.58));
     float swash = 5. + 4. * sin(uTime * .55 + vP.x * .013 + g1.r * 4.) + 2. * sin(uTime * .31 + vP.y * .021), wet = sand * smoothstep(swash + 7., swash, s) * smoothstep(3., 1., vY) + rock * smoothstep(5., 0., vY) * .6 * smoothstep(30., 8., s);
     al *= 1. - .48 * wet; col = al * lit;
     if (wet > .02) { vec3 R = reflect(-V, vec3(0., 1., 0.)); float fr = .02 + .98 * pow(1. - max(V.y, 0.), 5.); col = mix(col, skyAt(R, fogDensity), wet * sand * min(fr + .05, .6)); float gl = pow(max(dot(normalize(V + uSunDir), vec3(0., 1., 0.)), 0.), 260.); col += uSunColor * shade * gl * wet * sand * 1.4; }
@@ -78,15 +78,15 @@ void main() {
     vec2 toShore = vec2(0.); if (uOpen < .5) { vec2 st = vUv0 * uTX.xy + uTX.zw; float e = 1.5 / 512.; toShore = vec2(texture2D(tAux, st + vec2(e, 0.)).r - texture2D(tAux, st - vec2(e, 0.)).r, texture2D(tAux, st + vec2(0., e)).r - texture2D(tAux, st - vec2(0., e)).r); float l = length(toShore); toShore = l > .001 ? toShore / l : vec2(0.); }
     // the picture gives the body colour: turquoise over sand, ink over deep rock. Its own waves are blurred away, except in the surf, where they are real
     float surfZone = smoothstep(95., 25., deep) * step(uOpen, .5); vec3 body = photo(tB, uTB, 3.2), close = uFine > .5 ? near : photo(tB, uTB, 1.);
-    body = mix(body, close, surfZone); float lum = dot(body, vec3(.3, .5, .2)); float white = smoothstep(.20, .5, lum) * surfZone;            // foam that was there when the picture was taken
-    body = min(body * vec3(.62, .66, .74), vec3(.09, .24, .27) + white * .4);
+    float lum0 = dot(body, vec3(.3, .5, .2)); body = mix(body, close, surfZone * .7); float lum = dot(close, vec3(.3, .5, .2)); float white = smoothstep(.05, .22, lum - lum0) * surfZone;            // foam that was there when the picture was taken
+    body.g = min(body.g, body.b * 1.02 + .006); body.r = min(body.r, body.g * .72); body = min(body * vec3(.62, .66, .74), vec3(.055, .175, .205) + white * .4);
     // swell stands up as it reaches the shallows and breaks in lines that follow the coast
     float brk = 0., foam = white * (.35 + .4 * g2.g + .25 * sin(uTime * .8 + g1.r * 9.) * g1.g);
     if (deep < 230. && uOpen < .5 && expo > .12) {
       float wander = (texture2D(tGrain, vP / 610.).r - .5) * 5. + (g1.r - .5) * .7, L = mix(24., 62., smoothstep(20., 200., deep)), ph = deep / L + uTime * .105 + wander, f = fract(ph), set = .45 + .55 * sin(floor(ph) * 2.4 + wander * 1.3 + uTime * .02);
-      float zone = smoothstep(210., 95., deep) * expo, face = exp(-pow((f - .06) * 9., 2.)), breaks = smoothstep(120. * set + 10., 60. * set, deep) * expo;
-      w.slope += toShore * (face * 2. - exp(-pow((f - .20) * 7., 2.))) * -.20 * zone * (.4 + .6 * set); w.h += face * 2. * zone;
-      brk = breaks * smoothstep(.0, .05, f) * exp(-f * 3.4) * step(.12, set); float torn = g2.g * .55 + g1.g * .5 + g1.r * .5;
+      float zone = smoothstep(210., 95., deep) * expo, face = exp(-pow((f - .24) * 9., 2.)), breaks = smoothstep(120. * set + 10., 60. * set, deep) * expo;
+      w.slope += toShore * (face * 2. - exp(-pow((f - .40) * 7., 2.))) * -.20 * zone * (.4 + .6 * set); w.h += face * 2. * zone;
+      brk = breaks * smoothstep(.17, .24, f) * exp(-(f - .2) * 4.2) * step(.12, set); float torn = g2.g * .55 + g1.g * .5 + g1.r * .5;
       foam += brk * smoothstep(.28, .85, torn + brk * .75) * 1.15 + breaks * face * .9 * smoothstep(.35, .7, g1.r + set * .4);
       float suds = texture2D(tGrain, vP / 210. + 3.1).r; foam += smoothstep(8. + 34. * suds, 0., deep) * expo * smoothstep(.25, .8, g2.g * .5 + g1.g * .5 + suds * .3) * (.5 + .5 * sin(uTime * .5 + wander * 6.));     // suds along rocks and beach
       body += vec3(.02, .10, .095) * face * zone * (1. - brk);                                                            // light through the standing wave
@@ -103,6 +103,6 @@ void main() {
 export const blank = (() => { let t; return () => { if (!t) { t = new THREE.DataTexture(new Uint8Array([10, 34, 48, 255]), 1, 1); t.needsUpdate = true; } return t; }; })();
 export function surfaceMaterial() {
   const m = new THREE.ShaderMaterial({ vertexShader: VERT, fragmentShader: FRAG, lights: true, fog: true, uniforms: { ...THREE.UniformsUtils.clone(THREE.UniformsLib.lights), fogDensity: { value: null }, fogColor: { value: new THREE.Color() }, ...seaUniforms(),
-    tA: { value: blank() }, tB: { value: blank() }, tAux: { value: blank() }, uTA: { value: new THREE.Vector4(1, 1, 0, 0) }, uTB: { value: new THREE.Vector4(1, 1, 0, 0) }, uTX: { value: new THREE.Vector4(1, 1, 0, 0) }, uMix: { value: 0 }, uFine: { value: 0 }, uBlur: { value: 6 }, uRes: { value: 0 }, uOpen: { value: 0 }, uSize: { value: 4096 } } });
+    tA: { value: blank() }, tB: { value: blank() }, tAux: { value: blank() }, uTA: { value: new THREE.Vector4(1, 1, 0, 0) }, uTB: { value: new THREE.Vector4(1, 1, 0, 0) }, uTX: { value: new THREE.Vector4(1, 1, 0, 0) }, uMix: { value: 0 }, uFine: { value: 0 }, uBlur: { value: 6 }, uRes: { value: 0 }, uOpen: { value: 0 }, uSize: { value: 4096 }, uSink: { value: 0 } } });
   return m;
 }

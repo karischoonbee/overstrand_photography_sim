@@ -1,3 +1,4 @@
+// After app.js in Mabamba by soldierinwhite (GPL-3.0).
 // Tablets and phones: full screen, a screen that stays awake, the Android back button, and playing offline once installed.
 const quiet = p => { try { Promise.resolve(p).catch(() => {}); } catch {} };
 const installed = () => ['fullscreen', 'standalone'].some(m => matchMedia(`(display-mode: ${m})`).matches);
@@ -7,7 +8,7 @@ export function createApp({ touch, playing, back }) {
   async function stayAwake() { if (lamp || !playing() || document.hidden || !navigator.wakeLock) return; try { lamp = await navigator.wakeLock.request('screen'); lamp.addEventListener('release', () => { lamp = null; }); } catch {} }
   document.addEventListener('visibilitychange', stayAwake);
   // Back lowers the camera or closes the notebook. With nothing left to close, it leaves the game as usual.
-  const arm = () => { if (!armed && !framed && touch()) { armed = true; history.pushState({ canoe: 1 }, ''); } };
+  const arm = () => { if (!armed && !framed && touch()) { armed = true; history.pushState({ flying: 1 }, ''); } };
   if (!framed) addEventListener('popstate', () => { armed = false; if (back()) arm(); });
   if (!framed && navigator.serviceWorker && isSecureContext) quiet(navigator.serviceWorker.register('sw.js'));
   return {

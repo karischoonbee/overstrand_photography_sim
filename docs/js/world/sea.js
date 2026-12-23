@@ -48,7 +48,7 @@ export const seaUniforms = () => ({ tWave: { value: waveTile() }, tGrain: { valu
 // needs FOG_GLSL in scope for the horizon colour. `p` is world xz minus uAnchor.xz
 export const SEA_GLSL = /* glsl */`
 uniform sampler2D tWave, tGrain; uniform vec2 uWaveOff[5]; uniform vec3 uWind, uSunDir, uSunColor, uSkyColor, uZen, uMid; uniform float uTime, uPixel, uSwell;
-struct Sea { vec2 slope; float h; float pinch; float var; };         // slope of the surface, height -3..3, crest sharpness 0..1, slope variance lost below a pixel
+struct Sea { vec2 slope; vec2 broad; float h; float pinch; float var; };         // slope of the surface, height -3..3, crest sharpness 0..1, slope variance lost below a pixel
 vec4 seaLayer(vec2 p, float L, float turn, int i, vec2 dx, vec2 dy) {
   float b = atan(uWind.y, uWind.x) + turn, c = cos(b), s = sin(b); mat2 R = mat2(c, -s, s, c); vec2 off = i == 0 ? uWaveOff[0] : i == 1 ? uWaveOff[1] : i == 2 ? uWaveOff[2] : i == 3 ? uWaveOff[3] : uWaveOff[4];
   vec4 t = textureGrad(tWave, R * p / L + off, R * dx / L, R * dy / L) - .5; return vec4(t.xy * R, t.z, t.w) * 7.;   // t.xy * R turns the slope back into world axes
@@ -59,7 +59,9 @@ Sea sea(vec2 p, float expo) {
   vec4 a = seaLayer(p, ${LAYERS[0][0]}., ${LAYERS[0][1]}, 0, dx, dy), b = seaLayer(p, ${LAYERS[1][0]}., ${LAYERS[1][1]}, 1, dx, dy), c = seaLayer(p, ${LAYERS[2][0]}., ${LAYERS[2][1]}, 2, dx, dy), d = seaLayer(p, ${LAYERS[3][0]}, ${LAYERS[3][1]}, 3, dx, dy), e = seaLayer(p, ${LAYERS[4][0]}, ${LAYERS[4][1]}, 4, dx, dy);
   float gust = .65 + .7 * texture2D(tGrain, p / 2300. + uTime * .0006).r;   // cat's paws: patches of rough and smooth
   vec4 g = vec4(.030 * k, .045 * k, .062 * w * gust * mix(.5, 1., expo), .066 * w * gust * mix(.7, 1., expo));
-  float g5 = g.w * .8; Sea s; s.slope = a.xy * g.x + b.xy * g.y + c.xy * g.z + d.xy * g.w + e.xy * g5; s.h = a.z * .45 + b.z * .35 + c.z * .2; s.pinch = clamp(.5 + (b.w * .3 + c.w * .4 + d.w * .3) * .45, 0., 1.);
+  float q1 = texture2D(tGrain, p / 173.).r, q2 = texture2D(tGrain, p.yx / 71. + .37).r, q3 = texture2D(tGrain, p / 23. + .11).r; // no wave train is even: patches where each size of wave is strong or missing, so that the tiles never show
+  c *= .35 + 1.3 * smoothstep(.3, .7, q1); d *= .2 + 1.6 * smoothstep(.32, .68, q2); e *= .2 + 1.6 * smoothstep(.32, .68, mix(q3, q1, .4));
+  float g5 = g.w * .8; Sea s; s.broad = a.xy * g.x + b.xy * g.y + c.xy * g.z * .8 + d.xy * g.w * .25; s.slope = a.xy * g.x + b.xy * g.y + c.xy * g.z + d.xy * g.w + e.xy * g5; s.h = a.z * .45 + b.z * .35 + c.z * .2; s.pinch = clamp(.5 + (b.w * .3 + c.w * .4 + d.w * .3) * .45, 0., 1.);
   vec4 lost = smoothstep(vec4(.02), vec4(.35), px / vec4(${LAYERS[1][0]}., ${LAYERS[2][0]}., ${LAYERS[3][0]}, ${LAYERS[4][0]}) * 6.); // how much of each layer the mip levels have averaged away
   s.var = .00016 + dot(lost, vec4(g.y * g.y, g.z * g.z, g.w * g.w, g5 * g5)) * 1.1 + .0011 * w * gust * smoothstep(.0, .06, px); return s;
 }
@@ -68,10 +70,10 @@ vec3 skyAt(vec3 d, vec4 F[6]) { float y = max(d.y, 0.); vec3 c = mix(hazeColor(n
 vec3 seaLight(vec3 body, Sea s, vec3 V, float shade, vec4 F[6]) {
   vec3 n = normalize(vec3(-s.slope.x, 1., -s.slope.y)); float nv = max(dot(n, V), .02), rough = sqrt(s.var);
   float fr = .02 + .98 * pow(1. - nv, 5.) / (1. + 22. * rough * (1. - nv));          // rough seas mirror less at the horizon
-  vec3 R = reflect(-V, n); R.y = abs(R.y) + rough * .6; vec3 col = body * (uSunColor * (.18 + .82 * shade) * max(uSunDir.y + .12, 0.) * .75 + uSkyColor * .85);
+  vec3 R = reflect(-V, n); R.y = abs(R.y) + rough * .6; body *= clamp(1. + s.h * .07 - 2.4 * dot(s.broad, uSunDir.xz) * shade, .45, 1.8); vec3 col = body * (uSunColor * (.18 + .82 * shade) * max(uSunDir.y + .12, 0.) * .75 + uSkyColor * .85);
   float back = pow(max(dot(-V.xz, uSunDir.xz), 0.), 3.); col += body * uSunColor * shade * back * clamp(s.h * .35 + .1, 0., 1.) * .5;   // sun through the shoulders of the waves
   col = mix(col, skyAt(normalize(R), F), clamp(fr, 0., 1.));
   vec3 H = normalize(V + uSunDir); vec2 hs = -H.xz / max(H.y, .05), e = hs - s.slope; float v2 = s.var * 2., p = exp(-dot(e, e) / v2) / (3.14159 * v2), vh = max(dot(V, H), 0.), Fs = .02 + .98 * pow(1. - vh, 5.);
-  return col + uSunColor * shade * min(p * Fs / (4. * max(V.y, .06) * pow(max(H.y, .2), 4.)), 60.) * .8;
+  return col + uSunColor * shade * min(p * Fs / (4. * max(V.y, .06) * pow(max(H.y, .2), 4.)), 16.) * .5;
 }
 `;
