@@ -1,0 +1,5185 @@
+[
+ {
+  "id": "southern_right_whale",
+  "category": "whale",
+  "common": "Southern right whale",
+  "latin": "Eubalaena australis",
+  "afrikaans": "Suidelike noordkapper",
+  "december": "rare_straggler",
+  "spawn_probability": 0.12,
+  "where": [
+   {
+    "place": "De Kelders, Walker Bay",
+    "lat": -34.554,
+    "lon": 19.36,
+    "note": "records 4 & 15 Nov 2026"
+   },
+   {
+    "place": "Pearly Beach",
+    "lat": -34.674,
+    "lon": 19.508,
+    "note": "records 27-28 Nov 2026 and 30 Nov 2024: best justified late-season site"
+   },
+   {
+    "place": "Koppie Alleen, De Hoop",
+    "lat": -34.48,
+    "lon": 20.518,
+    "note": "record 23 Nov 2026; main nursery; about 30 km beyond Arniston, so off the route unless extended"
+   }
+  ],
+  "group_size": "1 cow + 1 calf; no groups in late December",
+  "season": "OUT OF SEASON. Peak Aug-Oct, most gone by early December. Monthly iNaturalist records in the area: Aug 120, Sep 185, Oct 169, Nov 46, Dec 5, Jan 1. Justify a single late cow with a large calf that has not yet left for the Southern Ocean. Never more than one pair.",
+  "size_m": {
+   "length": 14.5,
+   "adult_female": 15,
+   "max": 17,
+   "calf_december": 7.5,
+   "fluke_span": 5.2,
+   "flipper": 1.7
+  },
+  "colours": {
+   "back": "#23272b",
+   "back_wet_highlight": "#59636b",
+   "callosity": "#d9d0bb",
+   "callosity_shadow": "#a89a80",
+   "belly_patch": "#e6e6e0",
+   "grey_morph": "#8f9799"
+  },
+  "body": {
+   "axis": "t=0 snout, 1=fluke notch; w,h are full width/height as fraction of length",
+   "profile": [
+    {
+     "t": 0,
+     "w": 0.03,
+     "h": 0.04
+    },
+    {
+     "t": 0.05,
+     "w": 0.1,
+     "h": 0.1
+    },
+    {
+     "t": 0.12,
+     "w": 0.17,
+     "h": 0.16
+    },
+    {
+     "t": 0.2,
+     "w": 0.22,
+     "h": 0.19
+    },
+    {
+     "t": 0.3,
+     "w": 0.26,
+     "h": 0.22
+    },
+    {
+     "t": 0.4,
+     "w": 0.27,
+     "h": 0.23
+    },
+    {
+     "t": 0.5,
+     "w": 0.25,
+     "h": 0.22
+    },
+    {
+     "t": 0.6,
+     "w": 0.2,
+     "h": 0.19
+    },
+    {
+     "t": 0.7,
+     "w": 0.14,
+     "h": 0.15
+    },
+    {
+     "t": 0.8,
+     "w": 0.08,
+     "h": 0.11
+    },
+    {
+     "t": 0.9,
+     "w": 0.04,
+     "h": 0.07
+    },
+    {
+     "t": 1,
+     "w": 0.02,
+     "h": 0.025
+    }
+   ],
+   "landmarks": {
+    "bonnet_callosity": 0.02,
+    "blowholes": 0.17,
+    "eye": 0.21,
+    "head_end": 0.28,
+    "flipper_root": 0.3,
+    "navel": 0.55,
+    "dorsal_fin": null,
+    "fluke_notch": 1.0
+   },
+   "flipper": {
+    "length": 0.12,
+    "chord": 0.075,
+    "shape": "broad, squared paddle"
+   },
+   "fluke": {
+    "span": 0.36,
+    "chord": 0.1,
+    "shape": "wide, smooth, deep notch, pointed tips"
+   },
+   "notes": "Very fat barrel, NO dorsal fin, head about 28-30% of length, narrow arched rostrum seen from above as a slim ridge between bulging lower lips. Callosities: one bonnet, two rows, one over each eye, one behind blowholes."
+  },
+  "gait": {
+   "type": "vertical fluke undulation",
+   "freq_hz": 0.16,
+   "freq_basis": "Sato scaling at 47 t",
+   "speed_ms": [
+    0.5,
+    1.5
+   ],
+   "amplitude_L": 0.1,
+   "note": "mother mostly logging or drifting; calf makes about twice as many movements"
+  },
+  "behaviours": [
+   {
+    "name": "blow",
+    "duration_s": 3,
+    "interval_s": "15-60",
+    "note": "V-shaped from ahead or behind, up to 5 m (sourced); mist drifts 5-10 s"
+   },
+   {
+    "name": "logging",
+    "duration_s": [
+     60,
+     600
+    ],
+    "interval_s": "-",
+    "note": "back awash, 40% of length exposed"
+   },
+   {
+    "name": "breach",
+    "duration_s": 4,
+    "interval_s": "8-20 between breaches",
+    "note": "series up to 10 or more (sourced); splash 8-10 m wide, foam patch lasts 30-60 s"
+   },
+   {
+    "name": "tail sailing",
+    "duration_s": [
+     30,
+     300
+    ],
+    "interval_s": "rare",
+    "note": "flukes vertical above surface"
+   },
+   {
+    "name": "dive",
+    "duration_s": [
+     300,
+     1200
+    ],
+    "interval_s": "-",
+    "note": "flukes lifted; oval slick 6-10 m lasts 1-3 min"
+   }
+  ],
+  "from_air": {
+   "shallow_turquoise": "Whole body readable: black tadpole with cream head marks, pale water halo; calf beside or on top of the mother; brown sand plume from the flukes.",
+   "deep": "Only wet back and callosities; body fades to blue-green within 3-5 m depth."
+  },
+  "facts": [
+   "Each whale can be recognised for life by the pattern of pale callosities on its head.",
+   "A September 2025 aerial count found 154 cow-calf pairs between Hermanus and Witsand."
+  ],
+  "status": "IUCN Least Concern (from memory)",
+  "sources": [
+   "iNaturalist API, box lat -34.95..-34.15 lon 18.75..20.6, verifiable records",
+   "https://www.capenature.co.za/uploads/files/Report-of-the-Southern-Right-Whale-Aerial-Surveys-2025.pdf",
+   "https://www.scottdunn.com/us/south-africa/guides/whale-watching",
+   "https://www.whales.org.au/discover/right/rights.html",
+   "https://www.ncbi.nlm.nih.gov/pmc/articles/PMC1766382/ (Sato 2007: f = 3.56 m^-0.29, m in kg)",
+   "https://en.wikipedia.org/wiki/Southern_right_whale"
+  ],
+  "confidence": "colours, body profile fractions, amplitudes, from_air and behaviour timings are modelling estimates unless a source is named in the text"
+ },
+ {
+  "id": "humpback_whale",
+  "category": "whale",
+  "common": "Humpback whale",
+  "latin": "Megaptera novaeangliae",
+  "afrikaans": "Boggelwalvis",
+  "december": "possible",
+  "spawn_probability": 0.45,
+  "where": [
+   {
+    "place": "Off Vermont / Onrus",
+    "lat": -34.44,
+    "lon": 19.13,
+    "note": "record 28 Dec 2024 at Vermont"
+   },
+   {
+    "place": "Off Kleinmond",
+    "lat": -34.362,
+    "lon": 19.03,
+    "note": "record 15 Dec 2017"
+   },
+   {
+    "place": "Off Cape Hangklip",
+    "lat": -34.4,
+    "lon": 18.8,
+    "note": "estimate"
+   }
+  ],
+  "group_size": "1-3. Super-groups of 20-200 are a WEST coast sight (St Helena Bay to Cape Point, Oct-Dec onward), so not to be shown east of Hangklip as normal; one could be hinted at on the horizon off Cape Point.",
+  "season": "Late southward migrants and summer feeders. Local guides say humpbacks stay until end December or early January. Only 2 December iNaturalist records in the area, so use sparingly.",
+  "size_m": {
+   "length": 14,
+   "range": [
+    12,
+    16
+   ],
+   "calf": 6,
+   "fluke_span": 4.6,
+   "flipper": 4.5
+  },
+  "colours": {
+   "back": "#2a3036",
+   "flipper_top": "#5c6670",
+   "flipper_under": "#eef0ec",
+   "flipper_glow_underwater": "#8fd8cf",
+   "belly": "#d8dcd8",
+   "tubercles": "#3c444a"
+  },
+  "body": {
+   "axis": "as right whale",
+   "profile": [
+    {
+     "t": 0,
+     "w": 0.04,
+     "h": 0.03
+    },
+    {
+     "t": 0.06,
+     "w": 0.1,
+     "h": 0.08
+    },
+    {
+     "t": 0.14,
+     "w": 0.15,
+     "h": 0.13
+    },
+    {
+     "t": 0.25,
+     "w": 0.19,
+     "h": 0.18
+    },
+    {
+     "t": 0.35,
+     "w": 0.2,
+     "h": 0.2
+    },
+    {
+     "t": 0.45,
+     "w": 0.19,
+     "h": 0.2
+    },
+    {
+     "t": 0.55,
+     "w": 0.16,
+     "h": 0.18
+    },
+    {
+     "t": 0.65,
+     "w": 0.12,
+     "h": 0.15
+    },
+    {
+     "t": 0.75,
+     "w": 0.08,
+     "h": 0.12
+    },
+    {
+     "t": 0.85,
+     "w": 0.045,
+     "h": 0.08
+    },
+    {
+     "t": 0.95,
+     "w": 0.025,
+     "h": 0.05
+    },
+    {
+     "t": 1,
+     "w": 0.02,
+     "h": 0.03
+    }
+   ],
+   "landmarks": {
+    "blowholes": 0.18,
+    "eye": 0.21,
+    "flipper_root": 0.3,
+    "dorsal_fin": 0.64,
+    "fluke_notch": 1.0
+   },
+   "dorsal": {
+    "height": 0.022,
+    "base": 0.06,
+    "shape": "low, stubby on a hump"
+   },
+   "flipper": {
+    "length": 0.31,
+    "chord": 0.075,
+    "shape": "very long, knobbly leading edge"
+   },
+   "fluke": {
+    "span": 0.32,
+    "chord": 0.09,
+    "shape": "serrated trailing edge, white below in unique pattern"
+   },
+   "notes": "Knobbed flat head, strongly arched tail stock when diving."
+  },
+  "gait": {
+   "type": "vertical fluke undulation",
+   "freq_hz": 0.18,
+   "freq_basis": "Sato scaling at 30 t",
+   "speed_ms": [
+    1.2,
+    2.2
+   ],
+   "amplitude_L": 0.1,
+   "note": "flippers held out like wings, tilt slowly"
+  },
+  "behaviours": [
+   {
+    "name": "blow",
+    "duration_s": 3,
+    "interval_s": "15-30, 4-7 blows per surfacing",
+    "note": "bushy, 3-5 m high (sourced)"
+   },
+   {
+    "name": "fluke-up dive",
+    "duration_s": 5,
+    "interval_s": "every 4-8 min",
+    "note": "back arches, flukes lift vertical, slick 8 m wide lasts 1-3 min"
+   },
+   {
+    "name": "breach",
+    "duration_s": 4,
+    "interval_s": "15-40 in a bout",
+    "note": "spin with flippers spread"
+   },
+   {
+    "name": "flipper slap",
+    "duration_s": 3,
+    "interval_s": "4-10",
+    "note": "white flipper flashes"
+   },
+   {
+    "name": "lobtail",
+    "duration_s": 3,
+    "interval_s": "5-12",
+    "note": ""
+   }
+  ],
+  "from_air": {
+   "shallow_turquoise": "Dark cross shape; flippers glow bright turquoise-white even at 5-8 m depth.",
+   "deep": "Two mint-green glowing flippers appear first, seconds before the back breaks surface."
+  },
+  "facts": [
+   "The flippers are about a third of the body length, the longest of any whale.",
+   "Since 2011 feeding super-groups of 20 to 200 humpbacks have been recorded off the Cape west coast."
+  ],
+  "status": "IUCN Least Concern (from memory)",
+  "sources": [
+   "iNaturalist API, box lat -34.95..-34.15 lon 18.75..20.6, verifiable records",
+   "https://repository.up.ac.za/items/70ac6126-1572-4abc-af78-de15773f8d7d ; https://science.uct.ac.za/node/3587",
+   "https://stellwagen.noaa.gov/visit/whalewatching/whale-behaviors.html",
+   "https://www.ncbi.nlm.nih.gov/pmc/articles/PMC1766382/ (Sato 2007: f = 3.56 m^-0.29, m in kg)",
+   "https://www.scottdunn.com/us/south-africa/guides/whale-watching",
+   "https://en.wikipedia.org/wiki/Humpback_whale"
+  ],
+  "confidence": "colours, body profile fractions, amplitudes, from_air and behaviour timings are modelling estimates unless a source is named in the text"
+ },
+ {
+  "id": "brydes_whale",
+  "category": "whale",
+  "common": "Bryde's whale (inshore form)",
+  "latin": "Balaenoptera brydei / B. edeni brydei (naming disputed; iNaturalist uses B. edeni)",
+  "afrikaans": "Bryde se walvis",
+  "december": "expected",
+  "spawn_probability": 0.8,
+  "where": [
+   {
+    "place": "Between Kleinbaai and Dyer Island",
+    "lat": -34.6336,
+    "lon": 19.3892,
+    "note": "two whales, 20 Dec 2025"
+   },
+   {
+    "place": "Off Hermanus",
+    "lat": -34.436,
+    "lon": 19.255,
+    "note": "record 21 Dec 2025"
+   },
+   {
+    "place": "Off Danger Point, west side",
+    "lat": -34.56,
+    "lon": 19.3,
+    "note": "estimate"
+   },
+   {
+    "place": "Mid Walker Bay",
+    "lat": -34.507,
+    "lon": 19.332,
+    "note": "record 18 Nov 2025"
+   }
+  ],
+  "group_size": "1-2, up to 5 loosely at bait balls",
+  "season": "RESIDENT all year. This is the honest default whale for late December. December records in 2025 on 20 and 21 Dec.",
+  "size_m": {
+   "length": 13,
+   "range": [
+    11,
+    14
+   ],
+   "physical_maturity": "13.1 male, 13.7 female",
+   "dorsal_height": 0.34,
+   "fluke_span": 3
+  },
+  "colours": {
+   "back": "#3f4a52",
+   "back_sun": "#77858c",
+   "flank": "#66727a",
+   "throat": "#c9c3bd",
+   "throat_feeding": "#d9b3a6",
+   "underwater": "#3f8585"
+  },
+  "body": {
+   "axis": "as right whale",
+   "profile": [
+    {
+     "t": 0,
+     "w": 0.015,
+     "h": 0.02
+    },
+    {
+     "t": 0.05,
+     "w": 0.055,
+     "h": 0.05
+    },
+    {
+     "t": 0.12,
+     "w": 0.085,
+     "h": 0.08
+    },
+    {
+     "t": 0.2,
+     "w": 0.11,
+     "h": 0.11
+    },
+    {
+     "t": 0.3,
+     "w": 0.13,
+     "h": 0.13
+    },
+    {
+     "t": 0.4,
+     "w": 0.135,
+     "h": 0.14
+    },
+    {
+     "t": 0.5,
+     "w": 0.125,
+     "h": 0.135
+    },
+    {
+     "t": 0.6,
+     "w": 0.1,
+     "h": 0.12
+    },
+    {
+     "t": 0.7,
+     "w": 0.075,
+     "h": 0.1
+    },
+    {
+     "t": 0.8,
+     "w": 0.05,
+     "h": 0.08
+    },
+    {
+     "t": 0.9,
+     "w": 0.03,
+     "h": 0.055
+    },
+    {
+     "t": 1,
+     "w": 0.015,
+     "h": 0.025
+    }
+   ],
+   "landmarks": {
+    "blowholes": 0.17,
+    "eye": 0.2,
+    "flipper_root": 0.3,
+    "throat_grooves_end": 0.55,
+    "dorsal_fin": 0.72,
+    "fluke_notch": 1.0
+   },
+   "dorsal": {
+    "height": 0.027,
+    "base": 0.035,
+    "shape": "upright, strongly falcate, often ragged trailing edge"
+   },
+   "flipper": {
+    "length": 0.1,
+    "chord": 0.025,
+    "shape": "slim, pointed"
+   },
+   "fluke": {
+    "span": 0.23,
+    "chord": 0.06,
+    "shape": "straight trailing edge"
+   },
+   "notes": "Long slim torpedo. Three parallel ridges on top of the rostrum are the key field mark from above."
+  },
+  "gait": {
+   "type": "vertical fluke undulation",
+   "freq_hz": 0.22,
+   "freq_basis": "Sato scaling at 15 t",
+   "speed_ms": [
+    1.0,
+    3.0
+   ],
+   "lunge_ms": 5,
+   "amplitude_L": 0.09,
+   "note": "erratic course changes when feeding"
+  },
+  "behaviours": [
+   {
+    "name": "blow",
+    "duration_s": 2,
+    "interval_s": "10-20, 2-5 blows",
+    "note": "thin column 3-4 m, often hard to see (estimate)"
+   },
+   {
+    "name": "surface roll",
+    "duration_s": 4,
+    "interval_s": "-",
+    "note": "head, long back, fin; flukes NOT raised"
+   },
+   {
+    "name": "surface lunge",
+    "duration_s": 5,
+    "interval_s": "60-240 at a bait ball",
+    "note": "on side or oblique, throat pouch swells to 2x width, gannets and shearwaters around"
+   },
+   {
+    "name": "dive",
+    "duration_s": [
+     120,
+     600
+    ],
+    "interval_s": "-",
+    "note": "row of slick footprints, 4-5 m each"
+   }
+  ],
+  "from_air": {
+   "shallow_turquoise": "Slim smoky grey needle with a pale edge to the jaw.",
+   "deep": "Steel-blue streak, small hooked fin far back; often found because birds circle above it."
+  },
+  "facts": [
+   "The inshore Bryde's whale does not migrate; it lives over the South African shelf all year.",
+   "Its population is small, with a working estimate of about 600 animals, and it is nationally listed as Vulnerable."
+  ],
+  "status": "South Africa: Vulnerable (D1), inshore population; global listing varies by taxonomy",
+  "sources": [
+   "https://sharkwatchsa.com/daily-blog-20-december-2025/ , .../daily-blog-29-december-2025/ , .../daily-blog-15-december-2025/",
+   "iNaturalist API, box lat -34.95..-34.15 lon 18.75..20.6, verifiable records",
+   "https://speciesstatus.sanbi.org/assessment/last-assessment/1956/",
+   "https://www.up.ac.za/news/whale-unit-conducts-boat-based-research-data-deficient-and-vulnerable-brydes-whales-sw-cape",
+   "https://www.ncbi.nlm.nih.gov/pmc/articles/PMC1766382/ (Sato 2007: f = 3.56 m^-0.29, m in kg)",
+   "https://en.wikipedia.org/wiki/Bryde%27s_whale"
+  ],
+  "confidence": "colours, body profile fractions, amplitudes, from_air and behaviour timings are modelling estimates unless a source is named in the text"
+ },
+ {
+  "id": "orca",
+  "category": "dolphin",
+  "common": "Orca (killer whale)",
+  "latin": "Orcinus orca",
+  "afrikaans": "Moordvis",
+  "december": "rare",
+  "spawn_probability": 0.06,
+  "surprise": true,
+  "where": [
+   {
+    "place": "Off Pearly Beach",
+    "lat": -34.7,
+    "lon": 19.44,
+    "note": "17 sevengill sharks killed here by Port and Starboard on 24 Feb 2023"
+   },
+   {
+    "place": "Danger Point / Gansbaai",
+    "lat": -34.65,
+    "lon": 19.33,
+    "note": "site of the 2017 white shark kills"
+   },
+   {
+    "place": "Mouth of Walker Bay",
+    "lat": -34.48,
+    "lon": 19.23,
+    "note": "a pod of at least 15 crossed the bay in 2019"
+   }
+  ],
+  "group_size": "Port and Starboard: 2 adult males. Other pods 3-15.",
+  "season": "RARE, any month. No late-December 2026 report found. Defensible as a surprise because the pair range widely between Namibia and Algoa Bay and are often recorded off Gansbaai. Best trigger: bronze whalers suddenly absent from The Shallows, then two black fins that both flop, one to each side.",
+  "size_m": {
+   "length": 7,
+   "male": [
+    6,
+    8
+   ],
+   "female": [
+    5,
+    7
+   ],
+   "male_dorsal": 1.6,
+   "fluke_span": 2.2
+  },
+  "colours": {
+   "back": "#14171a",
+   "belly": "#f2f2ec",
+   "eye_patch": "#f4f4ee",
+   "saddle": "#7f8a8f",
+   "underwater_white": "#a9e0d6"
+  },
+  "body": {
+   "axis": "as right whale",
+   "profile": [
+    {
+     "t": 0,
+     "w": 0.04,
+     "h": 0.05
+    },
+    {
+     "t": 0.05,
+     "w": 0.1,
+     "h": 0.1
+    },
+    {
+     "t": 0.12,
+     "w": 0.15,
+     "h": 0.15
+    },
+    {
+     "t": 0.22,
+     "w": 0.19,
+     "h": 0.19
+    },
+    {
+     "t": 0.35,
+     "w": 0.215,
+     "h": 0.215
+    },
+    {
+     "t": 0.45,
+     "w": 0.21,
+     "h": 0.21
+    },
+    {
+     "t": 0.55,
+     "w": 0.18,
+     "h": 0.19
+    },
+    {
+     "t": 0.65,
+     "w": 0.14,
+     "h": 0.16
+    },
+    {
+     "t": 0.75,
+     "w": 0.09,
+     "h": 0.12
+    },
+    {
+     "t": 0.85,
+     "w": 0.05,
+     "h": 0.08
+    },
+    {
+     "t": 0.95,
+     "w": 0.03,
+     "h": 0.05
+    },
+    {
+     "t": 1,
+     "w": 0.02,
+     "h": 0.025
+    }
+   ],
+   "landmarks": {
+    "eye_patch": [
+     0.11,
+     0.17
+    ],
+    "blowhole": 0.13,
+    "flipper_root": 0.24,
+    "dorsal_fin": 0.45,
+    "saddle": [
+     0.48,
+     0.6
+    ],
+    "fluke_notch": 1.0
+   },
+   "dorsal": {
+    "height": 0.23,
+    "base": 0.15,
+    "shape": "normal male: tall triangle. Port: collapsed to the LEFT, Starboard: collapsed to the RIGHT. Bend starts near 1/3 height, tip hangs towards the back"
+   },
+   "flipper": {
+    "length": 0.18,
+    "chord": 0.12,
+    "shape": "large round paddle in males"
+   },
+   "fluke": {
+    "span": 0.3,
+    "chord": 0.1,
+    "shape": "convex, notched"
+   },
+   "notes": "Port and Starboard belong to a 'flat-toothed' type; do not draw a very large eye patch."
+  },
+  "gait": {
+   "type": "vertical fluke undulation",
+   "freq_hz": 0.3,
+   "freq_basis": "Sato scaling at 5 t",
+   "speed_ms": [
+    1.6,
+    3.5
+   ],
+   "burst_ms": 12,
+   "amplitude_L": 0.1,
+   "note": "pair travel side by side 5-20 m apart"
+  },
+  "behaviours": [
+   {
+    "name": "blow",
+    "duration_s": 2,
+    "interval_s": "15-30, 3-5 blows",
+    "note": "bushy, 2-3 m"
+   },
+   {
+    "name": "shallow roll",
+    "duration_s": 3,
+    "interval_s": "-",
+    "note": "fin tip first; collapsed fins lie on the back and give a lopsided silhouette"
+   },
+   {
+    "name": "dive",
+    "duration_s": [
+     180,
+     480
+    ],
+    "interval_s": "-",
+    "note": ""
+   },
+   {
+    "name": "tail slap",
+    "duration_s": 2,
+    "interval_s": "rare",
+    "note": ""
+   },
+   {
+    "name": "shark kill aftermath",
+    "duration_s": [
+     120,
+     600
+    ],
+    "interval_s": "scripted",
+    "note": "oily slick, gulls and giant petrels gather; suggest, do not show gore"
+   }
+  ],
+  "from_air": {
+   "shallow_turquoise": "Crisp black and white; white belly flashes when rolling.",
+   "deep": "Black lozenge with grey saddle; white eye patches glow green."
+  },
+  "facts": [
+   "Port and Starboard are two adult males named for their dorsal fins, which collapse to the left and to the right.",
+   "They remove the oil-rich livers of sharks with great precision, and white sharks abandoned Gansbaai for long periods after their attacks."
+  ],
+  "story": "First reported near Luderitz in 2009; linked to False Bay sevengill kills from 2015. White shark carcasses without livers washed up at Gansbaai in 2017 (five per press, at least seven per Wikipedia), including a 4.9 m female. White sharks left the site, in one case for about 2.5 years. In June 2023 Starboard killed a white shark alone at Mossel Bay, the first such record. A Sept 2026 press piece still treats Starboard as the suspect for the absence in False Bay.",
+  "status": "IUCN Data Deficient (from memory)",
+  "sources": [
+   "https://en.wikipedia.org/wiki/Port_and_Starboard_(orcas)",
+   "https://dailymaverick.co.za/article/2026-09-23-great-white-shark-spotted-in-false-bay-after-eight-year-absence",
+   "https://www.nhm.ac.uk/discover/news/2024/march/solo-south-african-orcas-learn-how-hunt-great-white-sharks.html",
+   "https://issuu.com/dwaal/docs/the_village_news_28_aug_-_4_sep_2019/s/135823",
+   "https://www.ncbi.nlm.nih.gov/pmc/articles/PMC1766382/ (Sato 2007: f = 3.56 m^-0.29, m in kg)",
+   "https://en.wikipedia.org/wiki/Orca"
+  ],
+  "confidence": "colours, body profile fractions, amplitudes, from_air and behaviour timings are modelling estimates unless a source is named in the text"
+ },
+ {
+  "id": "great_white_shark",
+  "category": "shark",
+  "common": "Great white shark",
+  "latin": "Carcharodon carcharias",
+  "afrikaans": "Witdoodshaai",
+  "december": "rare",
+  "spawn_probability": 0.08,
+  "surprise": true,
+  "where": [
+   {
+    "place": "The Shallows / Joubertsdam, off Franskraal-Kleinbaai",
+    "lat": -34.6376,
+    "lon": 19.4298,
+    "note": "position taken from tour-boat iNaturalist records"
+   },
+   {
+    "place": "Shark Alley, Dyer-Geyser channel",
+    "lat": -34.6862,
+    "lon": 19.4195,
+    "note": "historic site"
+   },
+   {
+    "place": "Off Arniston",
+    "lat": -34.665,
+    "lon": 20.27,
+    "note": "public record dated 31 Jan 2026, position approximate"
+   },
+   {
+    "place": "Struisbaai bay",
+    "lat": -34.78,
+    "lon": 20.085,
+    "note": "a white shark was tagged at Struisbaai in 2023"
+   }
+  ],
+  "group_size": "1",
+  "season": "Historically common here (summer inshore along beaches), now scarce since 2017. Operators reported single animals of about 3-3.3 m in early and mid 2026. None listed in the 12 operator logs found for 10-22 Dec 2026. Use one animal at most, as a prize sighting.",
+  "size_m": {
+   "length": 3.3,
+   "range": [
+    2.5,
+    4.9
+   ],
+   "mature_female": 4.7
+  },
+  "colours": {
+   "back": "#6b706c",
+   "back_shallow_sun": "#8a8a7c",
+   "belly": "#eef0ea",
+   "fin_tip_under": "#2b2e2e",
+   "underwater": "#4f8a86"
+  },
+  "body": {
+   "axis": "t=0 snout, 1=tip of upper tail lobe",
+   "profile": [
+    {
+     "t": 0,
+     "w": 0.01,
+     "h": 0.01
+    },
+    {
+     "t": 0.05,
+     "w": 0.07,
+     "h": 0.07
+    },
+    {
+     "t": 0.12,
+     "w": 0.12,
+     "h": 0.13
+    },
+    {
+     "t": 0.22,
+     "w": 0.16,
+     "h": 0.18
+    },
+    {
+     "t": 0.33,
+     "w": 0.175,
+     "h": 0.2
+    },
+    {
+     "t": 0.45,
+     "w": 0.16,
+     "h": 0.19
+    },
+    {
+     "t": 0.55,
+     "w": 0.12,
+     "h": 0.15
+    },
+    {
+     "t": 0.65,
+     "w": 0.08,
+     "h": 0.1
+    },
+    {
+     "t": 0.75,
+     "w": 0.05,
+     "h": 0.06
+    },
+    {
+     "t": 0.82,
+     "w": 0.055,
+     "h": 0.035
+    },
+    {
+     "t": 0.86,
+     "w": 0.03,
+     "h": 0.03
+    }
+   ],
+   "landmarks": {
+    "eye": 0.07,
+    "gills": [
+     0.19,
+     0.25
+    ],
+    "pectoral_root": 0.27,
+    "first_dorsal": [
+     0.36,
+     0.46
+    ],
+    "pelvic": 0.6,
+    "second_dorsal": 0.72,
+    "keel": 0.8,
+    "tail_fork": 0.87
+   },
+   "dorsal": {
+    "height": 0.1,
+    "base": 0.1,
+    "shape": "broad triangle"
+   },
+   "pectoral": {
+    "length": 0.2,
+    "chord": 0.1
+   },
+   "tail": {
+    "upper": 0.2,
+    "lower": 0.17,
+    "shape": "near-symmetrical crescent"
+   },
+   "notes": "Girth is the cue against bronze whaler: wide shoulders, conical snout, crescent tail, sharp grey/white line."
+  },
+  "gait": {
+   "type": "lateral tail sweep, stiff front half",
+   "freq_hz": 0.6,
+   "freq_basis": "derived from Watanabe fit speed = 1.96 f + 0.28 at 1.5 m/s",
+   "speed_ms": [
+    0.8,
+    1.9
+   ],
+   "burst": "3.3 Hz and 6.7 m/s measured in a seal attack",
+   "amplitude_L": 0.1,
+   "note": "slow patrol, long smooth turns"
+  },
+  "behaviours": [
+   {
+    "name": "patrol just below surface",
+    "duration_s": [
+     60,
+     900
+    ],
+    "interval_s": "-",
+    "note": "parallel to beach, 2-5 m of water"
+   },
+   {
+    "name": "fin above surface",
+    "duration_s": [
+     3,
+     20
+    ],
+    "interval_s": "60-300",
+    "note": ""
+   },
+   {
+    "name": "breach on seal",
+    "duration_s": 2,
+    "interval_s": "extremely rare now",
+    "note": "do not schedule"
+   }
+  ],
+  "from_air": {
+   "shallow_turquoise": "Thick grey-brown torpedo with its shadow on the sand.",
+   "deep": "Dull green-grey shape, lost below about 4-6 m."
+  },
+  "facts": [
+   "Great white sharks were once the star of Gansbaai but have been scarce since orcas began killing them in 2017.",
+   "They are warm-bodied hunters that can burst at more than 6 metres per second."
+  ],
+  "status": "IUCN Vulnerable",
+  "sources": [
+   "https://dailymaverick.co.za/article/2026-09-23-great-white-shark-spotted-in-false-bay-after-eight-year-absence",
+   "https://www.int-res.com/abstracts/meps/v621/p221-227 ; https://cob.silverchair.com/jeb/article-pdf/222/4/jeb185603/1919599/jeb185603.pdf",
+   "iNaturalist API, box lat -34.95..-34.15 lon 18.75..20.6, verifiable records",
+   "https://sharkwatchsa.com/daily-blog-20-december-2026/ (same URL pattern for 10-22 Dec 2026)",
+   "https://xplorio.com/gansbaai/en/blog/shark-cage-diving/129508/daily-blog-16-february-2026-shark-cage-diving-in-south-africa/",
+   "https://en.wikipedia.org/wiki/Great_white_shark"
+  ],
+  "confidence": "colours, body profile fractions, amplitudes, from_air and behaviour timings are modelling estimates unless a source is named in the text"
+ },
+ {
+  "id": "bronze_whaler",
+  "category": "shark",
+  "common": "Bronze whaler (copper shark)",
+  "latin": "Carcharhinus brachyurus",
+  "afrikaans": "Bronshaai / koperhaai",
+  "december": "expected",
+  "spawn_probability": 0.95,
+  "where": [
+   {
+    "place": "The Shallows / Joubertsdam, off Franskraal-Kleinbaai",
+    "lat": -34.6376,
+    "lon": 19.4298,
+    "note": "position taken from tour-boat iNaturalist records"
+   },
+   {
+    "place": "Die Plaat, Walker Bay surf",
+    "lat": -34.49,
+    "lon": 19.35,
+    "note": "estimate"
+   },
+   {
+    "place": "Pearly Beach surf",
+    "lat": -34.668,
+    "lon": 19.48,
+    "note": "estimate"
+   },
+   {
+    "place": "Struisbaai long beach",
+    "lat": -34.77,
+    "lon": 20.06,
+    "note": "estimate"
+   }
+  ],
+  "group_size": "3-15 near The Shallows, loose; singles along beaches",
+  "season": "PEAK. In every operator log checked for Dec 2024, 2025 and 10-22 Dec 2026. 19 Dec 2026: arriving in greater numbers, mostly large females.",
+  "size_m": {
+   "length": 2.4,
+   "range": [
+    1.6,
+    3.0
+   ],
+   "max": 3.3
+  },
+  "colours": {
+   "back": "#8a7450",
+   "back_sun": "#b59a68",
+   "belly": "#ece8dc",
+   "fin_edge": "#5b4d38",
+   "underwater": "#7d9478"
+  },
+  "body": {
+   "axis": "as white shark",
+   "profile": [
+    {
+     "t": 0,
+     "w": 0.02,
+     "h": 0.012
+    },
+    {
+     "t": 0.05,
+     "w": 0.075,
+     "h": 0.05
+    },
+    {
+     "t": 0.12,
+     "w": 0.105,
+     "h": 0.09
+    },
+    {
+     "t": 0.22,
+     "w": 0.125,
+     "h": 0.125
+    },
+    {
+     "t": 0.33,
+     "w": 0.13,
+     "h": 0.14
+    },
+    {
+     "t": 0.45,
+     "w": 0.115,
+     "h": 0.13
+    },
+    {
+     "t": 0.55,
+     "w": 0.09,
+     "h": 0.105
+    },
+    {
+     "t": 0.65,
+     "w": 0.06,
+     "h": 0.075
+    },
+    {
+     "t": 0.73,
+     "w": 0.035,
+     "h": 0.045
+    },
+    {
+     "t": 0.78,
+     "w": 0.025,
+     "h": 0.03
+    }
+   ],
+   "landmarks": {
+    "eye": 0.07,
+    "gills": [
+     0.17,
+     0.22
+    ],
+    "pectoral_root": 0.22,
+    "first_dorsal": [
+     0.3,
+     0.39
+    ],
+    "pelvic": 0.52,
+    "second_dorsal": 0.63,
+    "tail_fork": 0.8
+   },
+   "dorsal": {
+    "height": 0.09,
+    "base": 0.09,
+    "shape": "tall, pointed, concave rear edge"
+   },
+   "pectoral": {
+    "length": 0.18,
+    "chord": 0.08,
+    "shape": "long sickle"
+   },
+   "tail": {
+    "upper": 0.25,
+    "lower": 0.11,
+    "shape": "long upper lobe"
+   },
+   "notes": "Slim, blunt broad snout, no ridge between dorsals."
+  },
+  "gait": {
+   "type": "lateral sweep, wave from mid-body",
+   "freq_hz": 0.9,
+   "freq_basis": "estimate from white-shark fit scaled to length",
+   "speed_ms": [
+    0.7,
+    1.6
+   ],
+   "burst_ms": 6,
+   "amplitude_L": 0.12,
+   "note": "sinuous; circling radius 5-15 m"
+  },
+  "behaviours": [
+   {
+    "name": "circling",
+    "duration_s": [
+     30,
+     300
+    ],
+    "interval_s": "-",
+    "note": "round a cage boat"
+   },
+   {
+    "name": "fin cutting surface",
+    "duration_s": [
+     2,
+     15
+    ],
+    "interval_s": "20-120",
+    "note": ""
+   },
+   {
+    "name": "school hunting",
+    "duration_s": [
+     60,
+     600
+    ],
+    "interval_s": "rare",
+    "note": "fish pack into a ball, sharks pass through in turn"
+   }
+  ],
+  "from_air": {
+   "shallow_turquoise": "Coppery-olive slivers with sharp shadows on sand: the classic shot.",
+   "deep": "Bronze glint only when banking near the surface."
+  },
+  "facts": [
+   "Bronze whalers gather in shallow water in spring and summer and are now the main shark seen by Gansbaai's cage divers.",
+   "They sometimes hunt in large groups, herding fish into a tight ball."
+  ],
+  "status": "IUCN Vulnerable (from memory)",
+  "sources": [
+   "https://sharkwatchsa.com/daily-blog-27-december-2024/ and neighbouring days",
+   "https://sharkwatchsa.com/daily-blog-20-december-2025/ , .../daily-blog-29-december-2025/ , .../daily-blog-15-december-2025/",
+   "https://sharkwatchsa.com/daily-blog-20-december-2026/ (same URL pattern for 10-22 Dec 2026)",
+   "iNaturalist API, box lat -34.95..-34.15 lon 18.75..20.6, verifiable records",
+   "https://en.wikipedia.org/wiki/Copper_shark"
+  ],
+  "confidence": "colours, body profile fractions, amplitudes, from_air and behaviour timings are modelling estimates unless a source is named in the text"
+ },
+ {
+  "id": "smooth_hammerhead",
+  "category": "shark",
+  "common": "Smooth hammerhead",
+  "latin": "Sphyrna zygaena",
+  "afrikaans": "Gladde hamerkop",
+  "december": "possible",
+  "spawn_probability": 0.15,
+  "where": [
+   {
+    "place": "The Shallows / Joubertsdam, off Franskraal-Kleinbaai",
+    "lat": -34.6376,
+    "lon": 19.4298,
+    "note": "position taken from tour-boat iNaturalist records"
+   },
+   {
+    "place": "Struisbaai bay",
+    "lat": -34.79,
+    "lon": 20.09,
+    "note": "estimate"
+   }
+  ],
+  "group_size": "1; juveniles school (hundreds recorded off Eastern Cape)",
+  "season": "Summer visitor. Juvenile seen at Gansbaai 20 Dec 2026; one also on 15 Dec 2025.",
+  "size_m": {
+   "length": 1.4,
+   "range": [
+    1.0,
+    3.0
+   ]
+  },
+  "colours": {
+   "back": "#6f6a55",
+   "back_sun": "#94896a",
+   "belly": "#eceae0"
+  },
+  "body": {
+   "axis": "as white shark",
+   "profile": [
+    {
+     "t": 0,
+     "w": 0.26,
+     "h": 0.02
+    },
+    {
+     "t": 0.05,
+     "w": 0.24,
+     "h": 0.03
+    },
+    {
+     "t": 0.08,
+     "w": 0.08,
+     "h": 0.06
+    },
+    {
+     "t": 0.2,
+     "w": 0.1,
+     "h": 0.11
+    },
+    {
+     "t": 0.35,
+     "w": 0.11,
+     "h": 0.12
+    },
+    {
+     "t": 0.5,
+     "w": 0.08,
+     "h": 0.1
+    },
+    {
+     "t": 0.65,
+     "w": 0.05,
+     "h": 0.06
+    },
+    {
+     "t": 0.76,
+     "w": 0.025,
+     "h": 0.03
+    }
+   ],
+   "landmarks": {
+    "hammer": [
+     0,
+     0.07
+    ],
+    "pectoral_root": 0.21,
+    "first_dorsal": [
+     0.27,
+     0.36
+    ],
+    "tail_fork": 0.78
+   },
+   "dorsal": {
+    "height": 0.12,
+    "base": 0.09
+   },
+   "tail": {
+    "upper": 0.27,
+    "lower": 0.11
+   },
+   "notes": "Hammer span about 0.26 L with a smooth arched front edge and no centre notch."
+  },
+  "gait": {
+   "type": "lateral sweep, head yaws visibly",
+   "freq_hz": 1.0,
+   "freq_basis": "estimate",
+   "speed_ms": [
+    0.7,
+    1.5
+   ],
+   "amplitude_L": 0.12
+  },
+  "behaviours": [
+   {
+    "name": "surface cruise",
+    "duration_s": [
+     20,
+     120
+    ],
+    "interval_s": "-",
+    "note": "tall fin cuts surface"
+   }
+  ],
+  "from_air": {
+   "shallow_turquoise": "Unmistakable T-shape.",
+   "deep": "Rarely visible."
+  },
+  "facts": [
+   "The wide head improves the shark's electrical sense and vision.",
+   "A juvenile hammerhead surprised guests off Gansbaai on 20 December 2026."
+  ],
+  "status": "IUCN Vulnerable (from memory)",
+  "sources": [
+   "https://sharkwatchsa.com/daily-blog-20-december-2026/ (same URL pattern for 10-22 Dec 2026)",
+   "https://sharkwatchsa.com/daily-blog-20-december-2025/ , .../daily-blog-29-december-2025/ , .../daily-blog-15-december-2025/",
+   "https://en.wikipedia.org/wiki/Smooth_hammerhead"
+  ],
+  "confidence": "colours, body profile fractions, amplitudes, from_air and behaviour timings are modelling estimates unless a source is named in the text; first fact is general knowledge, not checked here"
+ },
+ {
+  "id": "common_dolphin",
+  "category": "dolphin",
+  "common": "Common dolphin (long-beaked form)",
+  "latin": "Delphinus delphis (formerly D. capensis)",
+  "afrikaans": "Gewone dolfyn",
+  "december": "expected",
+  "spawn_probability": 0.75,
+  "where": [
+   {
+    "place": "Walker Bay off Hermanus",
+    "lat": -34.44,
+    "lon": 19.25,
+    "note": "record 29 Dec 2025 (-34.4435, 19.2363)"
+   },
+   {
+    "place": "Off Kleinmond / Palmiet",
+    "lat": -34.365,
+    "lon": 19.0,
+    "note": "record 26 Dec 2024"
+   },
+   {
+    "place": "Off Hangklip-Betty's Bay",
+    "lat": -34.385,
+    "lon": 18.87,
+    "note": "record 16 Dec 2024"
+   },
+   {
+    "place": "Off Gansbaai",
+    "lat": -34.581,
+    "lon": 19.32,
+    "note": "record 20 Dec 2020; also large pod 29 Dec 2025"
+   },
+   {
+    "place": "Agulhas Bank",
+    "lat": -34.92,
+    "lon": 19.85,
+    "note": "estimate"
+   }
+  ],
+  "group_size": "100-1000 typical show pod; superpods of several thousand occur. Subgroups of 20-30.",
+  "season": "All year, wide-ranging. December records in 2020, 2021, 2024, 2025.",
+  "size_m": {
+   "length": 2.2,
+   "range": [
+    1.9,
+    2.5
+   ],
+   "calf": 0.9
+  },
+  "colours": {
+   "back": "#2f363c",
+   "front_flank": "#d8b878",
+   "rear_flank": "#9aa4a6",
+   "belly": "#f1efe6",
+   "underwater": "#5d8f92",
+   "splash": "#ffffff"
+  },
+  "body": {
+   "axis": "t=0 beak tip, 1=fluke notch",
+   "profile": [
+    {
+     "t": 0,
+     "w": 0.012,
+     "h": 0.012
+    },
+    {
+     "t": 0.06,
+     "w": 0.025,
+     "h": 0.025
+    },
+    {
+     "t": 0.075,
+     "w": 0.05,
+     "h": 0.06
+    },
+    {
+     "t": 0.12,
+     "w": 0.09,
+     "h": 0.1
+    },
+    {
+     "t": 0.2,
+     "w": 0.13,
+     "h": 0.145
+    },
+    {
+     "t": 0.32,
+     "w": 0.165,
+     "h": 0.18
+    },
+    {
+     "t": 0.42,
+     "w": 0.17,
+     "h": 0.185
+    },
+    {
+     "t": 0.55,
+     "w": 0.14,
+     "h": 0.16
+    },
+    {
+     "t": 0.7,
+     "w": 0.08,
+     "h": 0.11
+    },
+    {
+     "t": 0.85,
+     "w": 0.035,
+     "h": 0.06
+    },
+    {
+     "t": 1,
+     "w": 0.02,
+     "h": 0.02
+    }
+   ],
+   "landmarks": {
+    "beak_end": 0.07,
+    "blowhole": 0.14,
+    "eye": 0.13,
+    "flipper_root": 0.23,
+    "dorsal_fin": 0.48,
+    "saddle_point_low": 0.48,
+    "fluke_notch": 1
+   },
+   "dorsal": {
+    "height": 0.09,
+    "base": 0.12,
+    "shape": "tall falcate"
+   },
+   "flipper": {
+    "length": 0.14,
+    "chord": 0.05
+   },
+   "fluke": {
+    "span": 0.22,
+    "chord": 0.07
+   },
+   "notes": "Hourglass side pattern: ochre in front, grey behind, dark V under the fin."
+  },
+  "gait": {
+   "type": "vertical undulation + porpoising",
+   "freq_hz": [
+    1.0,
+    2.5
+   ],
+   "freq_basis": "Sato scaling gives 0.94 at 100 kg; faster when travelling (estimate)",
+   "speed_ms": [
+    2,
+    5
+   ],
+   "porpoise_ms": [
+    6,
+    8.2
+   ],
+   "amplitude_L": 0.1
+  },
+  "behaviours": [
+   {
+    "name": "porpoise leap",
+    "duration_s": [
+     0.7,
+     1.0
+    ],
+    "interval_s": "2-5",
+    "note": "ballistic arc: published model uses 49 deg launch and mean 8.2 m/s horizontal, giving about 1.9 s airtime at the full value; use 30-40 deg, 0.6-1.0 m high, 3-6 m long for ordinary travel"
+   },
+   {
+    "name": "side slap",
+    "duration_s": 1.5,
+    "interval_s": "random",
+    "note": ""
+   },
+   {
+    "name": "bow or whale riding",
+    "duration_s": [
+     10,
+     60
+    ],
+    "interval_s": "-",
+    "note": "will ride in front of a Bryde's whale"
+   },
+   {
+    "name": "front line",
+    "duration_s": [
+     60,
+     900
+    ],
+    "interval_s": "-",
+    "note": "pod moves as a wide band 50-300 m across, white water at the leading edge"
+   }
+  ],
+  "from_air": {
+   "shallow_turquoise": "Rare in shallows.",
+   "deep": "A field of white ticks and dark commas on blue; just-submerged animals are pale grey-green streaks with a short bubble trail."
+  },
+  "facts": [
+   "Common dolphins can gather in pods of thousands.",
+   "South African common dolphins use signature whistles, much like names."
+  ],
+  "status": "IUCN Least Concern (from memory)",
+  "sources": [
+   "https://sharkwatchsa.com/daily-blog-20-december-2025/ , .../daily-blog-29-december-2025/ , .../daily-blog-15-december-2025/",
+   "iNaturalist API, box lat -34.95..-34.15 lon 18.75..20.6, verifiable records",
+   "https://swfsc-publications.fisheries.noaa.gov/publications/CR/1988/8807.PDF",
+   "https://www.ncbi.nlm.nih.gov/pmc/articles/PMC1766382/ (Sato 2007: f = 3.56 m^-0.29, m in kg)",
+   "https://www.hermanusonline.mobi/common-dolphins-the-acrobats-of-the-ocean",
+   "https://en.wikipedia.org/wiki/Common_dolphin"
+  ],
+  "confidence": "colours, body profile fractions, amplitudes, from_air and behaviour timings are modelling estimates unless a source is named in the text"
+ },
+ {
+  "id": "bottlenose_dolphin",
+  "category": "dolphin",
+  "common": "Indo-Pacific bottlenose dolphin",
+  "latin": "Tursiops aduncus",
+  "afrikaans": "Indo-Pasifiese stompneusdolfyn",
+  "december": "likely",
+  "spawn_probability": 0.5,
+  "where": [
+   {
+    "place": "Surf line, Die Plaat",
+    "lat": -34.49,
+    "lon": 19.35,
+    "note": "estimate"
+   },
+   {
+    "place": "Struisbaai long beach",
+    "lat": -34.75,
+    "lon": 20.075,
+    "note": "estimate"
+   },
+   {
+    "place": "Off Hermanus",
+    "lat": -34.427,
+    "lon": 19.24,
+    "note": "records 29 Jan 2026"
+   },
+   {
+    "place": "Arniston bay",
+    "lat": -34.672,
+    "lon": 20.245,
+    "note": "estimate"
+   }
+  ],
+  "group_size": "10-60 (estimate), up to 200+",
+  "season": "Year-round coastal resident; records in Nov and Jan here, none for December in iNaturalist.",
+  "size_m": {
+   "length": 2.4,
+   "max": 2.6,
+   "calf": 1.1
+  },
+  "colours": {
+   "back": "#6c777d",
+   "back_sun": "#96a1a5",
+   "belly": "#d9d9d3",
+   "underwater": "#7fa9a6"
+  },
+  "body": {
+   "axis": "as common dolphin",
+   "profile": [
+    {
+     "t": 0,
+     "w": 0.02,
+     "h": 0.02
+    },
+    {
+     "t": 0.045,
+     "w": 0.03,
+     "h": 0.035
+    },
+    {
+     "t": 0.06,
+     "w": 0.06,
+     "h": 0.08
+    },
+    {
+     "t": 0.12,
+     "w": 0.11,
+     "h": 0.12
+    },
+    {
+     "t": 0.22,
+     "w": 0.155,
+     "h": 0.165
+    },
+    {
+     "t": 0.35,
+     "w": 0.18,
+     "h": 0.195
+    },
+    {
+     "t": 0.45,
+     "w": 0.18,
+     "h": 0.19
+    },
+    {
+     "t": 0.58,
+     "w": 0.14,
+     "h": 0.16
+    },
+    {
+     "t": 0.72,
+     "w": 0.08,
+     "h": 0.11
+    },
+    {
+     "t": 0.86,
+     "w": 0.035,
+     "h": 0.06
+    },
+    {
+     "t": 1,
+     "w": 0.02,
+     "h": 0.02
+    }
+   ],
+   "landmarks": {
+    "beak_end": 0.055,
+    "blowhole": 0.13,
+    "flipper_root": 0.23,
+    "dorsal_fin": 0.48,
+    "fluke_notch": 1
+   },
+   "dorsal": {
+    "height": 0.095,
+    "base": 0.13
+   },
+   "flipper": {
+    "length": 0.15,
+    "chord": 0.06
+   },
+   "fluke": {
+    "span": 0.24,
+    "chord": 0.07
+   },
+   "notes": "Plain grey, stubbier beak than common dolphin."
+  },
+  "gait": {
+   "type": "vertical undulation",
+   "freq_hz": [
+    0.8,
+    2.0
+   ],
+   "freq_basis": "Sato scaling 0.79 at 180 kg",
+   "speed_ms": [
+    1.2,
+    4
+   ],
+   "amplitude_L": 0.1
+  },
+  "behaviours": [
+   {
+    "name": "wave riding",
+    "duration_s": [
+     5,
+     12
+    ],
+    "interval_s": "30-120",
+    "note": "line of 3-10 inside the face of a swell, then peel out over the back: signature shot"
+   },
+   {
+    "name": "slow roll",
+    "duration_s": 1.5,
+    "interval_s": "15-40",
+    "note": ""
+   },
+   {
+    "name": "breach",
+    "duration_s": 1.5,
+    "interval_s": "rare",
+    "note": ""
+   }
+  ],
+  "from_air": {
+   "shallow_turquoise": "Clear grey shapes with shadows, tight formation.",
+   "deep": "Grey streaks."
+  },
+  "facts": [
+   "These dolphins often ride waves along open beaches.",
+   "They live close to shore, usually in smaller groups than common dolphins."
+  ],
+  "status": "IUCN Near Threatened (from memory)",
+  "sources": [
+   "iNaturalist API, box lat -34.95..-34.15 lon 18.75..20.6, verifiable records",
+   "https://www.ncbi.nlm.nih.gov/pmc/articles/PMC1766382/ (Sato 2007: f = 3.56 m^-0.29, m in kg)",
+   "https://en.wikipedia.org/wiki/Indo-Pacific_bottlenose_dolphin"
+  ],
+  "confidence": "colours, body profile fractions, amplitudes, from_air and behaviour timings are modelling estimates unless a source is named in the text"
+ },
+ {
+  "id": "humpback_dolphin",
+  "category": "dolphin",
+  "common": "Indian Ocean humpback dolphin",
+  "latin": "Sousa plumbea",
+  "afrikaans": "Boggelrugdolfyn",
+  "december": "likely",
+  "spawn_probability": 0.45,
+  "where": [
+   {
+    "place": "Surf at Franskraal / Uilenkraalsmond",
+    "lat": -34.618,
+    "lon": 19.418,
+    "note": "two in the surf 20 Dec 2026; also 15 & 29 Dec 2025, 27 Dec 2024"
+   },
+   {
+    "place": "Pearly Beach",
+    "lat": -34.665,
+    "lon": 19.485,
+    "note": "estimate; public coordinates are deliberately blurred for this species"
+   },
+   {
+    "place": "Struisbaai to De Mond",
+    "lat": -34.73,
+    "lon": 20.11,
+    "note": "estimate"
+   }
+  ],
+  "group_size": "2-4 (Algoa Bay mean fell from about 6-7 to 3)",
+  "season": "Year-round, always within a few hundred metres of shore in water under 20 m.",
+  "size_m": {
+   "length": 2.5,
+   "range": [
+    2.0,
+    2.8
+   ],
+   "calf": 1.0
+  },
+  "colours": {
+   "back": "#5b6468",
+   "back_sun": "#858d8e",
+   "belly": "#c4c4bd",
+   "fin_tip_old_adult": "#c9c6bf",
+   "underwater": "#7a9d98"
+  },
+  "body": {
+   "axis": "as common dolphin",
+   "profile": [
+    {
+     "t": 0,
+     "w": 0.015,
+     "h": 0.015
+    },
+    {
+     "t": 0.08,
+     "w": 0.028,
+     "h": 0.03
+    },
+    {
+     "t": 0.095,
+     "w": 0.055,
+     "h": 0.07
+    },
+    {
+     "t": 0.15,
+     "w": 0.1,
+     "h": 0.115
+    },
+    {
+     "t": 0.25,
+     "w": 0.15,
+     "h": 0.16
+    },
+    {
+     "t": 0.36,
+     "w": 0.17,
+     "h": 0.19
+    },
+    {
+     "t": 0.47,
+     "w": 0.17,
+     "h": 0.225
+    },
+    {
+     "t": 0.58,
+     "w": 0.14,
+     "h": 0.17
+    },
+    {
+     "t": 0.72,
+     "w": 0.08,
+     "h": 0.11
+    },
+    {
+     "t": 0.86,
+     "w": 0.035,
+     "h": 0.06
+    },
+    {
+     "t": 1,
+     "w": 0.02,
+     "h": 0.02
+    }
+   ],
+   "landmarks": {
+    "beak_end": 0.09,
+    "blowhole": 0.15,
+    "flipper_root": 0.25,
+    "hump": [
+     0.38,
+     0.58
+    ],
+    "dorsal_fin": 0.48,
+    "fluke_notch": 1
+   },
+   "dorsal": {
+    "height": 0.045,
+    "base": 0.07,
+    "shape": "tiny fin on a long hump"
+   },
+   "flipper": {
+    "length": 0.13,
+    "chord": 0.055
+   },
+   "fluke": {
+    "span": 0.23,
+    "chord": 0.07
+   },
+   "notes": "Long beak, long low hump with small fin on top."
+  },
+  "gait": {
+   "type": "slow undulation",
+   "freq_hz": [
+    0.7,
+    1.2
+   ],
+   "freq_basis": "Sato scaling 0.79 at 180 kg",
+   "speed_ms": [
+    0.8,
+    2
+   ],
+   "amplitude_L": 0.09
+  },
+  "behaviours": [
+   {
+    "name": "surfacing",
+    "duration_s": 2,
+    "interval_s": "20-60",
+    "note": "beak leaves water first at 30-45 deg (sourced), then back arches high, flukes sometimes shown"
+   },
+   {
+    "name": "dive",
+    "duration_s": [
+     40,
+     180
+    ],
+    "interval_s": "-",
+    "note": "shy, moves away from boats"
+   }
+  ],
+  "from_air": {
+   "shallow_turquoise": "Two or three grey shapes in milky surf-zone water, beak visible.",
+   "deep": "Never there."
+  },
+  "facts": [
+   "Probably fewer than 500 remain in South African waters, making it one of the country's most endangered marine mammals.",
+   "False Bay is the western end of the species' entire range."
+  ],
+  "status": "Endangered (IUCN and South African Red List)",
+  "sources": [
+   "https://sharkwatchsa.com/daily-blog-20-december-2026/ (same URL pattern for 10-22 Dec 2026)",
+   "https://sharkwatchsa.com/daily-blog-20-december-2025/ , .../daily-blog-29-december-2025/ , .../daily-blog-15-december-2025/",
+   "https://sharkwatchsa.com/daily-blog-27-december-2024/ and neighbouring days",
+   "https://www.frontiersin.org/journals/marine-science/articles/10.3389/fmars.2021.642226/full",
+   "https://www.ncbi.nlm.nih.gov/pmc/articles/PMC1766382/ (Sato 2007: f = 3.56 m^-0.29, m in kg)",
+   "https://en.wikipedia.org/wiki/Indian_Ocean_humpback_dolphin"
+  ],
+  "confidence": "colours, body profile fractions, amplitudes, from_air and behaviour timings are modelling estimates unless a source is named in the text"
+ },
+ {
+  "id": "dusky_dolphin",
+  "category": "dolphin",
+  "common": "Dusky dolphin",
+  "latin": "Lagenorhynchus (Sagmatias) obscurus",
+  "afrikaans": "Vaaldolfyn",
+  "december": "possible",
+  "spawn_probability": 0.12,
+  "where": [
+   {
+    "place": "Off Cape Hangklip",
+    "lat": -34.395,
+    "lon": 18.835,
+    "note": "only local iNaturalist record, 7 Dec 2021"
+   }
+  ],
+  "group_size": "5-40 (estimate)",
+  "season": "Mainly a cold west coast species; Hangklip is the eastern edge. Do not place east of Hermanus.",
+  "size_m": {
+   "length": 1.75,
+   "max": 2.0
+  },
+  "colours": {
+   "back": "#3a4348",
+   "flank": "#c9cecb",
+   "blaze": "#e0e2dc",
+   "belly": "#f3f3ee"
+  },
+  "body": {
+   "axis": "as common dolphin",
+   "profile": [
+    {
+     "t": 0,
+     "w": 0.03,
+     "h": 0.03
+    },
+    {
+     "t": 0.03,
+     "w": 0.06,
+     "h": 0.07
+    },
+    {
+     "t": 0.1,
+     "w": 0.12,
+     "h": 0.13
+    },
+    {
+     "t": 0.22,
+     "w": 0.17,
+     "h": 0.18
+    },
+    {
+     "t": 0.36,
+     "w": 0.19,
+     "h": 0.2
+    },
+    {
+     "t": 0.5,
+     "w": 0.17,
+     "h": 0.185
+    },
+    {
+     "t": 0.65,
+     "w": 0.11,
+     "h": 0.14
+    },
+    {
+     "t": 0.8,
+     "w": 0.05,
+     "h": 0.08
+    },
+    {
+     "t": 1,
+     "w": 0.02,
+     "h": 0.02
+    }
+   ],
+   "landmarks": {
+    "beak_end": 0.02,
+    "blowhole": 0.11,
+    "flipper_root": 0.22,
+    "dorsal_fin": 0.47,
+    "fluke_notch": 1
+   },
+   "dorsal": {
+    "height": 0.1,
+    "base": 0.13,
+    "shape": "two-tone, pale rear half"
+   },
+   "flipper": {
+    "length": 0.15,
+    "chord": 0.05
+   },
+   "fluke": {
+    "span": 0.24,
+    "chord": 0.07
+   },
+   "notes": "Almost no beak; two pale blazes sweep forward from the tail."
+  },
+  "gait": {
+   "type": "vertical undulation",
+   "freq_hz": [
+    1.0,
+    2.8
+   ],
+   "freq_basis": "Sato scaling 1.02 at 75 kg",
+   "speed_ms": [
+    2,
+    6
+   ],
+   "max_ms": 10,
+   "amplitude_L": 0.1
+  },
+  "behaviours": [
+   {
+    "name": "acrobatic leap / somersault",
+    "duration_s": 1.3,
+    "interval_s": "6-15, in bouts",
+    "note": "up to 2-3 m high"
+   }
+  ],
+  "from_air": {
+   "shallow_turquoise": "-",
+   "deep": "Small, bright two-tone flashes."
+  },
+  "facts": [
+   "Dusky dolphins are famous for their high leaps and somersaults.",
+   "They can swim at up to 10 metres per second."
+  ],
+  "status": "IUCN Least Concern (from memory)",
+  "sources": [
+   "iNaturalist API, box lat -34.95..-34.15 lon 18.75..20.6, verifiable records",
+   "https://www.ncbi.nlm.nih.gov/pmc/articles/PMC1766382/ (Sato 2007: f = 3.56 m^-0.29, m in kg)",
+   "https://en.wikipedia.org/wiki/Dusky_dolphin"
+  ],
+  "confidence": "colours, body profile fractions, amplitudes, from_air and behaviour timings are modelling estimates unless a source is named in the text"
+ },
+ {
+  "id": "cape_fur_seal",
+  "category": "seal",
+  "common": "Cape fur seal",
+  "latin": "Arctocephalus pusillus pusillus",
+  "afrikaans": "Kaapse pelsrob",
+  "december": "certain",
+  "spawn_probability": 1.0,
+  "where": [
+   {
+    "place": "Geyser Rock",
+    "lat": -34.6893,
+    "lon": 19.4137,
+    "note": "OSM"
+   },
+   {
+    "place": "Quoin Rock",
+    "lat": -34.787,
+    "lon": 19.6668,
+    "note": "OSM; breeding colony"
+   },
+   {
+    "place": "Hermanus / Walker Bay",
+    "lat": -34.424,
+    "lon": 19.245,
+    "note": "singles"
+   },
+   {
+    "place": "Struisbaai harbour",
+    "lat": -34.8004,
+    "lon": 20.058,
+    "note": "singles, estimate"
+   },
+   {
+    "place": "Stony Point, Betty's Bay",
+    "lat": -34.3743,
+    "lon": 18.8948,
+    "note": "OSM"
+   }
+  ],
+  "group_size": "Geyser Rock often quoted at about 60 000 (secondary source, undated); render 3000-8000 instances plus texture. Rafts of 10-200 in the water around it.",
+  "season": "PEAK DRAMA. Pupping Nov-Dec: bulls hold territories, tiny black pups in clusters.",
+  "size_m": {
+   "bull": 2.2,
+   "cow": 1.6,
+   "pup": 0.7,
+   "measured": "males average 2.3, females 1.8 per Wikipedia"
+  },
+  "colours": {
+   "bull": "#4a3a2c",
+   "cow_dry": "#9a7c58",
+   "cow_sun": "#b8976c",
+   "wet": "#2e2620",
+   "pup": "#1b1917",
+   "rock_guano": "#cfc8b6"
+  },
+  "body": {
+   "axis": "t=0 nose, 1=hind flipper base",
+   "profile": [
+    {
+     "t": 0,
+     "w": 0.05,
+     "h": 0.05
+    },
+    {
+     "t": 0.06,
+     "w": 0.11,
+     "h": 0.11
+    },
+    {
+     "t": 0.13,
+     "w": 0.13,
+     "h": 0.14
+    },
+    {
+     "t": 0.22,
+     "w": 0.18,
+     "h": 0.2
+    },
+    {
+     "t": 0.35,
+     "w": 0.27,
+     "h": 0.28
+    },
+    {
+     "t": 0.5,
+     "w": 0.25,
+     "h": 0.25
+    },
+    {
+     "t": 0.65,
+     "w": 0.2,
+     "h": 0.2
+    },
+    {
+     "t": 0.8,
+     "w": 0.13,
+     "h": 0.13
+    },
+    {
+     "t": 0.92,
+     "w": 0.08,
+     "h": 0.08
+    },
+    {
+     "t": 1,
+     "w": 0.06,
+     "h": 0.05
+    }
+   ],
+   "landmarks": {
+    "ear": 0.11,
+    "neck": 0.16,
+    "fore_flipper_root": 0.33,
+    "hind_flippers": [
+     0.95,
+     1.15
+    ]
+   },
+   "flipper": {
+    "length": 0.27,
+    "chord": 0.1
+   },
+   "notes": "On land: chest raised on fore flippers, head up. Bulls have a thick maned neck."
+  },
+  "gait": {
+   "type": "fore-flipper 'flight' strokes, then glide",
+   "freq_hz": 0.9,
+   "freq_basis": "Sato scaling 0.89 at 120 kg",
+   "speed_ms": [
+    1.5,
+    3
+   ],
+   "porpoise_ms": 4.5
+  },
+  "behaviours": [
+   {
+    "name": "porpoising group",
+    "duration_s": 0.5,
+    "interval_s": "1.5-2.5",
+    "note": "low arcs 0.3-0.5 m high, 1.5-2 m long; used for vigilance"
+   },
+   {
+    "name": "jugging",
+    "duration_s": [
+     60,
+     1200
+    ],
+    "interval_s": "-",
+    "note": "floats with flippers in the air to regulate heat: looks like small sails"
+   },
+   {
+    "name": "bull fight",
+    "duration_s": [
+     5,
+     30
+    ],
+    "interval_s": "60-300",
+    "note": ""
+   },
+   {
+    "name": "rush into sea",
+    "duration_s": [
+     5,
+     20
+    ],
+    "interval_s": "if aircraft is too low",
+    "note": "ethical note: keep flight above 300 m near the colony"
+   }
+  ],
+  "from_air": {
+   "shallow_turquoise": "Dark darts with silver bubble trails among kelp in the channel.",
+   "deep": "Black dots in rafts, small splashes."
+  },
+  "facts": [
+   "Cape fur seal pups are born in November and December, with black coats.",
+   "Seals often float with their flippers in the air to control their body temperature."
+  ],
+  "status": "IUCN Least Concern",
+  "sources": [
+   "https://en.wikipedia.org/wiki/Dyer_Island_Nature_Reserve_Complex",
+   "https://open.uct.ac.za/server/api/core/bitstreams/a4b8d81d-58c2-4857-a577-2b23414fa25e/content",
+   "https://sharkwatchsa.com/daily-blog-20-december-2026/ (same URL pattern for 10-22 Dec 2026)",
+   "iNaturalist API, box lat -34.95..-34.15 lon 18.75..20.6, verifiable records",
+   "https://www.ncbi.nlm.nih.gov/pmc/articles/PMC1766382/ (Sato 2007: f = 3.56 m^-0.29, m in kg)",
+   "https://en.wikipedia.org/wiki/Brown_fur_seal"
+  ],
+  "confidence": "colours, body profile fractions, amplitudes, from_air and behaviour timings are modelling estimates unless a source is named in the text"
+ },
+ {
+  "id": "southern_elephant_seal",
+  "category": "seal",
+  "common": "Southern elephant seal",
+  "latin": "Mirounga leonina",
+  "afrikaans": "Suidelike olifantrob",
+  "december": "rare_but_present_now",
+  "spawn_probability": 0.7,
+  "surprise": true,
+  "where": [
+   {
+    "place": "Geyser Rock, on the edge of the fur seal colony",
+    "lat": -34.6885,
+    "lon": 19.4142,
+    "note": "seen 14 and 20 Dec 2026"
+   },
+   {
+    "place": "De Kelders coast",
+    "lat": -34.5255,
+    "lon": 19.3745,
+    "note": "record 2 Dec 2026"
+   },
+   {
+    "place": "Stony Point, Betty's Bay",
+    "lat": -34.3677,
+    "lon": 18.8953,
+    "note": "animal ashore 10 Nov - 8 Dec 2025, many records"
+   }
+  ],
+  "group_size": "1",
+  "season": "Vagrant, but truthful this very week: guides reported the visiting elephant seal at Geyser Rock on 14 and 20 Dec 2026. Summer is also when vagrants haul out to moult.",
+  "size_m": {
+   "length": 2.8,
+   "range": [
+    2.3,
+    4.5
+   ],
+   "note": "size of the current visitor unknown; adult males elsewhere are far larger"
+  },
+  "colours": {
+   "coat": "#8d8479",
+   "moulting_patch": "#b9a98e",
+   "new_coat": "#75777a",
+   "wet": "#4a4743"
+  },
+  "body": {
+   "axis": "as fur seal",
+   "profile": [
+    {
+     "t": 0,
+     "w": 0.07,
+     "h": 0.07
+    },
+    {
+     "t": 0.07,
+     "w": 0.12,
+     "h": 0.12
+    },
+    {
+     "t": 0.18,
+     "w": 0.18,
+     "h": 0.18
+    },
+    {
+     "t": 0.35,
+     "w": 0.28,
+     "h": 0.24
+    },
+    {
+     "t": 0.5,
+     "w": 0.28,
+     "h": 0.24
+    },
+    {
+     "t": 0.68,
+     "w": 0.21,
+     "h": 0.18
+    },
+    {
+     "t": 0.85,
+     "w": 0.12,
+     "h": 0.11
+    },
+    {
+     "t": 1,
+     "w": 0.06,
+     "h": 0.05
+    }
+   ],
+   "landmarks": {
+    "fore_flipper_root": 0.28,
+    "hind_flippers": [
+     0.97,
+     1.12
+    ]
+   },
+   "flipper": {
+    "length": 0.12,
+    "chord": 0.06
+   },
+   "notes": "A huge smooth slug, no visible ears, short flippers, lies flat. 3-5x the bulk of the cows around it."
+  },
+  "gait": {
+   "type": "caterpillar bounce on land",
+   "freq_hz": 1.0,
+   "freq_basis": "estimate",
+   "speed_ms": [
+    0.3,
+    1
+   ]
+  },
+  "behaviours": [
+   {
+    "name": "sleeping",
+    "duration_s": [
+     600,
+     7200
+    ],
+    "interval_s": "-",
+    "note": "motionless"
+   },
+   {
+    "name": "sand or skin flick",
+    "duration_s": 2,
+    "interval_s": "60-300",
+    "note": ""
+   }
+  ],
+  "from_air": {
+   "shallow_turquoise": "On rock: a pale grey-brown sausage much larger than its brown neighbours; peeling patches at 600 mm.",
+   "deep": "-"
+  },
+  "facts": [
+   "A southern elephant seal was visiting Geyser Rock in December 2026, far from its sub-Antarctic home.",
+   "It was moved to Vulnerable on the IUCN Red List in April 2026 after bird flu killed many animals."
+  ],
+  "status": "IUCN Vulnerable (April 2026)",
+  "sources": [
+   "https://sharkwatchsa.com/daily-blog-20-december-2026/ (same URL pattern for 10-22 Dec 2026)",
+   "iNaturalist API, box lat -34.95..-34.15 lon 18.75..20.6, verifiable records",
+   "https://iucn.org/press-release/202604/emperor-penguin-and-antarctic-fur-seal-now-endangered-due-climate-change-iucn",
+   "https://www.aquarium.co.za/animals/southern-elephant-seal"
+  ],
+  "confidence": "colours, body profile fractions, amplitudes, from_air and behaviour timings are modelling estimates unless a source is named in the text"
+ },
+ {
+  "id": "ocean_sunfish",
+  "category": "fish",
+  "common": "Ocean sunfish",
+  "latin": "Mola mola",
+  "afrikaans": "Sonvis",
+  "december": "possible",
+  "spawn_probability": 0.35,
+  "where": [
+   {
+    "place": "Off Hangklip",
+    "lat": -34.42,
+    "lon": 18.85,
+    "note": "estimate"
+   },
+   {
+    "place": "Outer Walker Bay",
+    "lat": -34.48,
+    "lon": 19.2,
+    "note": "estimate"
+   },
+   {
+    "place": "South of Danger Point",
+    "lat": -34.69,
+    "lon": 19.29,
+    "note": "estimate"
+   }
+  ],
+  "group_size": "1, sometimes 2-5",
+  "season": "Any month; no December iNaturalist record in the box (Nov 1). Best on calm mornings.",
+  "size_m": {
+   "length": 1.0,
+   "range": [
+    0.5,
+    1.8
+   ],
+   "fin_to_fin": "1.4 x length"
+  },
+  "colours": {
+   "body": "#a9adab",
+   "body_sun": "#d6d8d2",
+   "mottling": "#7d8482",
+   "underwater": "#a8cfc8"
+  },
+  "body": {
+   "axis": "t=0 mouth, 1=rear clavus edge",
+   "profile": [
+    {
+     "t": 0,
+     "w": 0.03,
+     "h": 0.08
+    },
+    {
+     "t": 0.1,
+     "w": 0.1,
+     "h": 0.35
+    },
+    {
+     "t": 0.3,
+     "w": 0.2,
+     "h": 0.62
+    },
+    {
+     "t": 0.5,
+     "w": 0.22,
+     "h": 0.7
+    },
+    {
+     "t": 0.75,
+     "w": 0.14,
+     "h": 0.66
+    },
+    {
+     "t": 0.95,
+     "w": 0.05,
+     "h": 0.6
+    },
+    {
+     "t": 1,
+     "w": 0.02,
+     "h": 0.55
+    }
+   ],
+   "landmarks": {
+    "mouth": 0,
+    "eye": 0.14,
+    "pectoral": 0.35,
+    "dorsal_fin": [
+     0.7,
+     0.92
+    ],
+    "anal_fin": [
+     0.7,
+     0.92
+    ],
+    "clavus": 1
+   },
+   "dorsal": {
+    "height": 0.38,
+    "base": 0.18
+   },
+   "notes": "Flat disc, height is the large axis. No tail."
+  },
+  "gait": {
+   "type": "dorsal and anal fins scull together sideways",
+   "freq_hz": 0.5,
+   "freq_basis": "estimate; measured burst 2.0 Hz at 2.4 m/s",
+   "speed_ms": [
+    0.2,
+    0.7
+   ]
+  },
+  "behaviours": [
+   {
+    "name": "basking on side",
+    "duration_s": [
+     60,
+     900
+    ],
+    "interval_s": "-",
+    "note": "white oval, one fin flaps up every 2-4 s; gulls may peck parasites"
+   },
+   {
+    "name": "fin above surface",
+    "duration_s": [
+     10,
+     60
+    ],
+    "interval_s": "-",
+    "note": "waves side to side, unlike a shark's steady fin"
+   },
+   {
+    "name": "breach",
+    "duration_s": 1.5,
+    "interval_s": "very rare",
+    "note": ""
+   }
+  ],
+  "from_air": {
+   "shallow_turquoise": "-",
+   "deep": "Pale moon-like disc on dark blue, brightest object of its size."
+  },
+  "facts": [
+   "The sunfish has no true tail and swims by sweeping its two tall fins from side to side.",
+   "It is one of the heaviest bony fishes in the world."
+  ],
+  "status": "IUCN Vulnerable (from memory)",
+  "sources": [
+   "https://pmc.ncbi.nlm.nih.gov/articles/PMC2562982/",
+   "iNaturalist API, box lat -34.95..-34.15 lon 18.75..20.6, verifiable records",
+   "https://en.wikipedia.org/wiki/Ocean_sunfish"
+  ],
+  "confidence": "colours, body profile fractions, amplitudes, from_air and behaviour timings are modelling estimates unless a source is named in the text"
+ },
+ {
+  "id": "short_tail_stingray",
+  "category": "ray",
+  "common": "Short-tail stingray",
+  "latin": "Bathytoshia brevicaudata",
+  "afrikaans": "Kortstert-pylstert",
+  "december": "expected",
+  "spawn_probability": 0.95,
+  "where": [
+   {
+    "place": "Struisbaai harbour",
+    "lat": -34.8004,
+    "lon": 20.0579,
+    "note": "records 8 Dec 2026, 14 & 6 Dec 2025"
+   },
+   {
+    "place": "The Shallows / Joubertsdam, off Franskraal-Kleinbaai",
+    "lat": -34.6376,
+    "lon": 19.4298,
+    "note": "position taken from tour-boat iNaturalist records"
+   },
+   {
+    "place": "Arniston slipway",
+    "lat": -34.6685,
+    "lon": 20.236,
+    "note": "estimate"
+   }
+  ],
+  "group_size": "1-6 at the harbour slipway",
+  "season": "Reliable in summer. Seen at The Shallows on 16, 20 and 22 Dec 2026.",
+  "size_m": {
+   "disc_width": 1.4,
+   "range": [
+    0.8,
+    2.1
+   ],
+   "total_length": "up to 4.3 m at maximum"
+  },
+  "colours": {
+   "top": "#4d4b45",
+   "top_sun": "#6d695e",
+   "pores": "#c9c6ba",
+   "belly": "#f0eee6",
+   "underwater": "#4a6a66"
+  },
+  "body": {
+   "axis": "t=0 snout, 1=rear of disc; w as fraction of disc width",
+   "profile": [
+    {
+     "t": 0,
+     "w": 0.05,
+     "h": 0.01
+    },
+    {
+     "t": 0.2,
+     "w": 0.55,
+     "h": 0.06
+    },
+    {
+     "t": 0.45,
+     "w": 1.0,
+     "h": 0.12
+    },
+    {
+     "t": 0.7,
+     "w": 0.78,
+     "h": 0.1
+    },
+    {
+     "t": 0.9,
+     "w": 0.35,
+     "h": 0.06
+    },
+    {
+     "t": 1,
+     "w": 0.12,
+     "h": 0.04
+    }
+   ],
+   "landmarks": {
+    "eyes": 0.22,
+    "spiracles": 0.26,
+    "sting": 1.45,
+    "tail_tip": 1.8
+   },
+   "disc_length": 0.92,
+   "tail": {
+    "length": 0.8,
+    "shape": "thick to the sting, then thin"
+   },
+   "notes": "Rounded diamond, slightly wider than long; line of pale pores behind the head on each side."
+  },
+  "gait": {
+   "type": "rippling and flapping disc edges",
+   "freq_hz": [
+    0.4,
+    0.8
+   ],
+   "freq_basis": "estimate",
+   "speed_ms": [
+    0.3,
+    1.0
+   ],
+   "amplitude_L": 0.12
+  },
+  "behaviours": [
+   {
+    "name": "glide over sand",
+    "duration_s": [
+     20,
+     120
+    ],
+    "interval_s": "-",
+    "note": "shadow offset shows height"
+   },
+   {
+    "name": "resting",
+    "duration_s": [
+     60,
+     1800
+    ],
+    "interval_s": "-",
+    "note": ""
+   },
+   {
+    "name": "fish-scrap visit",
+    "duration_s": [
+     30,
+     300
+    ],
+    "interval_s": "when boats clean fish",
+    "note": "wing tips curl out of the water at the slipway"
+   }
+  ],
+  "from_air": {
+   "shallow_turquoise": "Perfect: dark diamonds with crisp shadows in 1-3 m of clear water.",
+   "deep": "Invisible."
+  },
+  "facts": [
+   "Struisbaai's most famous stingray, Parrie, was released back into the harbour in 2003 after an aquarium had caught him without a permit.",
+   "It is the largest stingray in the world, reaching more than 2 metres across."
+  ],
+  "status": "IUCN Least Concern",
+  "sources": [
+   "https://journals.uct.ac.za/index.php/BO/article/download/309/350/796",
+   "https://sharkwatchsa.com/daily-blog-20-december-2026/ (same URL pattern for 10-22 Dec 2026)",
+   "https://sharkwatchsa.com/daily-blog-20-december-2025/ , .../daily-blog-29-december-2025/ , .../daily-blog-15-december-2025/",
+   "iNaturalist API, box lat -34.95..-34.15 lon 18.75..20.6, verifiable records",
+   "https://en.wikipedia.org/wiki/Short-tail_stingray"
+  ],
+  "confidence": "colours, body profile fractions, amplitudes, from_air and behaviour timings are modelling estimates unless a source is named in the text; 'after an outcry' is local lore, source says caught without a permit and returned 2003"
+ },
+ {
+  "id": "african_penguin",
+  "category": "bird",
+  "common": "African penguin",
+  "latin": "Spheniscus demersus",
+  "afrikaans": "Brilpikkewyn",
+  "december": "certain",
+  "spawn_probability": 1.0,
+  "where": [
+   {
+    "place": "Stony Point, Betty's Bay",
+    "lat": -34.3743,
+    "lon": 18.8948,
+    "note": "OSM"
+   },
+   {
+    "place": "Dyer Island",
+    "lat": -34.6829,
+    "lon": 19.4172,
+    "note": "OSM"
+   },
+   {
+    "place": "Off Kleinbaai",
+    "lat": -34.64,
+    "lon": 19.4,
+    "note": "at sea, seen on many December boat trips"
+   }
+  ],
+  "group_size": "Colony: 30-150 visible; at sea rafts of 3-30",
+  "season": "Present all year; seen at both sites this week (18-21 Dec 2026). Late December: many adults ashore moulting, scruffy and unable to swim (moult timing from general knowledge).",
+  "size_m": {
+   "height": 0.65,
+   "length": 0.68,
+   "mass_kg": 3.0,
+   "flipper": 0.17
+  },
+  "colours": {
+   "back": "#22262a",
+   "belly": "#f3f1ea",
+   "breast_band": "#1c1f22",
+   "brow": "#e7a6a0",
+   "juvenile": "#6e7b84",
+   "moulting": "#8a7f72"
+  },
+  "body": {
+   "axis": "upright, t=0 crown, 1=feet",
+   "profile": [
+    {
+     "t": 0,
+     "w": 0.12,
+     "h": 0.12
+    },
+    {
+     "t": 0.1,
+     "w": 0.17,
+     "h": 0.2
+    },
+    {
+     "t": 0.2,
+     "w": 0.18,
+     "h": 0.18
+    },
+    {
+     "t": 0.35,
+     "w": 0.3,
+     "h": 0.3
+    },
+    {
+     "t": 0.55,
+     "w": 0.36,
+     "h": 0.36
+    },
+    {
+     "t": 0.75,
+     "w": 0.33,
+     "h": 0.34
+    },
+    {
+     "t": 0.92,
+     "w": 0.2,
+     "h": 0.22
+    },
+    {
+     "t": 1,
+     "w": 0.22,
+     "h": 0.14
+    }
+   ],
+   "landmarks": {
+    "bill": 0.08,
+    "flipper_root": 0.3,
+    "feet": 1
+   },
+   "flipper": {
+    "length": 0.27,
+    "chord": 0.08
+   },
+   "notes": "White belly with a black horseshoe band. Top view in water: small dark spindle, only head and back show."
+  },
+  "gait": {
+   "type": "flipper flight under water; waddle on land",
+   "freq_hz": 2.6,
+   "freq_basis": "Sato scaling at 3 kg",
+   "speed_ms": [
+    1.5,
+    3
+   ],
+   "walk_ms": 0.4,
+   "waddle_hz": 2,
+   "waddle_roll_deg": 10
+  },
+  "behaviours": [
+   {
+    "name": "porpoising",
+    "duration_s": 0.4,
+    "interval_s": "1-2",
+    "note": "20 cm high, 1 m long, in line"
+   },
+   {
+    "name": "raft preening",
+    "duration_s": [
+     60,
+     900
+    ],
+    "interval_s": "-",
+    "note": ""
+   },
+   {
+    "name": "dive",
+    "duration_s": 69,
+    "interval_s": "30-60 at surface",
+    "note": "69 s average (sourced)"
+   },
+   {
+    "name": "beach landing",
+    "duration_s": [
+     10,
+     40
+    ],
+    "interval_s": "-",
+    "note": "group rides in, runs up"
+   }
+  ],
+  "from_air": {
+   "shallow_turquoise": "Tiny dark darts with bubble trails over kelp gaps.",
+   "deep": "Black specks in tight rafts."
+  },
+  "facts": [
+   "The African penguin was declared Critically Endangered in October 2024.",
+   "The Stony Point colony fell to about 676 breeding pairs in 2024, roughly half the year before."
+  ],
+  "status": "IUCN Critically Endangered; regional Endangered (2025)",
+  "sources": [
+   "https://www.dailymaverick.co.za/article/2025-06-11-race-against-extinction-predation-noise-pollution-the-next-big-threats-to-african-penguins.md ; https://groundup.org.za/article-print/ongoing-battle-saving-the-critically-endangered-african-penguin/",
+   "https://www.birdlife.org.za/red-list/african-penguin/",
+   "https://sharkwatchsa.com/daily-blog-20-december-2026/ (same URL pattern for 10-22 Dec 2026)",
+   "iNaturalist API, box lat -34.95..-34.15 lon 18.75..20.6, verifiable records",
+   "https://www.ncbi.nlm.nih.gov/pmc/articles/PMC1766382/ (Sato 2007: f = 3.56 m^-0.29, m in kg)",
+   "https://en.wikipedia.org/wiki/African_penguin"
+  ],
+  "confidence": "colours, body profile fractions, amplitudes, from_air and behaviour timings are modelling estimates unless a source is named in the text"
+ },
+ {
+  "id": "cape_gannet",
+  "category": "bird",
+  "common": "Cape gannet",
+  "latin": "Morus capensis",
+  "afrikaans": "Witmalgas",
+  "december": "likely",
+  "spawn_probability": 0.6,
+  "where": [
+   {
+    "place": "Outer Walker Bay",
+    "lat": -34.48,
+    "lon": 19.22,
+    "note": "estimate"
+   },
+   {
+    "place": "Off Quoin Point",
+    "lat": -34.8,
+    "lon": 19.62,
+    "note": "near record 7 Jan 2025"
+   },
+   {
+    "place": "Agulhas Bank",
+    "lat": -34.88,
+    "lon": 19.95,
+    "note": "record 7 Nov 2026 at Agulhas"
+   },
+   {
+    "place": "Off Arniston",
+    "lat": -34.72,
+    "lon": 20.28,
+    "note": "estimate"
+   }
+  ],
+  "group_size": "Lines of 5-20; 50-300 over a bait ball",
+  "season": "At sea all year. No colony on this coast: breeds at Lambert's Bay, Malgas and Bird Island (Algoa Bay), so show feeding or commuting birds only.",
+  "size_m": {
+   "length": 0.89,
+   "wingspan": 1.78,
+   "mass_kg": 2.6,
+   "wing_area_m2_est": 0.22
+  },
+  "colours": {
+   "body": "#fbfaf4",
+   "head": "#e9c46a",
+   "flight_feathers": "#1d1d1f",
+   "tail": "#1d1d1f",
+   "bill": "#b9c9d2"
+  },
+  "body": {
+   "axis": "t=0 bill tip, 1=tail tip; wing values as fraction of wingspan",
+   "landmarks": {
+    "bill_end": 0.11,
+    "head_end": 0.22,
+    "wing_root": 0.42,
+    "tail_start": 0.78
+   },
+   "wing": {
+    "wrist_at_halfspan": 0.45,
+    "mean_chord": 0.11,
+    "tip": "long, pointed"
+   },
+   "notes": "Cigar body pointed at both ends; all secondaries and primaries black, black tail."
+  },
+  "gait": {
+   "type": "flap-glide",
+   "wingbeat_hz": 4.0,
+   "freq_basis": "Pennycuick formula from size (about 8% high for wandering albatross)",
+   "speed_ms": [
+    13,
+    20
+   ],
+   "note": ""
+  },
+  "behaviours": [
+   {
+    "name": "plunge dive",
+    "duration_s": [
+     1.5,
+     3
+    ],
+    "interval_s": "5-20 per bird",
+    "note": "from 10-30 m (estimate), wings fold back in the last metre, enters at 40-86 km/h (sourced); white spout 2-3 m, pale bubble column 3-5 m deep"
+   },
+   {
+    "name": "resurface",
+    "duration_s": [
+     5,
+     15
+    ],
+    "interval_s": "-",
+    "note": "sits, then runs to take off"
+   },
+   {
+    "name": "travel line",
+    "duration_s": [
+     60,
+     600
+    ],
+    "interval_s": "-",
+    "note": "3-6 flaps then glide 2-4 s, low over swell"
+   }
+  ],
+  "from_air": {
+   "shallow_turquoise": "-",
+   "deep": "Brilliant white crosses with black tips; each dive leaves a turquoise-white puff that fades in 5-10 s."
+  },
+  "facts": [
+   "Cape gannets dive at the sea at up to 86 kilometres per hour.",
+   "About 157 000 pairs bred in South Africa in 2022, but at only three colonies."
+  ],
+  "status": "IUCN Endangered (downlisting to Vulnerable proposed); regional Vulnerable (2025)",
+  "sources": [
+   "https://www.birdlife.org.za/red-list/cape-gannet/",
+   "iNaturalist API, box lat -34.95..-34.15 lon 18.75..20.6, verifiable records",
+   "https://en.wikipedia.org/wiki/Cape_gannet",
+   "Pennycuick 1996 formula, https://cob.silverchair.com/jeb/article-pdf/199/7/1613/3391219/jexbio_199_7_1613.pdf (computed here, not measured)"
+  ],
+  "confidence": "colours, body profile fractions, amplitudes, from_air and behaviour timings are modelling estimates unless a source is named in the text"
+ },
+ {
+  "id": "cape_cormorant",
+  "category": "bird",
+  "common": "Cape cormorant",
+  "latin": "Phalacrocorax capensis",
+  "afrikaans": "Trekduiker",
+  "december": "certain",
+  "spawn_probability": 1.0,
+  "where": [
+   {
+    "place": "Dyer Island",
+    "lat": -34.6829,
+    "lon": 19.4172,
+    "note": "OSM"
+   },
+   {
+    "place": "Stony Point, Betty's Bay",
+    "lat": -34.3743,
+    "lon": 18.8948,
+    "note": "OSM"
+   },
+   {
+    "place": "Kelp edge off Kleinmond-Hermanus",
+    "lat": -34.425,
+    "lon": 19.165,
+    "note": "estimate"
+   },
+   {
+    "place": "Off Danger Point",
+    "lat": -34.64,
+    "lon": 19.29,
+    "note": "estimate"
+   }
+  ],
+  "group_size": "Lines of 20-500; rafts of hundreds",
+  "season": "All year. Long black skeins low over the water are the typical dawn sight.",
+  "size_m": {
+   "length": 0.63,
+   "wingspan": 1.09,
+   "mass_kg": 1.2,
+   "wing_area_m2_est": 0.16
+  },
+  "colours": {
+   "body": "#1b2024",
+   "gloss": "#2f4a48",
+   "gular": "#e2a93b",
+   "eye": "#39b7a8"
+  },
+  "body": {
+   "axis": "t=0 bill tip, 1=tail tip; wing values as fraction of wingspan",
+   "landmarks": {
+    "bill_end": 0.1,
+    "head_end": 0.28,
+    "wing_root": 0.5,
+    "tail_start": 0.8
+   },
+   "wing": {
+    "wrist_at_halfspan": 0.45,
+    "mean_chord": 0.17,
+    "tip": "blunt"
+   },
+   "notes": "Thin neck held slightly up, wings set at mid-body, short tail."
+  },
+  "gait": {
+   "type": "continuous flap",
+   "wingbeat_hz": 5.3,
+   "freq_basis": "Pennycuick formula from size (about 8% high for wandering albatross)",
+   "speed_ms": [
+    15,
+    20
+   ],
+   "note": ""
+  },
+  "behaviours": [
+   {
+    "name": "skein flight",
+    "duration_s": [
+     60,
+     600
+    ],
+    "interval_s": "-",
+    "note": "line undulates vertically, 1-10 m above sea; waves of flapping pass along it"
+   },
+   {
+    "name": "mass dive",
+    "duration_s": [
+     20,
+     40
+    ],
+    "interval_s": "40-90",
+    "note": "raft leapfrogs over shoal"
+   },
+   {
+    "name": "wing drying",
+    "duration_s": [
+     60,
+     600
+    ],
+    "interval_s": "-",
+    "note": "on rocks"
+   }
+  ],
+  "from_air": {
+   "shallow_turquoise": "Black needles underwater near kelp.",
+   "deep": "Dotted black line with a matching line of shadows."
+  },
+  "facts": [
+   "Cape cormorants fly in long lines low over the sea to find shoals of anchovy and sardine.",
+   "South Africa had about 18 000 breeding pairs in 2021/22."
+  ],
+  "status": "Endangered (IUCN and regional 2025)",
+  "sources": [
+   "https://www.birdlife.org.za/red-list/cape-cormorant/",
+   "iNaturalist API, box lat -34.95..-34.15 lon 18.75..20.6, verifiable records",
+   "Pennycuick 1996 formula, https://cob.silverchair.com/jeb/article-pdf/199/7/1613/3391219/jexbio_199_7_1613.pdf (computed here, not measured)"
+  ],
+  "confidence": "colours, body profile fractions, amplitudes, from_air and behaviour timings are modelling estimates unless a source is named in the text",
+  "note": "Wikipedia's 260 mm 'wingspan' is wing length; 1.09 m is from general knowledge."
+ },
+ {
+  "id": "kelp_gull",
+  "category": "bird",
+  "common": "Kelp gull",
+  "latin": "Larus dominicanus vetula",
+  "afrikaans": "Kelpmeeu",
+  "december": "certain",
+  "spawn_probability": 1.0,
+  "where": [
+   {
+    "place": "Stony Point, Betty's Bay",
+    "lat": -34.3743,
+    "lon": 18.8948,
+    "note": "OSM"
+   },
+   {
+    "place": "Dyer Island",
+    "lat": -34.6829,
+    "lon": 19.4172,
+    "note": "OSM"
+   },
+   {
+    "place": "Hermanus new harbour",
+    "lat": -34.434,
+    "lon": 19.225,
+    "note": "estimate"
+   },
+   {
+    "place": "Gansbaai harbour",
+    "lat": -34.586,
+    "lon": 19.344,
+    "note": "estimate"
+   },
+   {
+    "place": "Struisbaai harbour",
+    "lat": -34.8004,
+    "lon": 20.058
+   }
+  ],
+  "group_size": "1-50",
+  "season": "All year; breeds in summer.",
+  "size_m": {
+   "length": 0.6,
+   "wingspan": 1.35,
+   "mass_kg": 1.0,
+   "wing_area_m2_est": 0.22
+  },
+  "colours": {
+   "back": "#24272a",
+   "body": "#fafaf6",
+   "wing_trailing": "#ffffff",
+   "bill": "#f0c23a",
+   "juvenile": "#8b7a66"
+  },
+  "body": {
+   "axis": "t=0 bill tip, 1=tail tip; wing values as fraction of wingspan",
+   "landmarks": {
+    "bill_end": 0.09,
+    "head_end": 0.24,
+    "wing_root": 0.42,
+    "tail_start": 0.8
+   },
+   "wing": {
+    "wrist_at_halfspan": 0.45,
+    "mean_chord": 0.14,
+    "tip": "pointed"
+   },
+   "notes": "White with black saddle and wings, white trailing edge."
+  },
+  "gait": {
+   "type": "flap and glide",
+   "wingbeat_hz": 3.6,
+   "freq_basis": "Pennycuick formula from size (about 8% high for wandering albatross)",
+   "speed_ms": [
+    9,
+    14
+   ],
+   "note": ""
+  },
+  "behaviours": [
+   {
+    "name": "shell dropping",
+    "duration_s": [
+     3,
+     5
+    ],
+    "interval_s": "20-60",
+    "note": "drops mussels on rocks from 5-15 m"
+   },
+   {
+    "name": "slope soaring",
+    "duration_s": [
+     20,
+     300
+    ],
+    "interval_s": "-",
+    "note": "along cliffs, may pace the aircraft"
+   },
+   {
+    "name": "follow trawler",
+    "duration_s": [
+     300,
+     1800
+    ],
+    "interval_s": "-",
+    "note": "swirl of 30-100"
+   }
+  ],
+  "from_air": {
+   "shallow_turquoise": "White M shape with a shadow.",
+   "deep": "White flecks."
+  },
+  "facts": [
+   "Kelp gulls drop shellfish onto rocks to break them open.",
+   "They are the largest gulls that breed in South Africa."
+  ],
+  "status": "IUCN Least Concern (from memory)",
+  "sources": [
+   "iNaturalist API, box lat -34.95..-34.15 lon 18.75..20.6, verifiable records",
+   "https://en.wikipedia.org/wiki/Kelp_gull",
+   "Pennycuick 1996 formula, https://cob.silverchair.com/jeb/article-pdf/199/7/1613/3391219/jexbio_199_7_1613.pdf (computed here, not measured)"
+  ],
+  "confidence": "colours, body profile fractions, amplitudes, from_air and behaviour timings are modelling estimates unless a source is named in the text"
+ },
+ {
+  "id": "hartlaubs_gull",
+  "category": "bird",
+  "common": "Hartlaub's gull",
+  "latin": "Chroicocephalus hartlaubii",
+  "afrikaans": "Hartlaubse meeu",
+  "december": "certain",
+  "spawn_probability": 0.9,
+  "where": [
+   {
+    "place": "Hermanus",
+    "lat": -34.42,
+    "lon": 19.243
+   },
+   {
+    "place": "Kleinmond lagoon",
+    "lat": -34.343,
+    "lon": 19.036,
+    "note": "estimate"
+   },
+   {
+    "place": "Stony Point, Betty's Bay",
+    "lat": -34.3743,
+    "lon": 18.8948,
+    "note": "OSM"
+   }
+  ],
+  "group_size": "5-80",
+  "season": "All year, near towns and harbours.",
+  "size_m": {
+   "length": 0.38,
+   "wingspan": 0.9,
+   "mass_kg": 0.29,
+   "wing_area_m2_est": 0.09
+  },
+  "colours": {
+   "back": "#c3c9cc",
+   "body": "#fcfcf9",
+   "wingtip": "#1f2224",
+   "bill": "#5a1f22"
+  },
+  "body": {
+   "axis": "t=0 bill tip, 1=tail tip; wing values as fraction of wingspan",
+   "landmarks": {
+    "bill_end": 0.08,
+    "head_end": 0.22,
+    "wing_root": 0.42,
+    "tail_start": 0.8
+   },
+   "wing": {
+    "wrist_at_halfspan": 0.45,
+    "mean_chord": 0.12,
+    "tip": "pointed"
+   },
+   "notes": "Small pale gull, black tips with white mirrors."
+  },
+  "gait": {
+   "type": "flap",
+   "wingbeat_hz": 4.5,
+   "freq_basis": "Pennycuick formula from size (about 8% high for wandering albatross)",
+   "speed_ms": [
+    8,
+    13
+   ],
+   "note": ""
+  },
+  "behaviours": [
+   {
+    "name": "beach flock lift",
+    "duration_s": [
+     5,
+     20
+    ],
+    "interval_s": "60-300",
+    "note": "white confetti"
+   }
+  ],
+  "from_air": {
+   "shallow_turquoise": "White flecks.",
+   "deep": "-"
+  },
+  "facts": [
+   "Hartlaub's gull is found only on the coasts of South Africa and Namibia.",
+   "It is one of the smaller gulls, with a wingspan of about 90 centimetres."
+  ],
+  "status": "IUCN Least Concern (from memory)",
+  "sources": [
+   "iNaturalist API, box lat -34.95..-34.15 lon 18.75..20.6, verifiable records",
+   "https://en.wikipedia.org/wiki/Hartlaub%27s_gull",
+   "Pennycuick 1996 formula, https://cob.silverchair.com/jeb/article-pdf/199/7/1613/3391219/jexbio_199_7_1613.pdf (computed here, not measured)"
+  ],
+  "confidence": "colours, body profile fractions, amplitudes, from_air and behaviour timings are modelling estimates unless a source is named in the text"
+ },
+ {
+  "id": "african_oystercatcher",
+  "category": "bird",
+  "common": "African (black) oystercatcher",
+  "latin": "Haematopus moquini",
+  "afrikaans": "Swarttobie",
+  "december": "certain",
+  "spawn_probability": 1.0,
+  "where": [
+   {
+    "place": "Dyer Island",
+    "lat": -34.6829,
+    "lon": 19.4172,
+    "note": "OSM"
+   },
+   {
+    "place": "Rocks at Cape Agulhas",
+    "lat": -34.832,
+    "lon": 20.001,
+    "note": "estimate"
+   },
+   {
+    "place": "Grotto beach / Die Plaat",
+    "lat": -34.44,
+    "lon": 19.32,
+    "note": "estimate"
+   },
+   {
+    "place": "Arniston rocks",
+    "lat": -34.675,
+    "lon": 20.235,
+    "note": "estimate"
+   },
+   {
+    "place": "Stony Point, Betty's Bay",
+    "lat": -34.3743,
+    "lon": 18.8948,
+    "note": "OSM"
+   }
+  ],
+  "group_size": "Pairs; roosts to 40",
+  "season": "Breeding season (Nov-Apr): pairs guard nests just above the tide line. The most recorded shorebird here in December (127 records).",
+  "size_m": {
+   "length": 0.44,
+   "wingspan": 0.84,
+   "mass_kg": 0.7,
+   "wing_area_m2_est": 0.085
+  },
+  "colours": {
+   "body": "#17181a",
+   "bill": "#e2442f",
+   "legs": "#d9786c",
+   "eye": "#e2442f"
+  },
+  "body": {
+   "axis": "t=0 bill tip, 1=tail tip; wing values as fraction of wingspan",
+   "landmarks": {
+    "bill_end": 0.17,
+    "head_end": 0.3,
+    "wing_root": 0.45,
+    "tail_start": 0.84
+   },
+   "wing": {
+    "wrist_at_halfspan": 0.45,
+    "mean_chord": 0.12,
+    "tip": "pointed"
+   },
+   "notes": "All black, straight red bill longer than the head."
+  },
+  "gait": {
+   "type": "flap",
+   "wingbeat_hz": 6.8,
+   "freq_basis": "Pennycuick formula from size (about 8% high for wandering albatross)",
+   "speed_ms": [
+    12,
+    16
+   ],
+   "note": ""
+  },
+  "behaviours": [
+   {
+    "name": "piping run",
+    "duration_s": [
+     5,
+     15
+    ],
+    "interval_s": "120-600",
+    "note": "pair with bills down"
+   },
+   {
+    "name": "probing",
+    "duration_s": [
+     20,
+     120
+    ],
+    "interval_s": "-",
+    "note": "at the swash line"
+   },
+   {
+    "name": "low flight",
+    "duration_s": [
+     5,
+     20
+    ],
+    "interval_s": "-",
+    "note": "fast shallow wingbeats just over the waves"
+   }
+  ],
+  "from_air": {
+   "shallow_turquoise": "Two black dots with red bills on white sand; needs 600 mm.",
+   "deep": "-"
+  },
+  "facts": [
+   "Pairs lay their eggs in a bare scrape on the beach in summer, so beach walkers and dogs are a real threat.",
+   "Its numbers have grown and it is now listed as Least Concern."
+  ],
+  "status": "IUCN Least Concern",
+  "sources": [
+   "https://datazone.birdlife.org/species/factsheet/african-oystercatcher-haematopus-moquini",
+   "iNaturalist API, box lat -34.95..-34.15 lon 18.75..20.6, verifiable records",
+   "https://en.wikipedia.org/wiki/African_oystercatcher",
+   "Pennycuick 1996 formula, https://cob.silverchair.com/jeb/article-pdf/199/7/1613/3391219/jexbio_199_7_1613.pdf (computed here, not measured)"
+  ],
+  "confidence": "colours, body profile fractions, amplitudes, from_air and behaviour timings are modelling estimates unless a source is named in the text"
+ },
+ {
+  "id": "great_white_pelican",
+  "category": "bird",
+  "common": "Great white pelican",
+  "latin": "Pelecanus onocrotalus",
+  "afrikaans": "Witpelikaan",
+  "december": "likely",
+  "spawn_probability": 0.4,
+  "where": [
+   {
+    "place": "Bot River lagoon",
+    "lat": -34.351,
+    "lon": 19.095,
+    "note": "records Jan 2022, Jan 2023"
+   },
+   {
+    "place": "De Hoop Vlei",
+    "lat": -34.482,
+    "lon": 20.433,
+    "note": "record 28 Jan 2024"
+   },
+   {
+    "place": "Agulhas plain wetlands",
+    "lat": -34.674,
+    "lon": 20.114,
+    "note": "record 26 Dec 2023, inland of Struisbaai-Arniston"
+   },
+   {
+    "place": "Soetendalsvlei",
+    "lat": -34.719,
+    "lon": 19.982,
+    "note": "estimate"
+   }
+  ],
+  "group_size": "5-60 in a V or spiral",
+  "season": "Non-breeding visitors from Dassen Island; December records in 2009, 2011 and 2023.",
+  "size_m": {
+   "length": 1.6,
+   "wingspan": 2.9,
+   "mass_kg": 8.5,
+   "wing_area_m2_est": 1.0
+  },
+  "colours": {
+   "body": "#fbf6ea",
+   "body_blush": "#f6ddcc",
+   "flight_feathers": "#1e1e20",
+   "pouch": "#f0c04a",
+   "bill": "#8fa3b0"
+  },
+  "body": {
+   "axis": "t=0 bill tip, 1=tail tip; wing values as fraction of wingspan",
+   "landmarks": {
+    "bill_end": 0.22,
+    "head_end": 0.34,
+    "wing_root": 0.45,
+    "tail_start": 0.88
+   },
+   "wing": {
+    "wrist_at_halfspan": 0.5,
+    "mean_chord": 0.13,
+    "tip": "broad, fingered"
+   },
+   "notes": "Head drawn back on shoulders; huge bill; black rear half of the wing."
+  },
+  "gait": {
+   "type": "flap-glide",
+   "wingbeat_hz": 2.3,
+   "freq_basis": "Pennycuick formula from size (about 8% high for wandering albatross)",
+   "speed_ms": [
+    13,
+    17
+   ],
+   "note": ""
+  },
+  "behaviours": [
+   {
+    "name": "thermal spiral",
+    "duration_s": [
+     60,
+     600
+    ],
+    "interval_s": "-",
+    "note": "in unison, flashes white then black as the flock banks"
+   },
+   {
+    "name": "formation flight",
+    "duration_s": [
+     60,
+     900
+    ],
+    "interval_s": "-",
+    "note": "few slow beats then glide, passed down the line"
+   },
+   {
+    "name": "cooperative fishing",
+    "duration_s": [
+     20,
+     60
+    ],
+    "interval_s": "60-120",
+    "note": "horseshoe on the lagoon"
+   }
+  ],
+  "from_air": {
+   "shallow_turquoise": "White rafts on brown lagoon water.",
+   "deep": "-"
+  },
+  "facts": [
+   "In South Africa the great white pelican breeds at only two places, Dassen Island and Lake St Lucia.",
+   "It has a wingspan of up to 3.6 metres, among the largest of any living bird."
+  ],
+  "status": "IUCN Least Concern; regional Vulnerable (2025)",
+  "sources": [
+   "https://www.birdlife.org.za/red-list/great-white-pelican/",
+   "iNaturalist API, box lat -34.95..-34.15 lon 18.75..20.6, verifiable records",
+   "https://en.wikipedia.org/wiki/Great_white_pelican",
+   "Pennycuick 1996 formula, https://cob.silverchair.com/jeb/article-pdf/199/7/1613/3391219/jexbio_199_7_1613.pdf (computed here, not measured)"
+  ],
+  "confidence": "colours, body profile fractions, amplitudes, from_air and behaviour timings are modelling estimates unless a source is named in the text"
+ },
+ {
+  "id": "greater_flamingo",
+  "category": "bird",
+  "common": "Greater flamingo",
+  "latin": "Phoenicopterus roseus",
+  "afrikaans": "Grootflamink",
+  "december": "expected",
+  "spawn_probability": 0.75,
+  "where": [
+   {
+    "place": "Bot River lagoon / Rooisand",
+    "lat": -34.354,
+    "lon": 19.11,
+    "note": "records 6 Dec 2026, 21 Dec 2021"
+   },
+   {
+    "place": "Vermont salt pan",
+    "lat": -34.4106,
+    "lon": 19.159,
+    "note": "record 24 Dec 2020, near town"
+   },
+   {
+    "place": "De Hoop Vlei",
+    "lat": -34.484,
+    "lon": 20.434,
+    "note": "record Jan 2024"
+   },
+   {
+    "place": "Agulhas pans",
+    "lat": -34.646,
+    "lon": 19.884,
+    "note": "record 28 Nov 2026"
+   }
+  ],
+  "group_size": "20-400",
+  "season": "Nomadic; numbers follow water level. Records at Bot River in this very month.",
+  "size_m": {
+   "length": 1.35,
+   "wingspan": 1.55,
+   "mass_kg": 3.0,
+   "wing_area_m2_est": 0.33
+  },
+  "colours": {
+   "body": "#f8e6e0",
+   "body_sun": "#fff1ea",
+   "wing_coverts": "#e8566a",
+   "flight_feathers": "#17171a",
+   "legs": "#e58a96",
+   "bill": "#f0a6ad"
+  },
+  "body": {
+   "axis": "t=0 bill tip, 1=tail tip; wing values as fraction of wingspan",
+   "landmarks": {
+    "bill_end": 0.05,
+    "head_end": 0.12,
+    "wing_root": 0.45,
+    "tail_start": 0.62
+   },
+   "wing": {
+    "wrist_at_halfspan": 0.45,
+    "mean_chord": 0.16,
+    "tip": "pointed"
+   },
+   "notes": "In flight: thin cross, neck and legs stretched and drooping slightly; wing root at the centre. Wings open = crimson and black."
+  },
+  "gait": {
+   "type": "continuous shallow flap",
+   "wingbeat_hz": 4.2,
+   "freq_basis": "Pennycuick formula from size (about 8% high for wandering albatross)",
+   "speed_ms": [
+    13,
+    17
+   ],
+   "note": ""
+  },
+  "behaviours": [
+   {
+    "name": "filter feeding",
+    "duration_s": [
+     30,
+     300
+    ],
+    "interval_s": "-",
+    "note": "head down, slow walk, mud trails behind them"
+   },
+   {
+    "name": "take-off run",
+    "duration_s": [
+     3,
+     6
+    ],
+    "interval_s": "if disturbed",
+    "note": "pink-black wave through the flock"
+   },
+   {
+    "name": "line flight",
+    "duration_s": [
+     60,
+     300
+    ],
+    "interval_s": "-",
+    "note": ""
+   }
+  ],
+  "from_air": {
+   "shallow_turquoise": "Pale pink dots with long shadows on brown-green shallows, curved feeding trails in the mud.",
+   "deep": "-"
+  },
+  "facts": [
+   "Flamingos get their pink colour from pigments in the tiny crustaceans and algae they eat.",
+   "They feed with their heads upside down, straining food from the water."
+  ],
+  "status": "IUCN Least Concern; regional Near Threatened (2025)",
+  "sources": [
+   "https://www.birdlife.org.za/red-list/greater-flamingo/",
+   "iNaturalist API, box lat -34.95..-34.15 lon 18.75..20.6, verifiable records",
+   "https://en.wikipedia.org/wiki/Greater_flamingo",
+   "Pennycuick 1996 formula, https://cob.silverchair.com/jeb/article-pdf/199/7/1613/3391219/jexbio_199_7_1613.pdf (computed here, not measured)"
+  ],
+  "confidence": "colours, body profile fractions, amplitudes, from_air and behaviour timings are modelling estimates unless a source is named in the text",
+  "note": "Lesser flamingo is occasional too (2 December records); smaller and deeper pink."
+ },
+ {
+  "id": "swift_tern",
+  "category": "bird",
+  "common": "Swift tern (greater crested tern)",
+  "latin": "Thalasseus bergii",
+  "afrikaans": "Geelbeksterretjie",
+  "december": "certain",
+  "spawn_probability": 0.9,
+  "where": [
+   {
+    "place": "Kleinmond / Bot mouth",
+    "lat": -34.367,
+    "lon": 19.1,
+    "note": "record 19 Dec 2026"
+   },
+   {
+    "place": "Stony Point, Betty's Bay",
+    "lat": -34.3743,
+    "lon": 18.8948,
+    "note": "OSM"
+   },
+   {
+    "place": "Gansbaai coast",
+    "lat": -34.585,
+    "lon": 19.335,
+    "note": "estimate"
+   },
+   {
+    "place": "Cape Agulhas",
+    "lat": -34.833,
+    "lon": 20.001
+   },
+   {
+    "place": "Dyer Island",
+    "lat": -34.6829,
+    "lon": 19.4172,
+    "note": "OSM"
+   }
+  ],
+  "group_size": "3-60, roosts of hundreds",
+  "season": "All year.",
+  "size_m": {
+   "length": 0.48,
+   "wingspan": 1.27,
+   "mass_kg": 0.36,
+   "wing_area_m2_est": 0.1
+  },
+  "colours": {
+   "back": "#aab1b5",
+   "body": "#fdfdfa",
+   "cap": "#17191b",
+   "bill": "#eec643",
+   "wing_dark_edge": "#6e7679"
+  },
+  "body": {
+   "axis": "t=0 bill tip, 1=tail tip; wing values as fraction of wingspan",
+   "landmarks": {
+    "bill_end": 0.13,
+    "head_end": 0.26,
+    "wing_root": 0.42,
+    "tail_start": 0.75
+   },
+   "wing": {
+    "wrist_at_halfspan": 0.42,
+    "mean_chord": 0.09,
+    "tip": "very long, pointed"
+   },
+   "notes": "Shaggy black cap, yellow bill, forked tail."
+  },
+  "gait": {
+   "type": "flap",
+   "wingbeat_hz": 3.4,
+   "freq_basis": "Pennycuick formula from size (about 8% high for wandering albatross)",
+   "speed_ms": [
+    10,
+    15
+   ],
+   "note": ""
+  },
+  "behaviours": [
+   {
+    "name": "plunge dive",
+    "duration_s": [
+     1,
+     2
+    ],
+    "interval_s": "10-40",
+    "note": "from 3-10 m, goes at most about 1 m deep (sourced), small white splash"
+   },
+   {
+    "name": "beach roost",
+    "duration_s": [
+     300,
+     3600
+    ],
+    "interval_s": "-",
+    "note": "all face the wind"
+   }
+  ],
+  "from_air": {
+   "shallow_turquoise": "Slim white sickles over the surf.",
+   "deep": "White flecks."
+  },
+  "facts": [
+   "Swift terns dive head first for small fish but go no deeper than about a metre.",
+   "They rest in tight flocks on beaches, all facing into the wind."
+  ],
+  "status": "IUCN Least Concern (from memory)",
+  "sources": [
+   "iNaturalist API, box lat -34.95..-34.15 lon 18.75..20.6, verifiable records",
+   "https://en.wikipedia.org/wiki/Greater_crested_tern",
+   "Pennycuick 1996 formula, https://cob.silverchair.com/jeb/article-pdf/199/7/1613/3391219/jexbio_199_7_1613.pdf (computed here, not measured)"
+  ],
+  "confidence": "colours, body profile fractions, amplitudes, from_air and behaviour timings are modelling estimates unless a source is named in the text",
+  "note": "Common tern (Sterna hirundo, summer migrant from Europe, 0.33 m, span 0.88) and Sandwich tern share these roosts in December and can reuse the model."
+ },
+ {
+  "id": "damara_tern",
+  "category": "bird",
+  "common": "Damara tern",
+  "latin": "Sternula balaenarum",
+  "afrikaans": "Damarasterretjie",
+  "december": "rare_breeding",
+  "spawn_probability": 0.25,
+  "where": [
+   {
+    "place": "De Mond",
+    "lat": -34.7115,
+    "lon": 20.112,
+    "note": "records 15 Nov 2026, 9 Jan 2026"
+   },
+   {
+    "place": "Struisbaai dunes",
+    "lat": -34.7703,
+    "lon": 20.0473,
+    "note": "named colony, Nov 2024. Do not publish exact nest spots in the game UI"
+   }
+  ],
+  "group_size": "1-6",
+  "season": "Summer breeding visitor, on site in December.",
+  "size_m": {
+   "length": 0.23,
+   "wingspan": 0.51,
+   "mass_kg": 0.05,
+   "wing_area_m2_est": 0.025
+  },
+  "colours": {
+   "back": "#b9bfc2",
+   "body": "#fdfdfb",
+   "cap": "#141517",
+   "bill": "#141517"
+  },
+  "body": {
+   "axis": "t=0 bill tip, 1=tail tip; wing values as fraction of wingspan",
+   "landmarks": {
+    "bill_end": 0.16,
+    "head_end": 0.32,
+    "wing_root": 0.42,
+    "tail_start": 0.8
+   },
+   "wing": {
+    "wrist_at_halfspan": 0.42,
+    "mean_chord": 0.09,
+    "tip": "narrow, pointed"
+   },
+   "notes": "Tiny, all-black cap and bill."
+  },
+  "gait": {
+   "type": "flap",
+   "wingbeat_hz": 6.1,
+   "freq_basis": "Pennycuick formula from size (about 8% high for wandering albatross)",
+   "speed_ms": [
+    8,
+    12
+   ],
+   "note": ""
+  },
+  "behaviours": [
+   {
+    "name": "hover and plunge",
+    "duration_s": [
+     2,
+     5
+    ],
+    "interval_s": "10-30",
+    "note": "from 3-8 m (sourced)"
+   }
+  ],
+  "from_air": {
+   "shallow_turquoise": "Barely a spark; near impossible even at 600 mm: 'expert' target.",
+   "deep": "-"
+  },
+  "facts": [
+   "Only about 52 pairs of Damara terns bred in South Africa in 2018-2021.",
+   "The colony at Struisbaai shrank from 11-13 pairs in the early 2000s to four by 2018."
+  ],
+  "status": "IUCN Least Concern; regional Endangered (2025)",
+  "sources": [
+   "https://www.birdlife.org.za/red-list/damara-tern/",
+   "iNaturalist API, box lat -34.95..-34.15 lon 18.75..20.6, verifiable records",
+   "https://en.wikipedia.org/wiki/Damara_tern",
+   "Pennycuick 1996 formula, https://cob.silverchair.com/jeb/article-pdf/199/7/1613/3391219/jexbio_199_7_1613.pdf (computed here, not measured)"
+  ],
+  "confidence": "colours, body profile fractions, amplitudes, from_air and behaviour timings are modelling estimates unless a source is named in the text"
+ },
+ {
+  "id": "giant_petrel",
+  "category": "bird",
+  "common": "Giant petrel (northern more often inshore)",
+  "latin": "Macronectes halli / M. giganteus",
+  "afrikaans": "Grootnellie (noordelike) / reusenellie (suidelike)",
+  "december": "possible",
+  "spawn_probability": 0.35,
+  "where": [
+   {
+    "place": "Geyser Rock",
+    "lat": -34.692,
+    "lon": 19.418,
+    "note": "two records 19 Dec 2025 at -34.687, 19.419"
+   },
+   {
+    "place": "The Shallows",
+    "lat": -34.642,
+    "lon": 19.428,
+    "note": "giant petrel seen 19 Dec 2026"
+   },
+   {
+    "place": "Off Quoin Point",
+    "lat": -34.81,
+    "lon": 19.65,
+    "note": "estimate"
+   }
+  ],
+  "group_size": "1-3",
+  "season": "Northern has December records at Dyer/Geyser; southern has only June-October records here. Label the bird 'northern giant petrel'.",
+  "size_m": {
+   "length": 0.9,
+   "wingspan": 1.95,
+   "mass_kg": 4.2,
+   "wing_area_m2_est": 0.33
+  },
+  "colours": {
+   "body": "#6e655a",
+   "body_sun": "#8f8475",
+   "head": "#a79c8c",
+   "bill": "#d8c49a",
+   "bill_tip_northern": "#a85a45",
+   "bill_tip_southern": "#a3b58a"
+  },
+  "body": {
+   "axis": "t=0 bill tip, 1=tail tip; wing values as fraction of wingspan",
+   "landmarks": {
+    "bill_end": 0.12,
+    "head_end": 0.26,
+    "wing_root": 0.42,
+    "tail_start": 0.84
+   },
+   "wing": {
+    "wrist_at_halfspan": 0.5,
+    "mean_chord": 0.09,
+    "tip": "long, stiff"
+   },
+   "notes": "Hunchbacked, thick pale bill with a tube on top."
+  },
+  "gait": {
+   "type": "stiff glide, few flaps",
+   "wingbeat_hz": 3.8,
+   "freq_basis": "Pennycuick formula from size (about 8% high for wandering albatross)",
+   "speed_ms": [
+    12,
+    18
+   ],
+   "note": ""
+  },
+  "behaviours": [
+   {
+    "name": "dynamic glide",
+    "duration_s": [
+     10,
+     60
+    ],
+    "interval_s": "2-4 flaps between",
+    "note": "banks to 45-70 deg, wingtip near water"
+   },
+   {
+    "name": "scavenging",
+    "duration_s": [
+     60,
+     900
+    ],
+    "interval_s": "-",
+    "note": "at dead seals and pups; wings half open"
+   }
+  ],
+  "from_air": {
+   "shallow_turquoise": "-",
+   "deep": "Brown stiff cross, slow; bigger than any gull."
+  },
+  "facts": [
+   "Giant petrels patrol seal colonies in search of dead animals.",
+   "The northern species has a reddish bill tip and the southern a greenish one."
+  ],
+  "status": "IUCN Least Concern; regional Near Threatened (2025)",
+  "sources": [
+   "https://www.birdlife.org.za/red-list/northern-giant-petrel/",
+   "https://www.birdlife.org.za/red-list/southern-giant-petrel/",
+   "https://sharkwatchsa.com/daily-blog-20-december-2026/ (same URL pattern for 10-22 Dec 2026)",
+   "iNaturalist API, box lat -34.95..-34.15 lon 18.75..20.6, verifiable records",
+   "https://en.wikipedia.org/wiki/Northern_giant_petrel",
+   "Pennycuick 1996 formula, https://cob.silverchair.com/jeb/article-pdf/199/7/1613/3391219/jexbio_199_7_1613.pdf (computed here, not measured)"
+  ],
+  "confidence": "colours, body profile fractions, amplitudes, from_air and behaviour timings are modelling estimates unless a source is named in the text"
+ },
+ {
+  "id": "shy_albatross",
+  "category": "bird",
+  "common": "Shy / white-capped albatross",
+  "latin": "Thalassarche cauta (cauta / steadi)",
+  "afrikaans": "Bloubekmalmok (from memory)",
+  "december": "rare_inshore",
+  "spawn_probability": 0.06,
+  "where": [
+   {
+    "place": "20 km and more south of Danger Point",
+    "lat": -34.9,
+    "lon": 19.3,
+    "note": "estimate"
+   },
+   {
+    "place": "Agulhas Bank edge, behind a trawler",
+    "lat": -34.95,
+    "lon": 19.9,
+    "note": "estimate"
+   }
+  ],
+  "group_size": "1-5 behind a trawler",
+  "season": "OUT OF NORMAL VIEW: local records are April-September only; offshore birds exist all year (general knowledge). Allow only far out, behind a trawler, or after strong south wind.",
+  "size_m": {
+   "length": 0.95,
+   "wingspan": 2.4,
+   "mass_kg": 4.1,
+   "wing_area_m2_est": 0.48
+  },
+  "colours": {
+   "back": "#4f565a",
+   "body": "#fbfbf8",
+   "underwing": "#ffffff",
+   "underwing_edge": "#1c1d1f",
+   "bill": "#b7b9a4"
+  },
+  "body": {
+   "axis": "t=0 bill tip, 1=tail tip; wing values as fraction of wingspan",
+   "landmarks": {
+    "bill_end": 0.13,
+    "head_end": 0.26,
+    "wing_root": 0.42,
+    "tail_start": 0.84
+   },
+   "wing": {
+    "wrist_at_halfspan": 0.5,
+    "mean_chord": 0.075,
+    "tip": "very long, narrow"
+   },
+   "notes": "White underwing with a thin black border and a black notch at the armpit."
+  },
+  "gait": {
+   "type": "dynamic soaring",
+   "wingbeat_hz": 2.7,
+   "freq_basis": "Pennycuick formula from size (about 8% high for wandering albatross)",
+   "speed_ms": [
+    12,
+    20
+   ],
+   "note": ""
+  },
+  "behaviours": [
+   {
+    "name": "dynamic soaring",
+    "duration_s": [
+     8,
+     15
+    ],
+    "interval_s": "continuous cycle",
+    "note": "climb into wind to 10-15 m, turn, glide down; almost no flapping"
+   }
+  ],
+  "from_air": {
+   "shallow_turquoise": "-",
+   "deep": "Long thin white-dark cross arcing over swells."
+  },
+  "facts": [
+   "Albatrosses can glide for hours over the waves with hardly a wingbeat.",
+   "Most of those seen off South Africa come from islands near Tasmania and New Zealand."
+  ],
+  "status": "IUCN Near Threatened; regional Near Threatened (2025)",
+  "sources": [
+   "https://www.birdlife.org.za/red-list/shy-albatross/",
+   "iNaturalist API, box lat -34.95..-34.15 lon 18.75..20.6, verifiable records",
+   "https://en.wikipedia.org/wiki/Shy_albatross",
+   "Pennycuick 1996 formula, https://cob.silverchair.com/jeb/article-pdf/199/7/1613/3391219/jexbio_199_7_1613.pdf (computed here, not measured)"
+  ],
+  "confidence": "colours, body profile fractions, amplitudes, from_air and behaviour timings are modelling estimates unless a source is named in the text"
+ },
+ {
+  "id": "storm_petrel",
+  "category": "bird",
+  "common": "Storm petrel (species not named by guides; likely Wilson's or European)",
+  "latin": "Oceanites oceanicus / Hydrobates pelagicus",
+  "afrikaans": "Stormswael",
+  "december": "expected",
+  "spawn_probability": 0.6,
+  "where": [
+   {
+    "place": "The Shallows / Joubertsdam, off Franskraal-Kleinbaai",
+    "lat": -34.6376,
+    "lon": 19.4298,
+    "note": "position taken from tour-boat iNaturalist records"
+   },
+   {
+    "place": "Off Danger Point",
+    "lat": -34.67,
+    "lon": 19.3,
+    "note": "estimate"
+   }
+  ],
+  "group_size": "5-50",
+  "season": "Logged on most Gansbaai trips from 10 to 22 Dec 2026.",
+  "size_m": {
+   "length": 0.17,
+   "wingspan": 0.4,
+   "mass_kg": 0.035,
+   "wing_area_m2_est": 0.018
+  },
+  "colours": {
+   "body": "#2a2624",
+   "rump": "#f5f5f0"
+  },
+  "body": {
+   "axis": "t=0 bill tip, 1=tail tip; wing values as fraction of wingspan",
+   "landmarks": {
+    "bill_end": 0.08,
+    "head_end": 0.22,
+    "wing_root": 0.42,
+    "tail_start": 0.75
+   },
+   "wing": {
+    "wrist_at_halfspan": 0.42,
+    "mean_chord": 0.12,
+    "tip": "rounded"
+   },
+   "notes": "Sooty with a white rump."
+  },
+  "gait": {
+   "type": "flutter and glide",
+   "wingbeat_hz": 7.6,
+   "freq_basis": "Pennycuick formula from size (about 8% high for wandering albatross)",
+   "speed_ms": [
+    4,
+    10
+   ],
+   "note": ""
+  },
+  "behaviours": [
+   {
+    "name": "pattering",
+    "duration_s": [
+     5,
+     30
+    ],
+    "interval_s": "-",
+    "note": "feet touch the water, wings held up"
+   }
+  ],
+  "from_air": {
+   "shallow_turquoise": "-",
+   "deep": "Tiny black flickers with a white dot, at the limit of 600 mm."
+  },
+  "facts": [
+   "Storm petrels patter on the sea surface with their feet as they pick up plankton.",
+   "They are among the smallest of all seabirds."
+  ],
+  "status": "Depends on species",
+  "sources": [
+   "https://sharkwatchsa.com/daily-blog-20-december-2026/ (same URL pattern for 10-22 Dec 2026)",
+   "Pennycuick 1996 formula, https://cob.silverchair.com/jeb/article-pdf/199/7/1613/3391219/jexbio_199_7_1613.pdf (computed here, not measured)"
+  ],
+  "confidence": "colours, body profile fractions, amplitudes, from_air and behaviour timings are modelling estimates unless a source is named in the text"
+ },
+ {
+  "id": "sooty_shearwater",
+  "category": "bird",
+  "common": "Sooty shearwater",
+  "latin": "Ardenna grisea",
+  "afrikaans": "Malbaatjie (from memory)",
+  "december": "possible",
+  "spawn_probability": 0.2,
+  "where": [
+   {
+    "place": "Outer Walker Bay",
+    "lat": -34.5,
+    "lon": 19.18,
+    "note": "estimate"
+   },
+   {
+    "place": "Off Quoin Point",
+    "lat": -34.82,
+    "lon": 19.6,
+    "note": "estimate"
+   }
+  ],
+  "group_size": "10-300 at bait balls",
+  "season": "Mostly autumn and winter, one December record.",
+  "size_m": {
+   "length": 0.45,
+   "wingspan": 1.02,
+   "mass_kg": 0.8,
+   "wing_area_m2_est": 0.1
+  },
+  "colours": {
+   "body": "#4a423b",
+   "underwing": "#c9c7c0"
+  },
+  "body": {
+   "axis": "t=0 bill tip, 1=tail tip; wing values as fraction of wingspan",
+   "landmarks": {
+    "bill_end": 0.09,
+    "head_end": 0.22,
+    "wing_root": 0.42,
+    "tail_start": 0.85
+   },
+   "wing": {
+    "wrist_at_halfspan": 0.48,
+    "mean_chord": 0.09,
+    "tip": "narrow, stiff"
+   },
+   "notes": "Dark with silver underwing flash."
+  },
+  "gait": {
+   "type": "flap-glide",
+   "wingbeat_hz": 5.6,
+   "freq_basis": "Pennycuick formula from size (about 8% high for wandering albatross)",
+   "speed_ms": [
+    12,
+    18
+   ],
+   "note": ""
+  },
+  "behaviours": [
+   {
+    "name": "shearing",
+    "duration_s": [
+     5,
+     20
+    ],
+    "interval_s": "5-8 fast flaps between",
+    "note": ""
+   },
+   {
+    "name": "feeding melee",
+    "duration_s": [
+     60,
+     600
+    ],
+    "interval_s": "-",
+    "note": "with gannets, dolphins and Bryde's whale"
+   }
+  ],
+  "from_air": {
+   "shallow_turquoise": "-",
+   "deep": "Dark crosses, silver flashes on each bank."
+  },
+  "facts": [
+   "Sooty shearwaters cross whole oceans between their breeding islands and feeding grounds.",
+   "They tilt from side to side as they glide, almost touching the waves."
+  ],
+  "status": "IUCN Near Threatened (from memory)",
+  "sources": [
+   "iNaturalist API, box lat -34.95..-34.15 lon 18.75..20.6, verifiable records",
+   "https://en.wikipedia.org/wiki/Sooty_shearwater",
+   "Pennycuick 1996 formula, https://cob.silverchair.com/jeb/article-pdf/199/7/1613/3391219/jexbio_199_7_1613.pdf (computed here, not measured)"
+  ],
+  "confidence": "colours, body profile fractions, amplitudes, from_air and behaviour timings are modelling estimates unless a source is named in the text"
+ },
+ {
+  "id": "blue_crane",
+  "category": "bird",
+  "common": "Blue crane",
+  "latin": "Grus paradisea",
+  "afrikaans": "Bloukraanvoël",
+  "december": "expected",
+  "spawn_probability": 0.7,
+  "where": [
+   {
+    "place": "Stubble fields, Agulhas plain",
+    "lat": -34.62,
+    "lon": 19.95,
+    "note": "estimate"
+   },
+   {
+    "place": "Fields between Bredasdorp and Arniston",
+    "lat": -34.6,
+    "lon": 20.15,
+    "note": "estimate"
+   },
+   {
+    "place": "Caledon-Bot River wheat country",
+    "lat": -34.23,
+    "lon": 19.25,
+    "note": "estimate, possible on the way home"
+   }
+  ],
+  "group_size": "Pairs with chicks; flocks 10-80",
+  "season": "Resident; 67 December records. Fields are pale gold stubble after the harvest.",
+  "size_m": {
+   "length": 1.1,
+   "wingspan": 1.9,
+   "mass_kg": 4.7,
+   "wing_area_m2_est": 0.55
+  },
+  "colours": {
+   "body": "#93a7b5",
+   "body_sun": "#b7c8d2",
+   "head": "#eef1f1",
+   "tertial_plumes": "#3d4850",
+   "legs": "#2a2a2c"
+  },
+  "body": {
+   "axis": "t=0 bill tip, 1=tail tip; wing values as fraction of wingspan",
+   "landmarks": {
+    "bill_end": 0.06,
+    "head_end": 0.14,
+    "wing_root": 0.45,
+    "tail_start": 0.7
+   },
+   "wing": {
+    "wrist_at_halfspan": 0.5,
+    "mean_chord": 0.17,
+    "tip": "broad, fingered"
+   },
+   "notes": "Neck and legs stretched in flight; long dark plumes trail over the tail when standing."
+  },
+  "gait": {
+   "type": "slow flap, quick upstroke",
+   "wingbeat_hz": 3.4,
+   "freq_basis": "Pennycuick formula from size (about 8% high for wandering albatross)",
+   "speed_ms": [
+    12,
+    16
+   ],
+   "note": ""
+  },
+  "behaviours": [
+   {
+    "name": "dance",
+    "duration_s": [
+     10,
+     60
+    ],
+    "interval_s": "rare",
+    "note": "leaps with open wings, 1-2 m"
+   },
+   {
+    "name": "foraging walk",
+    "duration_s": [
+     60,
+     900
+    ],
+    "interval_s": "-",
+    "note": ""
+   }
+  ],
+  "from_air": {
+   "shallow_turquoise": "-",
+   "deep": "On land: blue-grey dots with long thin shadows on gold stubble."
+  },
+  "facts": [
+   "The blue crane is South Africa's national bird.",
+   "It lives at its highest density in the Overberg, where counts are now declining."
+  ],
+  "status": "Vulnerable (IUCN and regional 2025)",
+  "sources": [
+   "https://www.birdlife.org.za/red-list/blue-crane/",
+   "iNaturalist API, box lat -34.95..-34.15 lon 18.75..20.6, verifiable records",
+   "https://en.wikipedia.org/wiki/Blue_crane",
+   "Pennycuick 1996 formula, https://cob.silverchair.com/jeb/article-pdf/199/7/1613/3391219/jexbio_199_7_1613.pdf (computed here, not measured)"
+  ],
+  "confidence": "colours, body profile fractions, amplitudes, from_air and behaviour timings are modelling estimates unless a source is named in the text"
+ },
+ {
+  "id": "cape_vulture",
+  "category": "bird",
+  "common": "Cape vulture",
+  "latin": "Gyps coprotheres",
+  "afrikaans": "Kransaasvoël",
+  "december": "possible_far_east",
+  "spawn_probability": 0.15,
+  "where": [
+   {
+    "place": "Potberg cliffs",
+    "lat": -34.374,
+    "lon": 20.548,
+    "note": "approximate; about 45 km from Arniston, off the route"
+   },
+   {
+    "place": "Thermals north of Arniston",
+    "lat": -34.55,
+    "lon": 20.2,
+    "note": "estimate; a record 12 Dec 2024 at -34.484, 19.973"
+   }
+  ],
+  "group_size": "1-15 circling",
+  "season": "Resident all year. Ranges widely over farmland, but early morning has few thermals: more likely on the return leg.",
+  "size_m": {
+   "length": 1.05,
+   "wingspan": 2.45,
+   "mass_kg": 9.0,
+   "wing_area_m2_est": 0.95
+  },
+  "colours": {
+   "body": "#d9c7a2",
+   "coverts": "#e6d8b8",
+   "flight_feathers": "#3a332c",
+   "head": "#c9b9a8"
+  },
+  "body": {
+   "axis": "t=0 bill tip, 1=tail tip; wing values as fraction of wingspan",
+   "landmarks": {
+    "bill_end": 0.06,
+    "head_end": 0.14,
+    "wing_root": 0.4,
+    "tail_start": 0.82
+   },
+   "wing": {
+    "wrist_at_halfspan": 0.5,
+    "mean_chord": 0.2,
+    "tip": "broad, deeply fingered"
+   },
+   "notes": "Short tail, tiny head, pale body against dark flight feathers."
+  },
+  "gait": {
+   "type": "soaring",
+   "wingbeat_hz": 2.8,
+   "freq_basis": "Pennycuick formula from size (about 8% high for wandering albatross)",
+   "speed_ms": [
+    13,
+    18
+   ],
+   "note": ""
+  },
+  "behaviours": [
+   {
+    "name": "thermal soaring",
+    "duration_s": [
+     60,
+     900
+    ],
+    "interval_s": "-",
+    "note": "full turn in 14-18 s"
+   },
+   {
+    "name": "glide",
+    "duration_s": [
+     60,
+     600
+    ],
+    "interval_s": "-",
+    "note": ""
+   }
+  ],
+  "from_air": {
+   "shallow_turquoise": "-",
+   "deep": "Shot from above against fields: pale body, dark trailing wings."
+  },
+  "facts": [
+   "Potberg, in De Hoop Nature Reserve, holds the last Cape vulture colony in the Western Cape.",
+   "Unlike most vulture colonies it has been growing, with 64 fledglings recorded in 2019."
+  ],
+  "status": "Vulnerable (IUCN and regional 2025)",
+  "sources": [
+   "https://www.capenature.co.za/projects/monitoring-the-cape-vulture-colony",
+   "https://www.capenature.co.za/news/2023/guardians-of-the-sky-cape-vultures-in-south-africas-potberg-mountains",
+   "https://www.birdlife.org.za/red-list/cape-vulture/",
+   "iNaturalist API, box lat -34.95..-34.15 lon 18.75..20.6, verifiable records",
+   "https://en.wikipedia.org/wiki/Cape_vulture",
+   "Pennycuick 1996 formula, https://cob.silverchair.com/jeb/article-pdf/199/7/1613/3391219/jexbio_199_7_1613.pdf (computed here, not measured)"
+  ],
+  "confidence": "colours, body profile fractions, amplitudes, from_air and behaviour timings are modelling estimates unless a source is named in the text"
+ },
+ {
+  "id": "botriver_horse",
+  "category": "land_mammal",
+  "common": "Bot River wild horse",
+  "latin": "Equus caballus (feral)",
+  "afrikaans": "Botrivier-wilde perde",
+  "december": "expected",
+  "spawn_probability": 0.85,
+  "where": [
+   {
+    "place": "Rooisand / Bot River marshes",
+    "lat": -34.35,
+    "lon": 19.08,
+    "note": "OSM reserve centre -34.3499, 19.0679"
+   },
+   {
+    "place": "Sandy spit between lagoon and sea",
+    "lat": -34.362,
+    "lon": 19.085,
+    "note": "estimate"
+   }
+  ],
+  "group_size": "Bands of 3-9; about 28 in all (2024 press; other counts 24-38)",
+  "season": "All year. In summer they graze exposed marsh and wade in the shallows.",
+  "size_m": {
+   "shoulder": 1.45,
+   "length": 2.2
+  },
+  "colours": {
+   "bay": "#6b4328",
+   "bay_sun": "#94613a",
+   "dark_bay": "#3e2a1e",
+   "mane": "#1d1714",
+   "wet_leg": "#2a1f18"
+  },
+  "body": {
+   "axis": "fractions of shoulder height H",
+   "body_length": 1.05,
+   "chest_depth": 0.45,
+   "leg_length": 0.55,
+   "neck": 0.55,
+   "head": 0.4,
+   "notes": "Stocky saddle-horse build, long mane and tail. Colours: bays and browns are an estimate, check photos."
+  },
+  "gait": {
+   "type": "walk / trot / canter",
+   "stride_hz": {
+    "walk": 0.9,
+    "trot": 1.4,
+    "canter": 1.7
+   },
+   "speed_ms": {
+    "walk": 1.4,
+    "trot": 3.5,
+    "canter": 7
+   }
+  },
+  "behaviours": [
+   {
+    "name": "grazing in water",
+    "duration_s": [
+     60,
+     1800
+    ],
+    "interval_s": "-",
+    "note": "knee deep, V-wakes and ring ripples"
+   },
+   {
+    "name": "canter through shallows",
+    "duration_s": [
+     8,
+     20
+    ],
+    "interval_s": "once, scripted",
+    "note": "low sun lights the spray: hero shot"
+   },
+   {
+    "name": "foal beside mare",
+    "duration_s": [
+     60,
+     1800
+    ],
+    "interval_s": "-",
+    "note": ""
+   }
+  ],
+  "from_air": {
+   "shallow_turquoise": "Brown shapes with long morning shadows in thin sheets of water; hoof trails show as pale lines in the mud.",
+   "deep": "-"
+  },
+  "facts": [
+   "A herd of wild horses has roamed the Bot River estuary for more than a century.",
+   "In 2024 a breakaway group that had wandered into Fisherhaven was safely moved back to the wetland."
+  ],
+  "status": "Feral; protected by local volunteers",
+  "sources": [
+   "https://www.dailymaverick.co.za/article/2024-05-06-under-threat-cape-wild-horses-returned-to-their-wetland-home/ ; https://www.dailymaverick.co.za/article/2024-02-20-free-roaming-rooisand-wild-horses-in-severe-danger-as-habitat-shrinks-traffic-accidents-rise",
+   "https://www.biznews.com/good-hope-project/sas-last-wild-horses-overberg",
+   "iNaturalist API, box lat -34.95..-34.15 lon 18.75..20.6, verifiable records"
+  ],
+  "confidence": "colours, body profile fractions, amplitudes, from_air and behaviour timings are modelling estimates unless a source is named in the text"
+ },
+ {
+  "id": "chacma_baboon",
+  "category": "land_mammal",
+  "common": "Chacma baboon",
+  "latin": "Papio ursinus",
+  "afrikaans": "Kaapse bobbejaan",
+  "december": "expected",
+  "spawn_probability": 0.7,
+  "where": [
+   {
+    "place": "Rooiels cliffs / Clarence Drive",
+    "lat": -34.301,
+    "lon": 18.817,
+    "note": "OSM village"
+   },
+   {
+    "place": "Pringle Bay",
+    "lat": -34.35,
+    "lon": 18.834,
+    "note": "OSM village"
+   },
+   {
+    "place": "Betty's Bay mountainside",
+    "lat": -34.345,
+    "lon": 18.91,
+    "note": "estimate"
+   }
+  ],
+  "group_size": "15-50",
+  "season": "All year; 61 December records. Early morning troops leave sleeping cliffs and warm up on rocks.",
+  "size_m": {
+   "shoulder": 0.7,
+   "length": 0.9,
+   "tail": 0.65,
+   "male_kg": 32,
+   "female_kg": 15
+  },
+  "colours": {
+   "coat": "#6d6150",
+   "coat_sun": "#93836a",
+   "face": "#3a3230"
+  },
+  "body": {
+   "axis": "fractions of shoulder height H",
+   "body_length": 1.15,
+   "chest_depth": 0.42,
+   "leg_length": 0.62,
+   "head": 0.38,
+   "notes": "Sloping back, dog muzzle, tail rises then drops as if broken."
+  },
+  "gait": {
+   "type": "walk / gallop",
+   "stride_hz": {
+    "walk": 0.9,
+    "gallop": 2.2
+   },
+   "speed_ms": {
+    "walk": 1.0,
+    "gallop": 9
+   }
+  },
+  "behaviours": [
+   {
+    "name": "sunning",
+    "duration_s": [
+     60,
+     1200
+    ],
+    "interval_s": "-",
+    "note": ""
+   },
+   {
+    "name": "foraging on mussels",
+    "duration_s": [
+     60,
+     900
+    ],
+    "interval_s": "at low tide",
+    "note": "Peninsula habit; rare here, estimate"
+   },
+   {
+    "name": "road crossing",
+    "duration_s": [
+     30,
+     120
+    ],
+    "interval_s": "-",
+    "note": "line across Clarence Drive"
+   }
+  ],
+  "from_air": {
+   "shallow_turquoise": "-",
+   "deep": "On land: olive-brown dots on grey sandstone, found by movement."
+  },
+  "facts": [
+   "Chacma baboons are among the largest of all monkeys; adult males average about 32 kilograms.",
+   "Troops sleep on cliffs, where leopards cannot easily reach them."
+  ],
+  "status": "IUCN Least Concern (from memory)",
+  "sources": [
+   "iNaturalist API, box lat -34.95..-34.15 lon 18.75..20.6, verifiable records",
+   "https://en.wikipedia.org/wiki/Chacma_baboon"
+  ],
+  "confidence": "colours, body profile fractions, amplitudes, from_air and behaviour timings are modelling estimates unless a source is named in the text"
+ },
+ {
+  "id": "bontebok",
+  "category": "land_mammal",
+  "common": "Bontebok",
+  "latin": "Damaliscus pygargus pygargus",
+  "afrikaans": "Bontebok",
+  "december": "off_route",
+  "spawn_probability": 0.3,
+  "where": [
+   {
+    "place": "De Hoop reserve plains",
+    "lat": -34.455,
+    "lon": 20.42,
+    "note": "about 28 km beyond Arniston"
+   },
+   {
+    "place": "Agulhas National Park / plain",
+    "lat": -34.7,
+    "lon": 19.85,
+    "note": "estimate"
+   }
+  ],
+  "group_size": "3-20",
+  "season": "All year; 24 December records.",
+  "size_m": {
+   "shoulder": 0.9,
+   "length": 1.5
+  },
+  "colours": {
+   "body": "#5c3320",
+   "blaze": "#f7f4ec",
+   "rump": "#f4f1e8",
+   "legs": "#f4f1e8"
+  },
+  "body": {
+   "axis": "fractions of shoulder height H",
+   "body_length": 1.2,
+   "chest_depth": 0.48,
+   "leg_length": 0.55,
+   "horn": 0.42,
+   "notes": "Dark plum-brown, white face, white rump and lower legs."
+  },
+  "gait": {
+   "type": "walk / gallop",
+   "stride_hz": {
+    "walk": 1.0,
+    "gallop": 2.3
+   },
+   "speed_ms": {
+    "walk": 1.2,
+    "gallop": 15
+   }
+  },
+  "behaviours": [
+   {
+    "name": "standing facing the sun with head low",
+    "duration_s": [
+     120,
+     1800
+    ],
+    "interval_s": "-",
+    "note": ""
+   }
+  ],
+  "from_air": {
+   "shallow_turquoise": "-",
+   "deep": "White rump patches show first."
+  },
+  "facts": [
+   "The bontebok was once down to a handful of animals saved by farmers near Bredasdorp.",
+   "It lives naturally only in the fynbos lowlands of the Western Cape."
+  ],
+  "status": "Threatened subspecies; category not checked here",
+  "sources": [
+   "iNaturalist API, box lat -34.95..-34.15 lon 18.75..20.6, verifiable records",
+   "https://en.wikipedia.org/wiki/Bontebok"
+  ],
+  "confidence": "colours, body profile fractions, amplitudes, from_air and behaviour timings are modelling estimates unless a source is named in the text",
+  "extras": "Common eland (Taurotragus oryx), Cape mountain zebra and ostrich share De Hoop, sometimes on the white dunes."
+ },
+ {
+  "id": "cape_clawless_otter",
+  "category": "land_mammal",
+  "common": "Cape clawless otter",
+  "latin": "Aonyx capensis",
+  "afrikaans": "Groototter",
+  "december": "possible",
+  "spawn_probability": 0.12,
+  "where": [
+   {
+    "place": "Kleinmond / Palmiet mouth",
+    "lat": -34.343,
+    "lon": 18.995,
+    "note": "estimate"
+   },
+   {
+    "place": "Betty's Bay kelp edge",
+    "lat": -34.374,
+    "lon": 18.89,
+    "note": "estimate"
+   },
+   {
+    "place": "Onrus",
+    "lat": -34.42,
+    "lon": 19.177,
+    "note": "estimate"
+   }
+  ],
+  "group_size": "1-3",
+  "season": "All year (21 December records), mostly early morning.",
+  "size_m": {
+   "length": 1.35,
+   "tail": 0.45
+  },
+  "colours": {
+   "coat": "#4c3a2c",
+   "throat": "#efe9dc",
+   "wet": "#2b221b"
+  },
+  "body": {
+   "axis": "t=0 nose, 1=tail tip",
+   "profile": [
+    {
+     "t": 0,
+     "w": 0.03,
+     "h": 0.03
+    },
+    {
+     "t": 0.1,
+     "w": 0.08,
+     "h": 0.07
+    },
+    {
+     "t": 0.35,
+     "w": 0.12,
+     "h": 0.12
+    },
+    {
+     "t": 0.6,
+     "w": 0.11,
+     "h": 0.11
+    },
+    {
+     "t": 0.68,
+     "w": 0.06,
+     "h": 0.05
+    },
+    {
+     "t": 1,
+     "w": 0.01,
+     "h": 0.01
+    }
+   ],
+   "landmarks": {
+    "hind_legs": 0.62,
+    "tail_start": 0.66
+   }
+  },
+  "gait": {
+   "type": "undulating swim; bounding run",
+   "freq_hz": 1.2,
+   "freq_basis": "estimate",
+   "speed_ms": [
+    0.8,
+    2
+   ]
+  },
+  "behaviours": [
+   {
+    "name": "dive",
+    "duration_s": [
+     15,
+     30
+    ],
+    "interval_s": "10-20",
+    "note": ""
+   },
+   {
+    "name": "sand run",
+    "duration_s": [
+     5,
+     20
+    ],
+    "interval_s": "-",
+    "note": ""
+   }
+  ],
+  "from_air": {
+   "shallow_turquoise": "Slim brown shape with a V-wake in kelp gaps.",
+   "deep": "-"
+  },
+  "facts": [
+   "The Cape clawless otter hunts crabs and fish by touch in the kelp.",
+   "It is the third largest otter in the world on average."
+  ],
+  "status": "IUCN Near Threatened (from memory)",
+  "sources": [
+   "iNaturalist API, box lat -34.95..-34.15 lon 18.75..20.6, verifiable records",
+   "https://en.wikipedia.org/wiki/African_clawless_otter"
+  ],
+  "confidence": "colours, body profile fractions, amplitudes, from_air and behaviour timings are modelling estimates unless a source is named in the text"
+ },
+ {
+  "id": "sevengill_shark",
+  "category": "shark",
+  "common": "Broadnose sevengill shark",
+  "latin": "Notorynchus cepedianus",
+  "afrikaans": "Platneus-sewekiefhaai",
+  "december": "possible",
+  "spawn_probability": 0.12,
+  "where": [
+   {
+    "place": "The Shallows / Joubertsdam, off Franskraal-Kleinbaai",
+    "lat": -34.6376,
+    "lon": 19.4298,
+    "note": "position taken from tour-boat iNaturalist records"
+   },
+   {
+    "place": "Pearly Beach kelp",
+    "lat": -34.68,
+    "lon": 19.49,
+    "note": "estimate"
+   }
+  ],
+  "group_size": "1",
+  "season": "Seen 14 Dec 2026 and 27 Dec 2024. Bottom dweller, so hard to see from the air.",
+  "size_m": {
+   "length": 2.2,
+   "max": 3.0
+  },
+  "colours": {
+   "back": "#7d7a6c",
+   "spots": "#2f2e2a",
+   "belly": "#dedbd0"
+  },
+  "body": {
+   "axis": "as white shark",
+   "reuse": "bronze_whaler",
+   "landmarks": {
+    "gills": [
+     0.13,
+     0.19
+    ],
+    "only_dorsal_fin": [
+     0.55,
+     0.62
+    ],
+    "tail_fork": 0.68
+   },
+   "dorsal": {
+    "height": 0.05,
+    "base": 0.07
+   },
+   "tail": {
+    "upper": 0.32,
+    "lower": 0.08
+   },
+   "notes": "One small dorsal fin far back, very long low tail, broad head, black spots."
+  },
+  "gait": {
+   "type": "lateral, eel-like",
+   "freq_hz": 0.5,
+   "freq_basis": "estimate",
+   "speed_ms": [
+    0.5,
+    1.2
+   ]
+  },
+  "behaviours": [
+   {
+    "name": "slow cruise along bottom",
+    "duration_s": [
+     60,
+     600
+    ],
+    "interval_s": "-",
+    "note": ""
+   }
+  ],
+  "from_air": {
+   "shallow_turquoise": "Long-tailed grey shape over sand between kelp.",
+   "deep": "Invisible."
+  },
+  "facts": [
+   "Most sharks have five gill slits on each side; this one has seven.",
+   "In February 2023 Port and Starboard killed at least 17 sevengills off Pearly Beach in one day."
+  ],
+  "status": "IUCN Vulnerable (from memory)",
+  "sources": [
+   "https://sharkwatchsa.com/daily-blog-20-december-2026/ (same URL pattern for 10-22 Dec 2026)",
+   "https://sharkwatchsa.com/daily-blog-27-december-2024/ and neighbouring days",
+   "https://en.wikipedia.org/wiki/Port_and_Starboard_(orcas)",
+   "https://en.wikipedia.org/wiki/Broadnose_sevengill_shark"
+  ],
+  "confidence": "colours, body profile fractions, amplitudes, from_air and behaviour timings are modelling estimates unless a source is named in the text"
+ },
+ {
+  "id": "loggerhead_turtle",
+  "category": "reptile",
+  "common": "Loggerhead turtle",
+  "latin": "Caretta caretta",
+  "afrikaans": "Karetseeskilpad (from memory)",
+  "december": "possible",
+  "spawn_probability": 0.08,
+  "surprise": true,
+  "where": [
+   {
+    "place": "Off Arniston",
+    "lat": -34.69,
+    "lon": 20.29,
+    "note": "estimate; public coordinates are blurred"
+   },
+   {
+    "place": "Off Struisbaai",
+    "lat": -34.8,
+    "lon": 20.12,
+    "note": "estimate"
+   }
+  ],
+  "group_size": "1",
+  "season": "Drifts in with warm Agulhas water; 4 December and 3 November records, mostly near De Hoop, many of them probably strandings.",
+  "size_m": {
+   "carapace": 0.75,
+   "range": [
+    0.3,
+    0.95
+   ]
+  },
+  "colours": {
+   "carapace": "#8a5a34",
+   "carapace_sun": "#b27a48",
+   "skin": "#c9a96a"
+  },
+  "body": {
+   "axis": "t=0 nose, 1=rear of shell",
+   "profile": [
+    {
+     "t": 0,
+     "w": 0.12,
+     "h": 0.1
+    },
+    {
+     "t": 0.18,
+     "w": 0.2,
+     "h": 0.14
+    },
+    {
+     "t": 0.24,
+     "w": 0.45,
+     "h": 0.2
+    },
+    {
+     "t": 0.5,
+     "w": 0.7,
+     "h": 0.3
+    },
+    {
+     "t": 0.8,
+     "w": 0.5,
+     "h": 0.22
+    },
+    {
+     "t": 1,
+     "w": 0.08,
+     "h": 0.05
+    }
+   ],
+   "landmarks": {
+    "head_end": 0.2,
+    "fore_flipper_root": 0.3,
+    "hind_flipper_root": 0.88
+   },
+   "flipper": {
+    "length": 0.55,
+    "chord": 0.16
+   }
+  },
+  "gait": {
+   "type": "paired fore-flipper strokes",
+   "freq_hz": 0.3,
+   "freq_basis": "estimate",
+   "speed_ms": [
+    0.3,
+    0.6
+   ]
+  },
+  "behaviours": [
+   {
+    "name": "basking",
+    "duration_s": [
+     60,
+     900
+    ],
+    "interval_s": "-",
+    "note": "shell dry, gull may stand on it"
+   },
+   {
+    "name": "breath",
+    "duration_s": 2,
+    "interval_s": "60-600",
+    "note": ""
+   }
+  ],
+  "from_air": {
+   "shallow_turquoise": "Rust-brown shield with four paddles.",
+   "deep": "Orange-brown dot on blue."
+  },
+  "facts": [
+   "Loggerheads ride the warm Agulhas Current south from their nesting beaches in northern KwaZulu-Natal.",
+   "An adult's shell is about 90 centimetres long."
+  ],
+  "status": "IUCN Vulnerable (from memory)",
+  "sources": [
+   "iNaturalist API, box lat -34.95..-34.15 lon 18.75..20.6, verifiable records",
+   "https://en.wikipedia.org/wiki/Loggerhead_sea_turtle"
+  ],
+  "confidence": "colours, body profile fractions, amplitudes, from_air and behaviour timings are modelling estimates unless a source is named in the text; first fact is general knowledge, not checked here"
+ },
+ {
+  "id": "sea_bamboo_kelp",
+  "category": "habitat",
+  "common": "Sea bamboo (kelp forest)",
+  "latin": "Ecklonia maxima",
+  "afrikaans": "Seebamboes",
+  "december": "certain",
+  "spawn_probability": 1.0,
+  "where": [
+   {
+    "place": "Betty's Bay",
+    "lat": -34.377,
+    "lon": 18.9,
+    "note": "estimate"
+   },
+   {
+    "place": "Off Kleinmond-Onrus",
+    "lat": -34.425,
+    "lon": 19.17,
+    "note": "estimate"
+   },
+   {
+    "place": "Dyer-Geyser channel",
+    "lat": -34.686,
+    "lon": 19.42,
+    "note": "estimate"
+   },
+   {
+    "place": "Kleinbaai",
+    "lat": -34.62,
+    "lon": 19.36,
+    "note": "estimate"
+   }
+  ],
+  "group_size": "Beds 20-300 m wide, 50-500 m along rocky shore, in water under about 10 m",
+  "season": "All year. Thins out east of Cape Agulhas.",
+  "size_m": {
+   "plant": [
+    5,
+    10
+   ],
+   "float_bulb": 0.15,
+   "blade": 2
+  },
+  "colours": {
+   "surface": "#7a5a20",
+   "surface_sun": "#b8862f",
+   "submerged": "#3f4a22"
+  },
+  "body": {
+   "notes": "Hollow stalk with a bulb at the surface and a fan of strap blades trailing down-swell; draw as instanced ribbon rosettes 1.5-3 m across, 1 per 1-3 m2, tinted gold where glossy."
+  },
+  "gait": {
+   "type": "sway with swell",
+   "freq_hz": 0.09,
+   "freq_basis": "swell period 10-13 s, estimate",
+   "amplitude_m": 1.0
+  },
+  "behaviours": [
+   {
+    "name": "surge",
+    "duration_s": [
+     10,
+     13
+    ],
+    "interval_s": "continuous",
+    "note": "blades stretch shoreward, relax, reverse; kelp damps small ripples so the bed looks smoother than open water"
+   }
+  ],
+  "from_air": {
+   "shallow_turquoise": "Amber-brown mats with glints and dark gaps: frame seals, otters and cormorants in them.",
+   "deep": "-"
+  },
+  "facts": [
+   "Kelp forests calm the waves and shelter fish, abalone and otters.",
+   "Sea bamboo has a hollow stalk that floats its leaves up to the sunlight."
+  ],
+  "status": "Not assessed here",
+  "sources": [
+   "general knowledge, not checked in this session"
+  ],
+  "confidence": "unsourced"
+ }
+]

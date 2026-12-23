@@ -1,0 +1,5 @@
+shots/
+tools/_*
+__pycache__/
+.claude/
+.DS_Store

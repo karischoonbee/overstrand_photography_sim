@@ -1,0 +1,36 @@
+# Cape of Good Shots: module contract
+A browser game. You are the photographer in the right-hand seat of a small high-wing two-seater with the windows open, flying from Stellenbosch Airfield along the Overstrand coast to Arniston and back, early on 24 December. The pilot flies; you only work the camera: a modern full-frame mirrorless with a 150-600 mm lens. Based on *Mabamba* by soldierinwhite (GPL-3.0). It must look like a BBC wildlife film shot from the air at dawn: real proportions, real light, no cartoon look, no low-poly look.
+
+Plain ES modules, three.js **0.169** from the import map, no build step. Geography comes from data (Sentinel-2, Copernicus DEM, OpenStreetMap, live NGI aerial photographs). Everything else (models, canvas textures, GLSL, WebAudio) is made by code: no external models, images or recordings.
+Read first: `docs/js/shared.js`, `docs/js/subjects.js`, `docs/js/main.js`, `docs/js/geo.js`, `docs/js/flight.js`, `docs/js/world/fx.js` (wet(), spray, foam), `docs/js/world/sea.js`, `docs/js/render/palette.js`. Facts, exact coordinates, proportions, colours, gaits, group sizes: `research/places.json`, `research/wildlife.json` (use them, they are sourced and precise).
+**Edit only your own files.** If a shared file has a bug or lacks something you need, say so in your final report. No git commands.
+
+## Conventions
+Metres. x east, y up, z SOUTH (north is -z). Sea surface y = 0. Heading/yaw 0 faces north (-z), positive turns left. `ll(lat, lon)` gives world {x, z}. World coordinates reach +-80 000, so float32 in shaders is only good to ~8 mm: give every model/instanced set a local origin near it (a Group positioned at the site), never bake absolute world coordinates into vertex buffers.
+Animals and vehicles are modelled facing +z with the origin at the waterline or feet; use group.rotation.y = heading + Math.PI for a heading.
+Lighting is done by render.js only: one shadow-casting sun, hemisphere light, environment map. Never add lights. The sun is low (0-30 degrees) and in the east-south-east: forms read by side light and long shadows. Set castShadow/receiveShadow. MeshStandard/Physical, linear HDR, no tone mapping. Every ShaderMaterial needs `fog: true` and the fog chunks (see fx.js).
+Swimming things use `wet(material, {clear})` from world/fx.js: parts under y = 0 are then seen through the water, dimming with depth. It makes the material transparent; keep geometry closed and front-sided. Works with InstancedMesh.
+The camera is normally 120-260 m up and 150-1500 m away. At 600 mm the picture is only 2.3 degrees high: 12 m at 300 m distance. So a subject WILL be seen filling the frame, at about 1 cm per pixel. Model for that: shape and silhouette first, then surface (countershading, scars, barnacles, wet highlights, feather groups), then motion. Below ~5 pixels use cheap LODs or hide.
+Viewed from above and to the side: backs, wings and wakes matter more than bellies and faces.
+No per-frame allocations in hot loops. Deterministic randomness from ctx.rng.
+
+## A module: `export async function create(ctx)` -> `{ items: [...], update?(dt, t, env) }`
+ctx: `{ THREE, scene, cabin, camera, view, terrain, flight, fx, ll, U, quality, items, sound(name, pos, vol), say(text), rng }`
+- `terrain.heightAt(x, z)` metres (0 on the sea; only exact once that tile has loaded, i.e. within ~4 km: place feet when first shown, and again a second later), `terrain.shoreAt(x, z)` metres to the waterline, + on land, clamped at about +-1000.
+- `flight.nearest(x, z, from, to)` -> `{ s, d, side }`; `flight.TURN` splits outbound (s < TURN) and return. Outbound the line runs about 130 m INSIDE the beach, sea on the right-hand side; homebound about 720 m OFFSHORE, coast on the right-hand side. So something 150-500 m off the beach is seen from the right-hand window on both legs. Player sits right; both sides can be photographed.
+- env: `{ dt, t, hour, pos, raised, zoom, aim }`.
+items: one per individual, pod, colony or landmark that can be photographed:
+`{ id (subject id), group: Object3D, center: Vector3 (kept current; main measures it), reach: metres at which it wakes (default 3000), size, points(): 4-9 world Vector3 spread over the BEST individual, main feature (head, lamp room...) first, reused objects, facing(out)?: world direction it looks, special?: true while the special moment of subjects.js is happening, visible: 0..1 (0 = submerged/hidden), count?: individuals in the group, title?: a more exact name, update(dt, t, env) }` - main calls item.update only when awake and sets item.dist and group.visible. **Build geometry lazily** on first wake (share models between items); `create` itself must take < 60 ms and no single frame may stall > 25 ms: build in steps if needed.
+The special moment must recur every 20-45 s while the aeroplane is within 1200 m, last 2.5+ s and be cued (splash seen from afar, sound). The aeroplane passes at 35-46 m/s when something is near, so an encounter lasts ~40-60 s per pass; make sure something good happens in it. Put each easy subject at 3-5 spots along the route, rare ones at 1-2.
+Animated life modules also export `buildModel(name, { fx, rng, quality })` -> `{ group, update(dt, t), setAction(name) }` for the studio.
+Sounds you may call: ctx.sound('blow'|'splash'|'bigsplash'|'gull'|'cormorant'|'penguin'|'seal'|'dolphin'|'cheer'|'dog'|'boat'|'jet'|'horn'|'bell'|'hooves'|'flamingo'|'crane'|'oystercatcher'|'baboon'|'pelican'|'crowd'|'carol', worldPosition, volume).
+
+## Budgets for the main view, whole scene, at level 2 / 1 / 0
+1.8M / 900k / 350k triangles, 300 / 200 / 130 draw calls, 60 fps at 1080p on a recent laptop with integrated graphics at level 1, 30 fps on a phone at level 0. Terrain and sea already take 700k and ~130 calls. All awake life together 350k and 40 calls; towns 200k and 25; landmarks 120k and 25; people and boats 120k and 20. Instance, merge, cull, LOD. Scale by `quality.level` at creation.
+
+## Tools
+A dev server runs at http://localhost:8777 (repo root). Do not start or stop it. Headless browser with GPU:
+`python3 tools/shot.py "URL" --size 1280x720 until:window.ready shot:shots/<module>-x.png` (also `js:EXPR` with top-level await, `wait:S`); prints page errors. Then Read the PNG. At most 2 at once; each under a minute.
+- Studio: `/docs/studio.html?m=life/whales&model=humpback_whale&act=idle&t=2&yaw=35&pitch=12&dist=30&y=0&fov=30&hour=7.5&water=1` (`step(seconds)` advances; `buildMs`, `tris` globals)
+- World: `/docs/index.html?dev&only=whales&hour=7.2&q=2&cam=x,y,z,tx,ty,tz&fov=4&focus=300&run=5` or from the aeroplane `?dev&s=152&look=-90,-18&fov=5` (s = km along the route, look = degrees left of the nose, pitch; add `still` to freeze the aeroplane). `run` = seconds simulated before the picture, `game.step(2)` advances further, `game.items` for inspection. Aerial photographs stream live and take a few seconds; be sparing with world views at new places, the server is a public service.
+Look at your work from several angles and distances (above all: from 200 m up and 400 m away with fov 2.5-6), be your own harshest art director, compare with what you know of the real thing, and iterate until it would pass in a commercial game. Then check console errors, triangle counts, build times and that nothing pops, slides or floats. Write only your files and shots/<module>-*.
