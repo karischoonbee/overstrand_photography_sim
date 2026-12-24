@@ -1,7 +1,7 @@
 // After sw.js in Mabamba by soldierinwhite (GPL-3.0). Aerial photographs from the map service are never stored.
 // Lets the installed game start without a connection. Our own files: newest from the network, the stored copy when offline.
 // Libraries and fonts have fixed addresses, so the stored copy is always right.
-const STORE = 'good-shots-2', LIBS = ['cdn.jsdelivr.net', 'fonts.googleapis.com', 'fonts.gstatic.com'];
+const STORE = 'good-shots-1', LIBS = ['cdn.jsdelivr.net', 'fonts.googleapis.com', 'fonts.gstatic.com'];
 const ours = u => u.origin === location.origin && u.href.startsWith(registration.scope), wanted = u => ours(u) || LIBS.includes(u.hostname);
 addEventListener('install', () => skipWaiting());
 addEventListener('activate', e => e.waitUntil((async () => { for (const k of await caches.keys()) if (k.startsWith('good-shots-') && k !== STORE) await caches.delete(k); await clients.claim(); })()));

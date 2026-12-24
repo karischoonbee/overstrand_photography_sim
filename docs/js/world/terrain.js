@@ -54,7 +54,7 @@ export async function createTerrain({ scene, camera, view }) {
   const around = (kind, i, j) => { for (let k = 0; k < 9; k++) P9[k] = store.get(kind + '/' + key(i + k % 3 - 1, j + (k / 3 | 0) - 1))?.tex || null; return P9; };
   function arrived(r) { if (!r.id) return; const [i, j] = k_(r).split('_').map(Number); for (let b = -1; b < 2; b++) for (let a = -1; a < 2; a++) { const q = store.get(r.kind + '/' + key(i + a, j + b)); if (q && (q.tex || q === r) && (r.kind === 'c' || q.baked)) soon.add(q); } }
   function bake() { let r = null; for (const q of soon) if (!r || !q.baked && r.baked || !q.baked === !r.baked && q.urgency < r.urgency) r = q; if (!r) return; soon.delete(r); if (!r.tex || store.get(r.id) !== r) return; const [i, j] = k_(r).split('_').map(Number), T = farUV(i * S0, j * S0, S0);
-    r.baked = r.kind === 'x' ? baker.shore(i, j, around('x', i, j), far.aux, T, r.baked) : baker.water(around('c', i, j), far.tex, T, r.tex.userData.w, r.baked); }
+    r.baked = r.kind === 'x' ? baker.shore(i, j, around('x', i, j), far.aux, T, r.baked || undefined) : baker.water(around('c', i, j), far.tex, T, r.tex.userData.w, r.baked || undefined); }
 
   // ---- shapes ----
   // One grid of points for each tile, drawn through every one of them near by and through every 2nd to 16th far away or where the land is flat

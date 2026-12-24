@@ -10,6 +10,10 @@ There are 32 subjects for the notebook: whales, sharks, dolphins, seals, seabird
 
 It runs in a browser on a laptop, tablet or phone. Nothing to install. Your pictures stay on your own device.
 
+![A humpback, Struisbaai harbour, Hermanus and a morning ride at Kleinmond](docs/media/pictures.jpg)
+
+Pictures taken in the game.
+
 ## Credits first
 
 This game is **based on [Mabamba](https://github.com/soldierinwhite/mabamba) by [soldierinwhite](https://github.com/soldierinwhite)**, a photo safari by canoe through a papyrus swamp in Uganda. The renderer, the sky and light, the depth of field, the way photographs are judged, the sound engine's foundations, the test tools and above all the spirit of the thing come from there. If you like this one, go and play that one.

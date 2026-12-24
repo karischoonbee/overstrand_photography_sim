@@ -20,11 +20,13 @@ Land landAt(vec3 sat, vec4 aux, float s, float px, float k0, float k1, vec4 g1, 
   vec4 m1 = noise(p, 523.), m2 = noise(p + 40., 151.); float steep = smoothstep(.94, .74, N.y), rag = (g2.r - .5) * .5 + (g1.r - .5) * .7 + (m2.r - .5) * .4;
   // what kind of ground. The map of it has pixels of 8 m: read it a few metres off, now here, now there, so that no border runs in steps
   if (uOpen < .5) { vec4 a2 = textureGrad(tAux, (vUv0 + ((g1.ra - .5) * 16. + (g2.ra - .5) * 11.) / uSize) * uTX.xy + uTX.zw, dUx * uTX.xy, dUy * uTX.xy); aux.gb = mix(aux.gb, a2.gb, smoothstep(8., 16., s)); }
+  float beach = 0.; if (s < 48. && uOpen < .5) for (int k = 0; k < 4; k++) { vec2 o = (k < 2 ? vec2(1., 0.) : vec2(0., 1.)) * ((k & 1) == 0 ? 30. : -30.); beach = max(beach, textureGrad(tAux, (vUv0 + o / uSize) * uTX.xy + uTX.zw, dUx * uTX.xy, dUy * uTX.xy).g); } // the map of the sand stops short of the water: look 30 m around
   float low = smoothstep(420., 160., s) * smoothstep(.89, .97, N.y), sand = smoothstep(.34, .62, aux.g * mix(.35, 1., low) + rag * .5), stone = aux.b, shore = smoothstep(70., 25., s);
+  sand = max(sand, smoothstep(.25, .6, beach) * smoothstep(40., 14., s));
   float grey = smoothstep(.02, -.03, (sat.g - max(sat.r, sat.b)) - .01) * smoothstep(.05, .13, dot(sat, LUMA));
   float rock = clamp(stone * max(shore, steep), 0., 1.) * .55 + bare * (.55 + .5 * grey + .25 * stone) * (1. - sand);
   float soil = clamp(stone * (1. - steep) * (1. - shore) * 1.2 + aux.g * (1. - low) * .8 - bare, 0., 1.) * (1. - sand); soil = smoothstep(.25, .75, soil + rag * .5) * (1. - sand);
-  rock += smoothstep(30., 9., s + rag * 16.) * (1. - sand) * (uOpen < .5 ? smoothstep(.04, .2, aux.a) : 0.) * .75;                 // where the swell comes in and leaves no sand, nothing grows
+  rock += smoothstep(30., 9., s + rag * 16.) * (1. - sand) * smoothstep(.55, .2, beach) * (uOpen < .5 ? smoothstep(.04, .2, aux.a) : 0.) * .75;                 // where the swell comes in and leaves no sand, nothing grows
   rock = smoothstep(.36, .60, rock + rag * .34 + (m2.a - .45) * .35 - smoothstep(.46, .24, cut) * .42 * smoothstep(.40, .62, N.y)) * (1. - sand); soil *= 1. - rock; float veg = clamp(1. - sand - rock - soil, 0., 1.);
   N = normalize(mix(N, normalize(vN), sand * .35));
   // the picture gives a soft tint and light and dark, never a pure colour: no lime, no white, no orange
@@ -73,7 +75,7 @@ Land landAt(vec3 sat, vec4 aux, float s, float px, float k0, float k1, vec4 g1, 
     float near_ = textureLod(tG, uv, 3.3).b, dense = smoothstep(.03, .30, textureLod(tG, uv, 5.).b), share, t = plotTone(uv + (fray * 1.5 + (g1.ra - .5) * 5.) / 1024., share), yard = smoothstep(.30, .62, min(near_ * 2.2, 1.) * .75 + share * .35 + (g2.r - .5) * .5 + (g1.a - .45) * .4) * own; yard = mix(yard, smoothstep(.02, .3, pt.b) * own, smoothstep(1.2, 4., px)) * mix(.35, 1., dense);
     if (yard > .01) { float mott = smoothstep(.38, .62, g2.r * .55 + g1.r * .25 + g3.r * .25), worn = smoothstep(.45, .62, g1.a * .5 + g2.a * .5); Scan q = ground(G_scrub, p * 1.7, dPx * 1.7, dPy * 1.7), e = ground(G_soil, p * 1.7, dPx * 1.7, dPy * 1.7);
       vec3 lawn = mix(vec3(.072, .080, .034), vec3(.155, .135, .070), clamp(g1.r * .9 + worn * .5 - .2, 0., 1.)), pave = mix(vec3(.185, .155, .112), vec3(.165, .150, .128), g1.b), bush = vec3(.045, .055, .026);
-      vec3 gd = t < .45 ? mix(lawn, bush, mott * .55) : t < .72 ? mix(pave, lawn, mott * .8) : mix(bush, lawn, .35 + .4 * mott); gd = mix(gd, aE, worn * .3); yard *= .85; al = mix(al, gd, yard);
+      vec3 gd = t < .45 ? mix(lawn, bush, mott * .55) : t < .72 ? mix(pave, lawn, mott * .8) : mix(bush, lawn, .35 + .4 * mott); gd = mix(gd, aE, worn * .3); yard *= .85; al = mix(al, gd * mix(1., .74, smoothstep(.12, .3, dot(gd, LUMA))), yard);
       S = scanMix(S, scanFade(scanMix(q, e, t > .45 && t < .72 ? .7 : .25), .75), yard); veg *= 1. - yard * .6; sand *= 1. - yard; rock *= 1. - yard; quiet = 1. - .6 * yard; }
     if (R + G > .01) { Scan q = ground(G_asphalt, p, dPx, dPy); vec3 tar = vec3(.088, .084, .080) * mix(.85, 1.25, g1.r), dust = mix(vec3(.27, .215, .15), al * 1.3, .5);
       float g = smoothstep(.25, .75, G + (g3.r - .5) * .35 + (g2.a - .45) * .3), verge = smoothstep(.04, .5, R + (g2.r - .5) * .4), r = smoothstep(.40, .62, R);

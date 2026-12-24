@@ -138,7 +138,7 @@ void main() {
   vec3 col = al * (uSunColor * shade * (direct * .86 + max(dot(N, normalize(uSunDir + vec3(0., .6, 0.))), 0.) * .08) + (uSkyColor * (.55 + .45 * N.y) + ground * (.5 - .5 * N.y)) * ao);
   if (gloss > 0. && kind > .5) { vec3 H = normalize(V + uSunDir); col += uSunColor * shade * pow(max(dot(n, H), 0.), 60.) * gloss * .9; }
   col += glow * mix(.55, 1., shade);
-  gl_FragColor = vec4(col, uShow);
+  gl_FragColor = vec4(col * .80, uShow);
   { vec4 a = atmosphere(cameraPosition, vRel, fogDensity); gl_FragColor.rgb = mix(gl_FragColor.rgb, a.rgb, a.a); }
 }`;
 

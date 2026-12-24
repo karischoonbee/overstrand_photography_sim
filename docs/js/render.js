@@ -24,8 +24,8 @@ const CFG = [{ dpr: 1, ms: 2, sm: 1024, every: 2 }, { dpr: 1.25, ms: 4, sm: 1536
 const grey = new THREE.Color(), mute = (c, k) => { const l = c.r * .2126 + c.g * .7152 + c.b * .0722; return c.lerp(grey.setRGB(l, l, l), k); }, bounce = new THREE.Color();
 function grade(P, h) {
   const day = Math.min(1, Math.max(0, (h - 5.7) / 1.1)); // dawn keeps its colour
-  mute(P.zen, .38 - .18 * day); mute(P.mid, .32 - .12 * day); mute(P.hor, .12 + .08 * day); mute(P.glow, .10 + .12 * day); mute(P.sun, .10 + .16 * day); mute(P.lit, .2); mute(P.shd, .35);
-  P.haze *= 1.7; P.bank *= .4; P.md *= .75; /* seen flat over the sea, patches of mist read as stripes */ P.ex *= 1.03 - .06 * day; P.sat *= .97 - .03 * day; P.sh.lerp(ONE, .55); P.hi.lerp(ONE, .35 + .4 * day); P.hi.x -= .012 * day; P.hi.z += .022 * day;
+  mute(P.zen, .2); mute(P.mid, .2); mute(P.hor, .12 + .08 * day); mute(P.glow, .10 + .12 * day); mute(P.sun, .10 + .16 * day); mute(P.lit, .2); mute(P.shd, .12 + .23 * day);
+  P.haze *= 1.7; P.bank *= .4; P.md *= .75; /* seen flat over the sea, patches of mist read as stripes */ P.ex *= 1.03 - .19 * day; P.sat *= .97 - .03 * day; P.sh.lerp(ONE, .55); P.hi.lerp(ONE, .35 + .4 * day); P.hi.x -= .012 * day; P.hi.z += .022 * day;
   bounce.copy(P.sun).multiply(EARTH).multiplyScalar(Math.max(P.lightDir.y, .05)); // sunlit ground shining back into the shade
 }
 const ONE = new THREE.Vector3(1, 1, 1), EARTH = new THREE.Color(.20, .165, .12);
@@ -64,13 +64,13 @@ export function createView({ canvas, scene, camera, cabin }) { // cabin: a secon
     const want = Math.min(900, Math.max(45, camera.position.distanceTo(focusAt) * Math.tan(camera.fov * Math.PI / 360) * Math.max(1, camera.aspect) * 1.5)), snap = Math.pow(1.25, Math.ceil(Math.log(want) / Math.log(1.25)));
     if (Math.abs(Math.log(snap / box)) > .3 || snap > box) box = snap;
     const s = sun.shadow.camera; if (s.right !== box) { Object.assign(s, { left: -box, right: box, top: box, bottom: -box, far: 1200 + box * 4 }); s.updateProjectionMatrix(); sun.shadow.normalBias = .02 + box * .0006; groundSink.value = .06 + box * 5 / cfg.sm; }
-    const d = P.lightDir, tx = box * 2 / cfg.sm; sun.shadow.bias = level ? -.00006 : -.00006 - 2.2 * tx * Math.sqrt(1 - d.y * d.y) / d.y / (1200 + box * 4); // coarse texels under a low sun stripe the ground unless they are held off it
+    const d = P.lightDir, tx = box * 2 / cfg.sm; sun.shadow.bias = level ? -.00006 : -.00006 - .9 * tx * Math.sqrt(1 - d.y * d.y) / d.y / (1200 + box * 4); // coarse texels under a low sun stripe the ground unless they are held off it
     lx.crossVectors(UP, d).normalize(); ly.crossVectors(d, lx); const a = focusAt.dot(lx), b = focusAt.dot(ly), e = focusAt.dot(d);
     c.set(0, 0, 0).addScaledVector(lx, Math.round(a / tx) * tx).addScaledVector(ly, Math.round(b / tx) * tx).addScaledVector(d, Math.round(e)); sun.target.position.copy(c); sun.position.copy(c).addScaledVector(d, 600 + box * 2); sun.updateMatrixWorld(); sun.target.updateMatrixWorld();
   }
   let litHour = -9;
   function setHour(h) {
-    hour = h; palette(h); grade(P, h); U.uSunDir.value.copy(P.lightDir); U.uSunColor.value.copy(P.sun); U.uZen.value.copy(P.zen); U.uMid.value.copy(P.mid); U.uSkyColor.value.copy(P.mid).lerp(P.zen, .4).lerp(P.hor, .25).multiplyScalar(P.env); mute(U.uSkyColor.value, .42).add(grey.copy(bounce).multiplyScalar(.5));
+    hour = h; palette(h); grade(P, h); U.uSunDir.value.copy(P.lightDir); U.uSunColor.value.copy(P.sun); U.uZen.value.copy(P.zen); U.uMid.value.copy(P.mid); U.uSkyColor.value.copy(P.mid).lerp(P.zen, .4).lerp(P.hor, .25).multiplyScalar(P.env); mute(U.uSkyColor.value, .16 + .26 * Math.min(1, Math.max(0, (h - 5.7) / 1.1))).add(grey.copy(bounce).multiplyScalar(.5));
     if (Math.abs(h - litHour) > .004) { litHour = h; for (const s of [sun, cabSun]) s.color.copy(P.sun); for (const s of [hemi, cabHemi]) { s.color.copy(P.mid).lerp(P.zen, .6); s.groundColor.copy(P.hor).multiplyScalar(.16).add(bounce); } }
     scene.environmentIntensity = P.env; if (cabin) cabin.environmentIntensity = P.env; scene.fog.color.copy(P.hor);
     const clear = 1 - .45 * clearAir;

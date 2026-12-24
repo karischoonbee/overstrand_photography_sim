@@ -12,7 +12,7 @@ import * as Mo from './landmarks/models.js';
 import { createRoad, at as roadAt } from './landmarks/road.js';
 import { ll } from '../geo.js';
 import { rng, quality } from '../shared.js';
-export const KEEP_OUT = SITES.flatMap(s => { const p = ll(...s.at); return (KEEP[s.name] || []).map(([x, z, r]) => ({ x: p.x + x, z: p.z + z, r })); });
+export const KEEP_OUT = SITES.flatMap(s => { const p = ll(...s.at); return (KEEP[s.name] || []).map(([x, z, r]) => ({ x: p.x + x, z: p.z + z, r })); }).concat([{ ...ll(-34.787, 19.6668), r: 72 }]); // and Quoin Rock, which belongs to the seals
 { const p = ll(...SITES[0].at); RUNWAY.start = { x: p.x + RUNWAY.a[0], z: p.z + RUNWAY.a[1] }; RUNWAY.end = { x: p.x + RUNWAY.b[0], z: p.z + RUNWAY.b[1] }; } export { RUNWAY }; // true threshold ends and heading of runway 01/19
 const V3 = THREE.Vector3;
 
