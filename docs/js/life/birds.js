@@ -93,10 +93,10 @@ const SPECIES = {
     body: [[0, .0025, .003, .003, -.003], [.03, .0055, .006, .006, 0], [.07, .009, .0095, .009, 0], [.085, .017, .0165, .0145, .002], [.108, .027, .0285, .023, .003], [.13, .028, .026, .024, .001], [.15, .0205, .018, .0195, -.003], [.21, .0165, .0165, .0165, 0], [.32, .019, .019, .019, 0], [.43, .029, .028, .031, 0], [.52, .062, .054, .068, -.006], [.60, .096, .076, .102, -.012], [.71, .108, .084, .112, -.012], [.82, .088, .07, .088, -.002], [.92, .045, .038, .044, .01], [.98, .006, .006, .006, .014]],
     neck: [[[.12, .008], [.25, .004], [.368, -.01], -.04], [[.15, .03], [.0, .22], [.05, .345], -.08], [[.18, .05], [.24, -.16], [.13, -.30], -1.55]],
     wing: { x: .066, y: .035, z: .035, L: .905, fw: .47, le: [[0, .07], [.2, .096], [.45, .13], [.58, .12], [.78, .07], [.92, .005], [1, -.07]], te: [[0, -.25], [.2, -.225], [.46, -.175], [.65, -.175], [.85, -.165], [.95, -.14], [1, -.10]], cov: .55, sec: 18, prim: 10, pw: .042, sharp: .4, finger: 1 },
-    wingCol: (f, c) => [mix3([.285, .355, .415], [.36, .435, .49], c * .8), [.42, .47, .50]], flightCol(f, r, prim) { return prim ? [mix3([.10, .125, .145], [.035, .04, .047], r), [.13, .145, .16]] : [mix3([.24, .30, .35], [.026, .03, .036], smooth(.35, .8, r)), [.2, .225, .25]]; },
+    wingCol: (f, c) => [mix3([.315, .342, .362], [.40, .425, .440], c * .8), [.43, .455, .465]], flightCol(f, r, prim) { return prim ? [mix3([.10, .125, .145], [.035, .04, .047], r), [.13, .145, .16]] : [mix3([.265, .285, .30], [.026, .03, .036], smooth(.35, .8, r)), [.2, .225, .25]]; },
     tail: { n: 12, z: -.25, y: .014, len: .20, mid: .02, spread: .26, w: .042, sharp: .2, col: () => [.075, .09, .105] },
     legs: { x: .034, y: -.075, z: -.03, l1: .25, l2: .30, r: .0082, toes: .075, col: '#26272a', trail: 1.60 }, stand: .16, eye: { a: .10, h: .12, r: .0055, iris: '#3b1c10', ring: '#c9cdcc', rw: 1.3 }, plume: 1,
-    paint(a, p, h, m) { const grey = mix3(srgb('#93a7b6'), srgb('#a9bac6'), m); if (a < .077) return mix3(srgb('#c2ad98'), srgb('#d9b9a8'), smooth(.06, .04, a)); let c = mix3(srgb('#f3f3ef'), srgb('#dfe5e7'), m * .5); c = mix3(c, srgb('#8f9ca6'), smooth(.125, .16, a + (h < 0 ? .0 : -.012)) * .8); return mix3(c, grey, smooth(.2, .32, a)); },
+    paint(a, p, h, m) { const grey = mix3(srgb('#9aa3a9'), srgb('#b3babd'), m); if (a < .077) return mix3(srgb('#c2ad98'), srgb('#d9b9a8'), smooth(.06, .04, a)); let c = mix3(srgb('#f3f3ef'), srgb('#dfe5e7'), m * .5); c = mix3(c, srgb('#8f9ca6'), smooth(.125, .16, a + (h < 0 ? .0 : -.012)) * .8); return mix3(c, grey, smooth(.2, .32, a)); },
   },
 };
 
@@ -253,17 +253,20 @@ void birdPose(inout vec3 p, inout vec3 n){
   if (tilt!=0.) { p.yz-=uHip.yz; rx(p,tilt); rx(n,tilt); p.yz+=uHip.yz; }
   p.y-=amp*sin(ph)*uSh.w*.055*(1.-iB.x);
 }`;
-function makeMaterials(S, map) {
-  const N = S.neck, L = S.legs, W = S.wing, u = { uNk: { value: N.flatMap(q => [new THREE.Vector4(q[0][0], q[0][1], q[1][0], q[1][1]), new THREE.Vector4(q[2][0], q[2][1], q[3], 0)]) }, uSh: { value: new THREE.Vector4(W.x, W.y, W.z, W.L) }, uWr: { value: new THREE.Vector4(W.fw, curve(W.le)(W.fw) * .6, 0, 0) }, uHip: { value: new THREE.Vector4(0, L.y, L.z, L.trail || 1.62) }, uLg: { value: new THREE.Vector4(L.l1, L.l2, L.tuck === 1 ? 0 : 1, S.stand || 0) }, uN0: { value: V(0, 0, S.a0 - S.aN) }, uSunDirB: U.uSunDir, uSunColB: U.uSunColor, uGlowB: { value: S.glow ?? .022 } };
+// young birds: share of the flock, colour of their first plumage, how strongly it covers the adult one
+const YOUNG = { cape_gannet: [.12, .085, .075, .066, .82], kelp_gull: [.30, .17, .14, .11, .80], great_white_pelican: [.16, .26, .22, .18, .55], greater_flamingo: [.20, .42, .39, .36, .70], blue_crane: [.15, .30, .29, .27, .35] };
+function makeMaterials(S, map, name) {
+  const yg = YOUNG[name] || [0, 0, 0, 0, 0];
+  const N = S.neck, L = S.legs, W = S.wing, u = { uNk: { value: N.flatMap(q => [new THREE.Vector4(q[0][0], q[0][1], q[1][0], q[1][1]), new THREE.Vector4(q[2][0], q[2][1], q[3], 0)]) }, uSh: { value: new THREE.Vector4(W.x, W.y, W.z, W.L) }, uWr: { value: new THREE.Vector4(W.fw, curve(W.le)(W.fw) * .6, 0, 0) }, uHip: { value: new THREE.Vector4(0, L.y, L.z, L.trail || 1.62) }, uLg: { value: new THREE.Vector4(L.l1, L.l2, L.tuck === 1 ? 0 : 1, S.stand || 0) }, uN0: { value: V(0, 0, S.a0 - S.aN) }, uSunDirB: U.uSunDir, uSunColB: U.uSunColor, uGlowB: { value: S.glow ?? .022 }, uYg: { value: new THREE.Vector4(...yg) }, uYk: { value: yg[4] } };
   const m = new THREE.MeshStandardMaterial({ map, vertexColors: true, roughness: S.rough ?? .74, metalness: 0, side: THREE.DoubleSide });
   m.onBeforeCompile = s => {
     Object.assign(s.uniforms, u);
-    s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\n' + POSE + '\nattribute vec3 aU; varying vec3 vUnder; varying float vThin;').replace('#include <beginnormal_vertex>', 'vec3 objectNormal = vec3(normal), bP = vec3(position); birdPose(bP, objectNormal);').replace('#include <begin_vertex>', 'vec3 transformed = bP;')
-      .replace('#include <color_vertex>', '#include <color_vertex>\n float own = 1. + (iC.w - .5) * .16; vColor *= own; vUnder = aU * own; vThin = (aB.x > 1.5 && aB.x < 2.5) ? smoothstep(-.02, .06, abs(position.x) - uSh.x) : 0.;');
+    s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\n' + POSE + '\nattribute vec3 aU; uniform vec4 uYg; uniform float uYk; varying vec3 vUnder; varying float vThin;').replace('#include <beginnormal_vertex>', 'vec3 objectNormal = vec3(normal), bP = vec3(position); birdPose(bP, objectNormal);').replace('#include <begin_vertex>', 'vec3 transformed = bP;')
+      .replace('#include <color_vertex>', '#include <color_vertex>\n float own = .84 + .22 * fract(iC.w * 17.3); vColor *= own * mix(vec3(1.03, 1., .94), vec3(.98, 1., 1.02), fract(iC.w * 5.7)); vUnder = aU * own; { float ag = fract(iC.w * 7.13), mt = .6 + .8 * fract(sin(dot(floor(position * 26.), vec3(12.99, 78.23, 37.7))) * 4375.5); if (ag < uYg.x) { float k = uYk * (.55 + .45 * ag / uYg.x); vColor = mix(vColor, uYg.yzw * mt, k); vUnder = mix(vUnder, uYg.yzw * 1.35, k * .8); } } vThin = (aB.x > 1.5 && aB.x < 2.5) ? smoothstep(-.02, .06, abs(position.x) - uSh.x) : 0.;');
     s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec3 vUnder; varying float vThin; uniform vec3 uSunDirB, uSunColB; uniform float uGlowB;').replace('#include <color_fragment>', 'diffuseColor.rgb *= gl_FrontFacing ? vColor : vUnder;')
       .replace('#include <opaque_fragment>', `{ vec3 lv = normalize((viewMatrix * vec4(uSunDirB, 0.)).xyz); float th = max(0., -dot(normal, lv)); outgoingLight += diffuseColor.rgb * mix(vec3(1.), diffuseColor.rgb, .4) * uSunColB * (th * .13 * vThin + uGlowB * (1. - .6 * dot(normal, lv))); }\n#include <opaque_fragment>`); // light through the vanes
   };
-  m.customProgramCacheKey = () => 'bird1';
+  m.customProgramCacheKey = () => 'bird2';
   const dm = new THREE.MeshDepthMaterial({ depthPacking: THREE.RGBADepthPacking, side: THREE.DoubleSide }); dm.onBeforeCompile = s => { Object.assign(s.uniforms, u); s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\n' + POSE).replace('#include <begin_vertex>', 'vec3 transformed = vec3(position), bN = vec3(0., 1., 0.); birdPose(transformed, bN);'); }; dm.customProgramCacheKey = () => 'birdDepth1';
   return { m, dm };
 }
@@ -277,7 +280,7 @@ const bird = (o = {}) => ({ x: 0, y: 0, z: 0, h: 0, pi: 0, ro: 0, sc: 1, ph: 0, 
 class Pool {
   constructor(name) { this.name = name; this.S = SPECIES[name]; this.meshes = null; this.job = null; this.strict = 1; }
   *build() {
-    const geo = []; for (let l = 0; l < 3; l++) { geo.push(yield* buildGeometry(this.S, l)); yield; } const map = yield* buildAtlas(this.S), { m, dm } = makeMaterials(this.S, map); this.group = new THREE.Group();
+    const geo = []; for (let l = 0; l < 3; l++) { geo.push(yield* buildGeometry(this.S, l)); yield; } const map = yield* buildAtlas(this.S), { m, dm } = makeMaterials(this.S, map, this.name); this.group = new THREE.Group();
     this.meshes = geo.map((g, l) => { const cap = CAP[quality.level][l], k = new THREE.InstancedMesh(g, m, cap); k.customDepthMaterial = dm; k.frustumCulled = false; k.castShadow = k.receiveShadow = true; k.count = 0; k.visible = false; k.instanceMatrix.setUsage(THREE.DynamicDrawUsage); k.at = ['iA', 'iB', 'iC'].map(n => { const a = new THREE.InstancedBufferAttribute(new Float32Array(cap * 4), 4); a.setUsage(THREE.DynamicDrawUsage); g.setAttribute(n, a); return a.array; }); this.group.add(k); return k; }); root.add(this.group);
   }
   ready() { if (this.meshes) return true; this.want = true; return false; }
@@ -286,7 +289,8 @@ class Pool {
     if (b.hide || !this.meshes) return; if (!fresh) prepare(); const dx = b.x - camPos.x, dy = b.y - camPos.y, dz = b.z - camPos.z, d = Math.sqrt(dx * dx + dy * dy + dz * dz), px = this.S.span * b.sc / (d * U.uPixel.value + 1e-6); b.px = px; if (px < .35) return;
     _sph.center.set(b.x, b.y, b.z); _sph.radius = this.S.span + shade; if (!frustum.intersectsSphere(_sph)) return;
     const T = NEEDS[quality.level]; let l = px > T[0] * this.strict ? 0 : px > T[1] ? 1 : 2; while (l < 2 && this.meshes[l].count >= CAP[quality.level][l]) l++; const k = this.meshes[l], i = k.count; if (i >= CAP[quality.level][l]) return; k.count++;
-    const s = b.sc * (px < 6 ? Math.min(1.5, Math.sqrt(6 / px)) : 1), o = this.group.position; _e.set(-b.pi, b.h, b.ro); _q.setFromEuler(_e); _m.compose(_p.set(b.x - o.x, b.y, b.z - o.z), _q, _s.set(s, s, s)); _m.toArray(k.instanceMatrix.array, i * 16);
+    // each its own build, and rocked by its own bit of wind
+    const s = b.sc * (px < 6 ? Math.min(1.5, Math.sqrt(6 / px)) : 1), o = this.group.position; const h1 = b.id * 31.7 % 1, h2 = b.id * 57.3 % 1, gu = U.uTime.value * (.9 + h1) + h2 * 40, air = 1 - b.fold; _e.set(-b.pi - air * .05 * Math.sin(gu * 1.3), b.h, b.ro + air * (.09 * Math.sin(gu) + .05 * Math.sin(gu * 2.3 + 1))); _q.setFromEuler(_e); _m.compose(_p.set(b.x - o.x, b.y, b.z - o.z), _q, _s.set(s * (.955 + .09 * h1), s * (.94 + .13 * h2), s * (.96 + .08 * h2))); _m.toArray(k.instanceMatrix.array, i * 16);
     const j = i * 4, [A, B, C] = k.at; A[j] = b.ph; A[j + 1] = b.amp; A[j + 2] = b.tuck; A[j + 3] = b.dih; B[j] = b.legs; B[j + 1] = b.up; B[j + 2] = b.down; B[j + 3] = b.fold; C[j] = b.walk; C[j + 1] = b.stride; C[j + 2] = b.yaw; C[j + 3] = b.id;
   }
   end() { const full = this.meshes[0].count >= CAP[quality.level][0]; this.strict = clamp(this.strict * (full ? 1.04 : .995), 1, 4); for (const k of this.meshes) { const n = k.count; k.visible = n > 0; if (!n) continue; for (const a of [k.instanceMatrix, k.geometry.attributes.iA, k.geometry.attributes.iB, k.geometry.attributes.iC]) { a.clearUpdateRanges(); a.addUpdateRange(0, n * a.itemSize); a.needsUpdate = true; } } }
@@ -455,7 +459,7 @@ export async function create(ctx) {
   // ================= blue cranes =================
   function cranes(place, n) {
     const S = SPECIES.blue_crane, leg = S.legs.l1 + S.legs.l2 - S.legs.y; const it = flock('blue_crane', place.x, place.z, { y: 3, n, reach: 3000, shade: 9, dance: -1, next: 4,
-      start() { for (let i = 0; i < n; i++) { const pair = i >> 1, a = pair * 2.4 + .6, k = pair ? 7 + pair * 3.5 : 0; it.birds.push(bird({ id: r(), k: i, x: place.x + Math.sin(a) * k + (i & 1) * 1.9, z: place.z + Math.cos(a) * k + (i & 1) * .8, h: r() * TAU, legs: 1, up: 1, fold: 1, sc: i & 1 ? .95 : 1.02, tm: r() * 4, mode: i & 1, off: (i & 1) * .75, vy: 0 })); } },
+      start() { for (let i = 0; i < n; i++) { const pair = i >> 1, a = pair * 2.4 + .6 + (pair ? r() * 1.4 : 0), k = pair ? 5 + pair * 3.2 + r() * 5 : 0, gap = pair ? .6 + 1.8 * r() : 1; it.birds.push(bird({ id: r(), k: i, x: place.x + Math.sin(a) * k + (i & 1) * 1.9 * gap, z: place.z + Math.cos(a) * k + (i & 1) * .8 * gap * (r() < .5 ? 1 : -1), h: r() * TAU, legs: 1, up: 1, fold: 1, sc: (i & 1 ? .93 : 1.02) + (r() - .5) * .06, tm: r() * 4, mode: i & 1, off: (i & 1) * .75, vy: 0 })); } },
       run(dt, t) {
         const near = camD(place.x, place.z); it.next -= dt; if (it.dance < 0 && it.next < 0 && near < 1300) { it.dance = 0; it.pair = Math.random() * (n >> 1) | 0; say('crane', sp.set(place.x, 3, place.z), 1); } if (it.dance >= 0 && (it.dance += dt) > 11.5) { it.dance = -1; it.next = 13 + 12 * Math.random(); }
         for (const b of it.birds) {
@@ -478,7 +482,7 @@ export async function create(ctx) {
     const S = SPECIES[id], T = TRAVEL[id], s0 = km * 1000, home = s0 > flight.TURN, lo = home ? flight.TURN + 200 : 200, hi = home ? flight.LEN - 200 : flight.TURN - 200, p = V();
     const onLane = s => { s = clamp(s, lo, hi); const h = flight.headingAt(s, 150); flight.path(s, p); lane.x = p.x + Math.cos(h) * off; lane.z = p.z - Math.sin(h) * off; lane.y = p.y - below; lane.h = h + PI; return lane; }; onLane(s0); const c = { ...lane };
     const it = flock(id, c.x, c.z, { y: c.y, n: Math.max(3, Math.round(n * (.5 + .5 * Qn))), reach: 2600, shade: 4, seen: -99, fs: 0, clock: r() * 20,
-      start() { let a = 0, b = 0; for (let i = 0; i < it.n; i++) { const arm = !i ? 0 : r() < T.long ? 1 : -1, k = arm > 0 ? ++a : arm < 0 ? ++b : 0; it.birds.push(bird({ id: r(), k, back: k * T.back * (.92 + .16 * r()), lat: arm * k * T.lat + (r() - .5) * .5, jy: (r() - .5) * .9, ph: r() * 9, rate: .95 + .1 * r(), sc: .94 + .1 * r() })); }
+      start() { let a = 0, b = 0; for (let i = 0; i < it.n; i++) { const arm = !i ? 0 : r() < T.long ? 1 : -1, k = arm > 0 ? ++a : arm < 0 ? ++b : 0; it.birds.push(bird({ id: r(), k, back: k * T.back * (.88 + .16 * r()) + (r() - .5) * T.back * .7, lat: arm * k * T.lat + (r() - .5) * T.lat * .8, jy: (r() - .5) * 1.5, ph: r() * 9, rate: .90 + .2 * r(), sc: .92 + .14 * r() })); }
         it.H = Array.from({ length: 5 }, () => new Float64Array(HN)); },
       put() { it.x = c.x; it.z = c.z; it.ly = c.y; it.lh = c.h; it.om = 0; it.u = s0; it.v = T.v; it.head = 0; it.run1 = 0; const [X, Y, Z, H, O] = it.H; for (let i = 0; i < HN; i++) { const d = (HN - i) % HN; X[i] = c.x - Math.sin(c.h) * d; Z[i] = c.z - Math.cos(c.h) * d; Y[i] = c.y; H[i] = c.h; O[i] = 0; } },
       run(dt, t) {
@@ -538,7 +542,7 @@ export async function create(ctx) {
   for (const [km, off] of SITES.oystercatchers) oystercatchers(spot(km, off));
   for (const [km, off, n, o] of SITES.pelicans) pelicans(spot(km, off), n, o);
   for (const [km, off, n, o] of SITES.flamingos) { const q = spot(km, off); flamingos(q, n, { turn: Math.atan2(-Math.cos(q.h), Math.sin(q.h)), ...o }); }
-  cranes({ x: -60830, z: -41950 }, 4); for (const [km, off, n] of SITES.cranes) cranes(spot(km, off), n);
+  cranes({ x: -60830, z: -41950 }, [5, 7, 9][quality.level]); for (const [km, off, n] of SITES.cranes) cranes(spot(km, off), n);
   for (const id in SITES.passing) for (const f of SITES.passing[id]) passing(id, f);
 
   // one species is built at a time, a few milliseconds per frame
@@ -568,7 +572,7 @@ const SITES = {
   pelicans: [[75.4, -240, 22, { y: 118, ax: 45, az: 35 }], [100.2, -270, 15, { y: 105, dir: -1, ax: 45, az: 35 }], [223.4, -240, 15, { y: 88, dir: -1, ax: 45, az: 35 }]],
   flamingos: [[74.9, -205, 170, { rx: 46, rz: 24, la: 85, lb: 110 }], [99.9, -290, 80, { rx: 34, rz: 20, la: 80, lb: 105 }], [223, -125, 55, { rx: 30, rz: 14, la: 60, lb: 110 }]],
   // the farm below the Helderberg, the Struisbaai plain, the flats at De Mond
-  cranes: [[219, -165, 6], [223, -238, 8]],
+  cranes: [[219, -165, 9], [223, -238, 14]],
   passing: { // [km, metres right, metres below us, number]
     cape_gannet: [[112, 92, 42, 9], [176, 88, 42, 11], [330, 85, 38, 13], [440, 90, 38, 11]],
     cape_cormorant: [[62, 82, 54, 24], [192, 80, 56, 26], [335, 78, 50, 30], [418, 80, 54, 26]],

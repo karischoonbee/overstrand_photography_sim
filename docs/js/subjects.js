@@ -1,4 +1,4 @@
-// Everything the notebook hopes for. kind: ocean | shore | birds | places | people | secret (secrets are only listed once found).
+// Everything the notebook hopes for. kind: ocean | shore | birds | places | people | secret (secrets are only listed once found) | extra (never listed).
 // size: metres that count for framing. level: 1 easy .. 4 rare. where: the stretch of coast, for hints. special: the moment worth waiting for.
 export const SUBJECTS = [
   { id: 'brydes_whale', kind: 'ocean', name: "Bryde's whale", size: 13, level: 2, where: 'Walker Bay and off Hangklip', special: 'Lunge feeding' },
@@ -33,6 +33,7 @@ export const SUBJECTS = [
   { id: 'surfer', kind: 'people', name: 'Dawn patrol surfers', size: 2.2, level: 2, where: 'Kogel Bay and Onrus', special: 'Riding a wave' },
   { id: 'beach_morning', kind: 'people', name: 'Morning on the beach', size: 12, level: 1, where: 'Strand, Grotto Beach and Struisbaai' },
   { id: 'fishing_boat', kind: 'people', name: 'Fishing boat', size: 9, level: 1, where: 'outside the harbours', special: 'Gulls behind the boat' },
+  { id: 'passing_boat', kind: 'extra', name: 'Passing boat', size: 11, level: 1, where: 'off the harbours' }, // a yacht, the rescue boat, the shark-cage boat: good pictures, but not what the notebook asks for
   { id: 'port_starboard', kind: 'secret', name: 'Port and Starboard', size: 6.5, level: 4, special: 'Side by side' },
   { id: 'gripen', kind: 'secret', name: 'A Gripen on the wing', size: 14, level: 3 },
   { id: 'flying_dutchman', kind: 'secret', name: 'The Flying Dutchman', size: 48, level: 4 },
@@ -40,4 +41,4 @@ export const SUBJECTS = [
   { id: 'proposal', kind: 'secret', name: 'A question in the sand', size: 22, level: 3, special: 'She said yes' },
 ];
 export const byId = Object.fromEntries(SUBJECTS.map(s => [s.id, s]));
-export const LISTED = SUBJECTS.filter(s => s.kind !== 'secret');
+export const LISTED = SUBJECTS.filter(s => s.kind !== 'secret' && s.kind !== 'extra');

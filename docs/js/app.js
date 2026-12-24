@@ -10,7 +10,7 @@ export function createApp({ touch, playing, back }) {
   // Back lowers the camera or closes the notebook. With nothing left to close, it leaves the game as usual.
   const arm = () => { if (!armed && !framed && touch()) { armed = true; history.pushState({ flying: 1 }, ''); } };
   if (!framed) addEventListener('popstate', () => { armed = false; if (back()) arm(); });
-  if (!framed && navigator.serviceWorker && isSecureContext) quiet(navigator.serviceWorker.register('sw.js'));
+  if (!framed && navigator.serviceWorker && isSecureContext) quiet(navigator.serviceWorker.register('sw.js', { updateViaCache: 'none' }).then(r => r.update()));
   return {
     arm,
     start() { // called from a tap, which is what full screen needs

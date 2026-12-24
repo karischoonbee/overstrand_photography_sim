@@ -114,7 +114,8 @@ export function skinMap(B, { base, fin, res = [1024, 384], w = [1024, 1536, 2048
 
 // ---- material ----
 const SPINE = /* glsl */`
-attribute vec4 aK; attribute vec2 aM; uniform vec4 uNA[${NN}], uNB[${NN}]; uniform mat3 uPL, uPR; uniform vec3 uPiv, uJawAt; uniform vec4 uFlex; uniform float uLen, uJaw; // uFlex: left and right flipper bend, fluke bend, pouch
+attribute vec4 aK; attribute vec2 aM; uniform vec4 uNA[${NN}], uNB[${NN}]; uniform mat3 uPL, uPR; uniform vec3 uPiv, uJawAt; uniform vec4 uFlex; uniform float uLen, uJaw; uniform vec4 uInd; // uInd: what makes this one different: seed, girth, scars, tone
+// // uFlex: left and right flipper bend, fluke bend, pouch
 vec4 crS(vec4 a, vec4 b, vec4 c, vec4 d, float u) { return .5 * (2. * b + (c - a) * u + (2. * a - 5. * b + 4. * c - d) * u * u + (3. * b - a - 3. * c + d) * u * u * u); }
 void spineAt(float t, out vec3 S, out vec3 X, out vec3 Y, out vec3 F) {
   float f = clamp(t / ${STEP}, 0., ${NN - 1}. - .001), u = fract(f); int i = int(f), a = max(i - 1, 0), c = i + 1, d = min(i + 2, ${NN - 1});
@@ -122,23 +123,25 @@ void spineAt(float t, out vec3 S, out vec3 X, out vec3 Y, out vec3 F) {
   S = A.xyz; F = vec3(cp * sy, sp, cp * cy); vec3 x = vec3(cy, 0., -sy), y = vec3(-sp * sy, cp, -sp * cy); X = x * cr + y * sr; Y = y * cr - x * sr;
 }
 void swim(inout vec3 p, inout vec3 n) {
+  if (aK.x < .5 || aK.x > 4.5) p.xy *= 1. + (uInd.y - 1.) * smoothstep(.12, .35, .5 - p.z / uLen) * smoothstep(1., .75, .5 - p.z / uLen);
   vec3 S, X, Y, F, q = p; float t = .5 - p.z / uLen;
   if (aK.x > .5 && aK.x < 2.5) { // flippers turn about the shoulder and bend towards the tip
     bool left = aK.x < 1.5; vec3 v = vec3(left ? uPiv.x : -uPiv.x, uPiv.yz); mat3 M = left ? uPL : uPR; float s = aK.y; vec3 d = p - v, m = n; if (!left) { d.x = -d.x; m.x = -m.x; }
     float b = (left ? uFlex.x : uFlex.y) * s * s; d.y += b * abs(d.x) * .8; m = normalize(m - vec3(b * 1.8 * m.y * .5, 0., 0.)); float w = smoothstep(.0, .16, s); d = mix(d, M * d, w); m = normalize(mix(m, M * m, w)); if (!left) { d.x = -d.x; m.x = -m.x; }
     spineAt(.5 - v.z / uLen, S, X, Y, F); q = v + d; p = S + X * q.x + Y * q.y + F * d.z; n = X * m.x + Y * m.y + F * m.z; return; }
   if (aK.x > 5.5 && aK.x < 8.5 && aK.y > .5) { // lower jaw
-    float c = cos(uJaw), s = sin(uJaw); vec2 d = p.yz - uJawAt.yz; d = vec2(d.x * c - d.y * s, d.x * s + d.y * c); n.yz = vec2(n.y * c - n.z * s, n.y * s + n.z * c); p.x *= 1. + uFlex.w * .22 * smoothstep(0., .4, aK.z);
+    float c = cos(uJaw), s = sin(uJaw); if (aK.x < 6.5) p += n * uFlex.w * uLen * (.050 + .040 * aK.z) * smoothstep(.0, .14, aK.z) * smoothstep(.25, -.5, n.y); // the full throat bellies out under the jaw too
+    vec2 d = p.yz - uJawAt.yz; d = vec2(d.x * c - d.y * s, d.x * s + d.y * c); n.yz = vec2(n.y * c - n.z * s, n.y * s + n.z * c); p.x *= 1. + uFlex.w * .16 * smoothstep(0., .4, aK.z);
     spineAt(.5 - uJawAt.z / uLen, S, X, Y, F); p = S + X * p.x + Y * (uJawAt.y + d.x) + F * d.y; n = X * n.x + Y * n.y + F * n.z; return; }
   if (aK.x > 2.5 && aK.x < 3.5) { float b = uFlex.z * aK.y * aK.y; p.y += b * abs(p.x); n = normalize(n - vec3(sign(p.x) * b * 1.8 * n.y, 0., 0.)); }
   if (aK.x > 6.5 && aK.x < 7.5) p.y += aK.z * (1. - smoothstep(.02, .35, uJaw)); // baleen folds away in a closed mouth
-  else if (aK.z > 0.) p += n * aK.z * uFlex.w * uLen * .075;
+  else if (aK.z > 0.) { float fw = smoothstep(.44, .24, t) * aK.z, open = clamp(uJaw * 1.3, 0., 1.); p += n * aK.z * uFlex.w * uLen * mix(.050, .098, smoothstep(.50, .27, t)); p.y -= fw * open * uLen * .040; p.z += fw * open * uFlex.w * uLen * .055; } // the pleats let the throat out, most of all just behind the jaw, so that jaw and throat are one sheet
   spineAt(t, S, X, Y, F); p = S + X * p.x + Y * p.y; n = normalize(X * n.x + Y * n.y + F * n.z);
 }`;
 export function swimMaterial(B, map, look = {}) {
   const C = c => new THREE.Color(c), u = {
     uNA: { value: Array.from({ length: NN }, () => new THREE.Vector4()) }, uNB: { value: Array.from({ length: NN }, () => new THREE.Vector4()) }, uPL: { value: new THREE.Matrix3() }, uPR: { value: new THREE.Matrix3() }, uPiv: { value: new THREE.Vector3(...(B.pivot || [0, 0, 0])) }, uJawAt: { value: new THREE.Vector3(...(B.hinge || [0, 0, 0])) }, uFlex: { value: new THREE.Vector4() }, uJaw: { value: 0 }, uLen: { value: B.L },
-    tSkin: { value: map }, tGrain: { value: grainTile() }, uDark: { value: C(look.dark || '#2a3036') }, uLight: { value: C(look.light || '#d8dcd8') }, uHard: { value: C(look.hard || '#d9d0bb') }, uSheet: { value: 0 }, uFoam: { value: 0 }, uTimeS: U.uTime, uBumpS: { value: look.bump ?? .03 }, uGlow: { value: look.glow ?? 1 }, uAge: { value: look.scale ?? 1 },
+    tSkin: { value: map }, tGrain: { value: grainTile() }, uDark: { value: C(look.dark || '#2a3036') }, uLight: { value: C(look.light || '#d8dcd8') }, uHard: { value: C(look.hard || '#d9d0bb') }, uInd: { value: new THREE.Vector4(.3, 1, .4, 1) }, uSheet: { value: 0 }, uFoam: { value: 0 }, uTimeS: U.uTime, uBumpS: { value: look.bump ?? .03 }, uGlow: { value: look.glow ?? 1 }, uAge: { value: look.scale ?? 1 },
   };
   const vert = s => { Object.assign(s.uniforms, u); };
   const mat = new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: .32, metalness: 0, envMapIntensity: 1.15 });
@@ -146,14 +149,16 @@ export function swimMaterial(B, map, look = {}) {
     s.vertexShader = s.vertexShader.replace('#include <common>', `#include <common>\n${SPINE}\nvarying vec2 vS, vMs; varying vec4 vKs;`)
       .replace('#include <beginnormal_vertex>', 'vec3 objectNormal = normal, swamAt = position; swim(swamAt, objectNormal); vS = uv; vMs = aM; vKs = aK;').replace('#include <begin_vertex>', 'vec3 transformed = swamAt;');
     s.fragmentShader = s.fragmentShader.replace('#include <common>', `#include <common>
-varying vec2 vS, vMs; varying vec4 vKs; uniform sampler2D tSkin, tGrain; uniform vec3 uDark, uLight, uHard; uniform float uSheet, uFoam, uTimeS, uBumpS, uAge; float skFoam, skFilm, skHard;
+varying vec2 vS, vMs; varying vec4 vKs; uniform sampler2D tSkin, tGrain; uniform vec3 uDark, uLight, uHard; uniform vec4 uInd; uniform float uSheet, uFoam, uTimeS, uBumpS, uAge; float skFoam, skFilm, skHard;
 vec3 bumpS(vec3 P, vec3 n, vec2 dH) { vec3 sx = dFdx(P), sy = dFdy(P), r1 = cross(sy, n), r2 = cross(n, sx); float d = dot(sx, r1); vec3 g = sign(d) * (dH.x * r1 + dH.y * r2); vec3 q = abs(d) * n - g; float l = dot(q, q); return l > 0. ? q * inversesqrt(l) : n; }`)
       .replace('#include <color_fragment>', `
   vec4 sk = texture2D(tSkin, vS), gA = texture2D(tGrain, vMs * .55 / uAge), gB = texture2D(tGrain, vMs * 3.1 / uAge), gC = texture2D(tGrain, vMs * .13 / uAge + .37); float part = floor(vKs.x + .5);
   vec3 alb = mix(uDark, uLight, clamp(sk.r * (1. + (gA.r - .5) * .5 * (1. - sk.r)), 0., 1.)) * (.4 + 1.2 * sk.g) * (.74 + .34 * gA.r + .18 * gC.r) * (.94 + .12 * gB.b); alb = mix(alb, alb * vec3(1.10, 1., .84), smoothstep(.45, .8, gC.r) * .5);
   skHard = part == 5. ? 1. : 0.; if (part == 5.) { float cr = smoothstep(.15, .75, gB.g * .7 + gA.g * .5); alb = mix(uDark * 1.6, uHard, clamp(vKs.y * (.62 + .55 * gB.r) * (1. - .55 * cr) + .1, 0., 1.)) * (.35 + .65 * vKs.w); }
   if (part == 7.) alb = mix(vec3(.040, .042, .048), vec3(.36, .34, .29), smoothstep(.60, .05, vS.x)) * (.55 + .7 * step(.35, fract(vMs.x * 26.))) ;
-  if (part == 8.) alb = vec3(.30, .17, .16) * (.6 + .5 * gA.r) * vKs.w;
+  if (part == 8.) { alb = vec3(.16, .095, .09) * (.6 + .5 * gA.r) * vKs.w; float wtr = smoothstep(.25, .7, gB.g * .6 + gA.g * .5 + gA.r * .3); alb = mix(alb, mix(vec3(.05, .14, .15), vec3(.62, .68, .69), wtr), .8); } // a mouth full of sea
+  if (part < 5.) { vec2 sq = vMs / uAge + uInd.x * vec2(17., 31.); vec4 s1 = texture2D(tGrain, sq * vec2(.045, .33)), s2 = texture2D(tGrain, sq * vec2(.21, .06) + .4), s3 = texture2D(tGrain, sq * .9); alb *= uInd.w * mix(vec3(1.), vec3(1.08, 1.02, .90), uInd.x);
+    float rake = smoothstep(.035, .0, abs(s1.r - .5)) * smoothstep(.55, .7, s2.r) + smoothstep(.02, .0, abs(s2.a - .55)) * smoothstep(.58, .7, s1.a), pock = smoothstep(.80, .92, s3.g) * smoothstep(.5, .65, s2.r); alb = mix(alb, uLight * .62, clamp(rake * .45 + pock * .35, 0., .6) * uInd.z); } // rake marks, old scars and barnacle scabs
   // water still running off the skin: thin sheets with torn white edges, sliding down
   float up = vWetY, side = abs(vMs.y), slide = texture2D(tGrain, vec2(vMs.x * .55, side * .13 - uTimeS * .13) / uAge).g, slide2 = texture2D(tGrain, vec2(vMs.x * 1.7 + .3, side * .34 - uTimeS * .32) / uAge).g; skFilm = smoothstep(1.23 - .40 * uSheet, 1.50 - .34 * uSheet, slide * .75 + slide2 * .6) * smoothstep(0., .15, uSheet) * smoothstep(-.1, .5, up);
   float line = uFoam * smoothstep(.12, .0, up / uAge - .09 * (gA.g * .7 + gA.r * .5 - .25)) * smoothstep(-.35, -.02, up); skFoam = clamp(skFilm * .5 + line * smoothstep(.42, .85, gB.g * .6 + gA.g * .5 + line * .15) * .7, 0., 1.) * step(-.4, up);
@@ -166,10 +171,10 @@ vec3 bumpS(vec3 P, vec3 n, vec2 dH) { vec3 sx = dFdx(P), sy = dFdy(P), r1 = cros
     normal = bumpS(-vViewPosition, normal, clamp(dH, -px * .9, px * .9)); }`)
       .replace('#include <aomap_fragment>', '#include <aomap_fragment>\n  { float ao = vKs.w; reflectedLight.indirectDiffuse *= ao; reflectedLight.indirectSpecular *= ao * ao; }');
   };
-  mat.customProgramCacheKey = () => 'swim12'; wet(mat, { clear: look.clear ?? 6 });
+  mat.customProgramCacheKey = () => 'swim14'; wet(mat, { clear: look.clear ?? 6 });
   // two refinements to wet(): positions go through modelViewMatrix, which keeps millimetres 80 km from the origin; and a body just under the surface no longer hides foam and slicks lying above it
   const w = mat.onBeforeCompile; mat.onBeforeCompile = (s, r) => { w(s, r); s.vertexShader = s.vertexShader.replace('mvPosition = viewMatrix * wPw;', 'mvPosition = modelViewMatrix * vec4(transformed + vec3(wPw.x - (modelMatrix * vec4(transformed, 1.)).x, 0., wPw.z - (modelMatrix * vec4(transformed, 1.)).z), 1.);').replace('(3. - min(2.8, dW * .22))', '(.9 - min(.8, dW * .1))'); };
-  const depth = new THREE.MeshDepthMaterial({ depthPacking: THREE.RGBADepthPacking }); depth.onBeforeCompile = s => { vert(s); s.vertexShader = s.vertexShader.replace('#include <common>', `#include <common>\n${SPINE}`).replace('#include <begin_vertex>', 'vec3 transformed = position, nD = normal; swim(transformed, nD);'); }; depth.customProgramCacheKey = () => 'swimD8';
+  const depth = new THREE.MeshDepthMaterial({ depthPacking: THREE.RGBADepthPacking }); depth.onBeforeCompile = s => { vert(s); s.vertexShader = s.vertexShader.replace('#include <common>', `#include <common>\n${SPINE}`).replace('#include <begin_vertex>', 'vec3 transformed = position, nD = normal; swim(transformed, nD);'); }; depth.customProgramCacheKey = () => 'swimD10';
   return { mat, depth, u };
 }
 // how a flipper is held: droop below the horizontal, sweep back, twist nose-up (radians)
@@ -267,10 +272,10 @@ void main() { float a = uTime - aP.w, u = a / max(aS.z, .01); if (u < 0. || u > 
 #include <common>
 #include <fog_pars_fragment>
 void main() { float u = vI.x; vec4 big = texture2D(tGrain, vM / 13.), w = texture2D(tGrain, vM / 5.1 + uTime * .006), a = texture2D(tGrain, vM / 9.7 + (w.rb - .5) * .055), b = texture2D(tGrain, vM / 4.3 + (big.gr - .5) * .06), c = texture2D(tGrain, vM / 1.1);
-  float r = length(vQ) + (big.r - .5) * .75 + (w.r - .5) * .55 + (b.r - .5) * .12, in0 = smoothstep(1., .30, r), k = vI.y * pow(1. - u, .8); if (r > 1.05) discard;
+  float rim = smoothstep(1., .72, length(vQ)), r = length(vQ) + (big.r - .5) * .75 + (w.r - .5) * .55 + (b.r - .5) * .12, in0 = smoothstep(1., .30, r), k = vI.y * pow(1. - u, .8); if (r > 1.05) discard;
   float lace = a.g * .55 + b.g * .30 + c.g * .12 + (w.r - .5) * .6 + (b.r - .5) * .25, thick = in0 * k, f = smoothstep(1.02 - thick, 1.40 - thick * .72, lace + .30), relief = .52 + .52 * b.r + .34 * (c.r - .5) + .20 * (a.r - texture2D(tGrain, vM / 9.7 + (w.rb - .5) * .055 + uSunDir.xz * .012).r) * 3.;
-  float milk = smoothstep(1.05, .2, r) * vI.y * (1. - u) * smoothstep(0., .08, u) * (.35 + .4 * w.r); vec3 L = uSunColor * (uSunDir.y * .75 + .12) + uSkyColor * .85, fc = L * vec3(.60, .635, .65) * relief, mc = L * vec3(.085, .27, .315);
-  float al = f + milk * (1. - f);
+  f *= mix(1., smoothstep(.12, .62, b.g * .55 + c.g * .55 + a.r * .15 - .05), .75); float milk = smoothstep(1.05, .2, r) * vI.y * (1. - u) * smoothstep(0., .08, u) * (.35 + .4 * w.r); vec3 L = uSunColor * (uSunDir.y * .75 + .12) + uSkyColor * .85, fc = L * vec3(.60, .635, .65) * relief, mc = L * vec3(.10, .22, .245);
+  float al = (f + milk * .7 * (1. - f)) * rim;
   if (vI.y < 0.) { float sm = smoothstep(1., .72, length(vQ) + (big.r - .5) * .5 + (w.r - .5) * .22) * smoothstep(0., .12, u) * pow(1. - u, .7); gl_FragColor = vec4(uSkyColor * vec3(.62, .86, .98) + uSunColor * .01, sm * -vI.y * (.85 + .3 * w.r)); // a footprint: water pressed smooth by the flukes, mirroring the sky
 #include <fog_fragment>
   return; } gl_FragColor = vec4(mix(mc, fc, f / max(al, .001)), clamp(al, 0., .97) * smoothstep(0., .25, vI.z * 4.));

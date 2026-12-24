@@ -1,22 +1,9 @@
 // A working harbour: no two boats alike. Seven different hulls and layouts, each with its own gear, age, trim and size; colours A (topsides) and B (trim) per boat.
 import * as THREE from 'three';
 import { Builder, K, instances } from './kit.js';
-import { clamp, lerp, smooth, rng } from '../../shared.js';
+import { hull, deck, gunwale } from './models.js';
+import { lerp, rng } from '../../shared.js';
 const S = Math.sin, C = Math.cos, PI = Math.PI, W = '#ffffff';
-// ---- hull: o = { L, B, sheer: [stern, mid, bow], draft, full: 0..1 fullness of the bow, tr: transom width 0..1 }
-function hull(b, o, bands) { // bands: list of [upTo 0..1 of the height, colour, kind, param, tint]
-  const nu = o.nu || 7, nv = o.nv || 18, half = t => o.B / 2 * (t < .45 ? lerp(o.tr, 1, Math.sin(t / .45 * PI / 2)) : Math.pow(Math.max(0, 1 - Math.pow((t - .45) / .55, 1.6 + o.full)), .75)), sh = t => { const a = 1 - t; return o.sheer[0] * a * a + (4 * o.sheer[1] - o.sheer[0] - o.sheer[2]) * a * t + o.sheer[2] * t * t; }, keel = t => -o.draft * (1 - Math.pow(clamp((t - .72) / .28), 2.2)) , zz = (t, u) => (t - .5) * o.L + Math.pow(t, 6) * o.L * .07 * (u - .55);
-  const pt = (side) => (i, j) => { const u = i / nu, t = j / nv, k = keel(t), h = sh(t), w = half(t), r = Math.pow(S(Math.min(1, u * 1.18) * PI / 2), lerp(.62, .95, smooth(.5, 1, t))) * (1 + .1 * smooth(.6, 1, u) * smooth(.5, .95, t)); return [side * w * r, lerp(k, h, Math.pow(u, 1.35)), zz(t, u)]; };
-  const pick = i => { const u = Math.pow((i + .5) / nu, 1.35); for (const q of bands) if (u <= q[0]) { b.set(q[1], q[2], q[3], q[4]); return; } };
-  for (const s of [1, -1]) b.grid(pt(s), nu, nv, { flip: s > 0, pick });
-  // transom
-  if (o.tr > .05) for (let i = 0; i < nu; i++) { pick(i); const a = pt(1)(i, 0), c = pt(1)(i + 1, 0); b.quad([-a[0], a[1], a[2]], [a[0], a[1], a[2]], [c[0], c[1], c[2]], [-c[0], c[1], c[2]]); }
-  return { half, sh, zz, z: t => (t - .5) * o.L };
-}
-function deck(b, h, o, y, t0, t1, inset = .1, n = 8) { b.grid((i, j) => { const t = lerp(t0, t1, j / n), w = Math.max(.01, h.half(t) - inset); return [(i / 2 * 2 - 1) * w, h.sh(t) + y + (i === 1 ? .04 : 0), h.z(t)]; }, 2, n, { flip: true }); }
-function gunwale(b, h, o, t0 = 0, t1 = 1, w = .09, y = .05, n = 14) { for (const s of [1, -1]) b.grid((i, j) => { const t = lerp(t0, t1, j / n), q = h.half(t), d = [[.03, -.06], [.05, y], [-w, y], [-w, -.12]][i]; return [s * Math.max(0, q * (1.06 - .0) + d[0]), h.sh(t) + d[1], h.zz(t, 1)]; }, 3, n, { flip: s > 0 }); }
-
-// ---- parts ----
 const steel = '#cfd2d2', glass = '#0b1418';
 function tyres(b, h, o, list) { b.set('#0c0c0d', K.paint); for (const [z, s] of list) { const t = z / o.L + .5; b.push(s * (h.half(t) * 1.04 + .1), h.sh(t) - .42, z, PI / 2); b.grid((i, j) => { const a = i / 8 * 2 * PI, c = j / 4 * 2 * PI; return [S(a) * (.23 + .08 * C(c)), C(a) * (.23 + .08 * C(c)), .08 * S(c)]; }, 8, 4, { closed: true }); b.pop(); } }
 function rail(b, h, o, t0, t1, up = .55) { b.set(steel, K.gloss); const P = [], n = 4; for (const s of [-1, 1]) for (let i = 0; i <= n; i++) { const t = s < 0 ? lerp(t0, t1, i / n) : lerp(t1, t0, i / n); P.push([s * (h.half(t) * .98 + .02), h.sh(t) + up, h.zz(t, 1)]); } b.tube(P, .02, 4); for (const p of P) b.bar(p, [p[0], p[1] - up, p[2]], .015, 3); }
@@ -27,7 +14,7 @@ function house(b, x, y, z, w, d, { sill = 1, pane = .5, wall = '#f1efe8', wear =
   for (let i = 0; i <= posts; i++) for (const s of [-1, 1]) { const u = lerp(-1, 1, i / posts); b.bar([u * (w / 2 - .03), sill - .02, s * (d / 2 - .03)], [u * (w / 2 - .03) * rake, sill + pane + .02, s * (d / 2 - .03) * rake], .035); if (i && i < posts) b.bar([s * (w / 2 - .03), sill - .02, u * d / 2], [s * (w / 2 - .03) * rake, sill + pane + .02, u * d / 2 * rake], .035); }
   if (roof) b.set(roof, K.gloss, .4); else b.set(W, K.gloss, .35, 2); b.box(0, sill + pane, 0, w + over * 2, .08, d + over * 2); b.pop(); return y + sill + pane + .08; }
 function mast(b, x, y, z, H, { boom = 0, spread = .5 } = {}) { b.set('#dedcd2', K.gloss, .3); b.bar([x, y, z], [x, y + H, z - .05], .04, 5); b.bar([x - spread, y + H * .72, z], [x + spread, y + H * .72, z], .02, 3); if (boom) b.bar([x, y + .35, z], [x, y + H * .55, z - boom], .035, 4); b.set('#33373a', K.gloss); b.bar([x, y + H, z], [x, y + H + 1.3, z - .1], .008, 3); }
-function crates(b, r, list, y) { const c = ['#c45a18', '#2a6a3c', '#2f5f96', '#b9b6a8', '#8d2a22', '#d0a92c']; for (const [x, z] of list) { const n = 1 + (r() * 2.6 | 0); for (let i = 0; i < n; i++) { b.set(c[r() * c.length | 0], K.gloss, .6); b.push(x, y + i * .29, z, (r() - .5) * .3); b.box(0, 0, 0, .52, .27, .76); b.pop(); } } }
+function crates(b, r, list, y) { const c = ['#a35a34', '#48695a', '#4c6a85', '#a8a494', '#7d3f36', '#a8904e']; for (const [x, z] of list) { const n = 1 + (r() * 2.6 | 0); for (let i = 0; i < n; i++) { b.set(c[r() * c.length | 0], K.gloss, .6); b.push(x, y + i * .29, z, (r() - .5) * .3); b.box(0, 0, 0, .52, .27, .76); b.pop(); } } }
 function nets(b, x, y, z, s, c = '#b8b2a0') { b.set(c, K.net); b.push(x, 0, z); b.lathe([[.42 * s, y], [.5 * s, y + .16], [.3 * s, y + .33], [0, y + .38]], 8); b.pop(); }
 function outboard(b, x, y, z) { b.set('#17181a', K.gloss); b.box(x, y, z, .32, .6, .5, { tx: .8, tz: .8 }); b.box(x, y - 1, z + .05, .1, 1, .2); }
 const wood = (boot, top, wear) => [[.36, '#5a1a14', K.gloss, .8], [.44, boot, K.gloss, .5], [.80, W, K.gloss, wear, 1], [.90, W, K.gloss, wear * .8, 2], [1, top || W, K.gloss, wear, top ? 0 : 1]];
@@ -60,5 +47,5 @@ const lib = {}; const build = k => lib[k] ||= (() => { const b = new Builder(k.l
 const PAINT = [['#17508f', '#d9b32a'], ['#8f2a22', '#e2dcc8'], ['#dcd8ca', '#1c5a9a'], ['#2b6b55', '#dfd6ba'], ['#c2932a', '#1d4f8a'], ['#3f8296', '#b8432c'], ['#d6d1c2', '#8f3226'], ['#173a5c', '#dedacd'], ['#6d8f7a', '#ece6d2'], ['#b9562e', '#e6e0ce'], ['#7fa3b4', '#f0ece0'], ['#454f55', '#d2a93a']];
 const MIX = { harbour: ['deckboat', 'classic', 'open', 'forward', 'classic', 'cuddy', 'forward', 'tarp', 'classic', 'deckboat', 'ski', 'open'], slip: ['open', 'tarp', 'classic', 'cuddy', 'forward', 'open'], marina: ['ski', 'forward', 'classic', 'ski', 'deckboat', 'cuddy'] };
 // Split a list of moorings [{x, z, ry, y?, s?}] over the kinds. Returns [[geometry, list], ...]; feed each to S.boats(...) or instances(...)
-export function fleet(list, { mix = 'harbour', seed = 1, kinds = null } = {}) { const r = rng(seed * 977 + 5), M = kinds || MIX[mix], out = new Map(), k0 = r() * M.length | 0, c0 = r() * PAINT.length | 0; list.forEach((p, i) => { const k = M[(k0 + i) % M.length], [a, b] = PAINT[(c0 + i * 5) % PAINT.length]; const age = .82 + r() * .3, hue = (r() - .5) * .03, f = c => { const q = new THREE.Color(c); q.offsetHSL(hue, -.06 * r(), 0); return [q.r * age, q.g * age, q.b * age]; }; if (!out.has(k)) out.set(k, []); out.get(k).push({ ...p, s: (p.s ?? 1) * (.93 + r() * .14), a: f(a), b: f(b) }); }); return [...out].map(([k, l]) => [build(k), l]); }
+export function fleet(list, { mix = 'harbour', seed = 1, kinds = null } = {}) { const r = rng(seed * 977 + 5), M = kinds || MIX[mix], out = new Map(), k0 = r() * M.length | 0, c0 = r() * PAINT.length | 0; list.forEach((p, i) => { const k = M[(k0 + i) % M.length], [a, b] = PAINT[(c0 + i * 5) % PAINT.length]; const age = .82 + r() * .3, hue = (r() - .5) * .03, f = c => { const q = new THREE.Color(c); q.offsetHSL(hue, -.10 - .22 * r(), 0); const g = (q.r + q.g * 2 + q.b) / 4, w = .12 + .2 * r(); return [q.r, q.g, q.b].map(v => lerp(v, g, w) * age); }; if (!out.has(k)) out.set(k, []); out.get(k).push({ ...p, s: (p.s ?? 1) * (.93 + r() * .14), a: f(a), b: f(b) }); }); return [...out].map(([k, l]) => [build(k), l]); }
 export function buildModel(name) { const group = new THREE.Group(), names = name === 'all' ? Object.keys(KINDS) : [name]; names.forEach((k, i) => { const [a, b] = PAINT[i * 5 % PAINT.length]; group.add(instances(build(k), [{ x: (i % 4 - 1.5) * 6.5, y: 0, z: (i / 4 | 0) * -14 + 5, a, b, ry: .5 }])); }); if (name !== 'all') group.children[0].position.set(9.75, 0, -5); return { group, update() {}, setAction() {}, tris: names.map(k => k + ' ' + build(k).index.count / 3) }; }

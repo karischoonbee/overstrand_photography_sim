@@ -5,7 +5,7 @@ import * as THREE from 'three';
 import { U, NOISE_GLSL, quality, clamp, damp, smooth, noise2, rng } from './shared.js';
 import { Builder, setDetail, OPEN_GLSL, station } from './cockpit/shape.js';
 import { drawAtlas, KNOTS, rad, R } from './cockpit/paint.js';
-import { outside, inside, glass, WING, GROUND } from './cockpit/plane.js';
+import { outside, inside, glass, struts, STRUT, WING, GROUND } from './cockpit/plane.js';
 import { pilot } from './cockpit/pilot.js';
 import { K, P } from './cockpit/kinds.js';
 
@@ -34,9 +34,9 @@ float win(vec3 p,vec3 n,vec3 c,float a){vec3 d=c-p;float r=dot(d,d);return a*max
 float openness(vec3 p,vec3 n){return win(p,n,vec3(.54,.02,-.2),.80)+win(p,n,vec3(-.54,.02,-.2),.80)+win(p,n,vec3(0.,.10,-.87),.62)+win(p,n,vec3(0.,.05,.8),.10);}
 `;
 
-function material(shared, own, cut) {
+function material(shared, own, cut, soft) { // soft: so close to the eye that it is never sharp; its edges melt away
   const m = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: .8, metalness: 0, side: THREE.DoubleSide });
-  if (cut) m.defines.CUT = 1; if (quality.level < 2) m.defines.LEAN = 1;
+  if (soft) { m.transparent = true; m.side = THREE.FrontSide; } if (cut) m.defines.CUT = 1; if (quality.level < 2) m.defines.LEAN = 1;
   m.onBeforeCompile = s => {
     Object.assign(s.uniforms, shared, own);
     s.vertexShader = s.vertexShader.replace('#include <common>', `#include <common>
@@ -114,6 +114,7 @@ diffuseColor.rgb=al;gN=normalize(gl_FrontFacing?vNo:vNo);`)
   reflectedLight.indirectDiffuse*=gAo;reflectedLight.indirectDiffuse+=warm;reflectedLight.indirectSpecular*=vAo>=0.?(sR<.2||sM>.5?min(1.,gAo*1.5):gAo*gAo*1.4):1.;}`);
   };
   m.customProgramCacheKey = () => 'cockpit' + (cut ? 1 : 0) + quality.level;
+  if (soft) { const f = m.onBeforeCompile; m.onBeforeCompile = s => { f(s); s.fragmentShader = s.fragmentShader.replace('#include <opaque_fragment>', '#include <opaque_fragment>\ngl_FragColor.a=smoothstep(.0,.85,abs(dot(normalize(vNormal),normalize(vViewPosition))))*.94;'); }; m.customProgramCacheKey = () => 'strut'; }
   return m;
 }
 
@@ -149,19 +150,19 @@ export function createCockpit(ctx) {
   const t0 = performance.now(), { flight, cabin, camera } = ctx, level = quality.level, rnd = rng(41);
   const parts = Array.from({ length: P.COUNT }, () => new THREE.Matrix4()), shared = { uPart: { value: parts }, uAtlas: { value: drawAtlas(level, COAST) }, uCard: { value: 0 } };
   setDetail([.55, .68, .8][level]); const b = new Builder(), marks = [['atlas', performance.now() - t0]]; pilot(b, rnd, level); marks.push(['pilot', performance.now() - t0]); inside(b, rnd, level); outside(b); marks.push(['plane', performance.now() - t0]); // near things first: less is drawn twice
-  const g = b.build(k => k === K.HULL || k === K.LINER), gb = new Builder(); glass(gb); const gg = gb.build(), pg = new THREE.RingGeometry(.09, .86, 64, 1);
-  function craft() { // the model once more with its own sun; geometry and textures are shared
-    const own = { uSunL: { value: new THREE.Vector3(0, 1, 0) }, uCut: { value: new THREE.Vector3(1, 1, 0) } }, fade = { value: 1 }, mat = [material(shared, own, false), material(shared, own, true)], root = new THREE.Group(), body = new THREE.Mesh(g, mat), pane = new THREE.Mesh(gg, glassMaterial(own, fade)), prop = new THREE.Mesh(pg, propMaterial(own)), q = new THREE.Quaternion(), inv = new THREE.Matrix4();
-    prop.position.set(...PROP); pane.renderOrder = 2; prop.renderOrder = 1; for (const m of [body, pane, prop]) m.frustumCulled = false; root.add(body, prop, pane);
+  const g = b.build(k => k === K.HULL || k === K.LINER), gb = new Builder(), sb = new Builder(); glass(gb); struts(sb); const gg = gb.build(), sg = sb.build(), pg = new THREE.RingGeometry(.09, .86, 64, 1);
+  function craft(soft) { // the model once more with its own sun; geometry and textures are shared
+    const own = { uSunL: { value: new THREE.Vector3(0, 1, 0) }, uCut: { value: new THREE.Vector3(1, 1, 0) } }, fade = { value: 1 }, mat = [material(shared, own, false), material(shared, own, true)], root = new THREE.Group(), body = new THREE.Mesh(g, mat), bars = new THREE.Mesh(sg, material(shared, own, false, soft)), pane = new THREE.Mesh(gg, glassMaterial(own, fade)), prop = new THREE.Mesh(pg, propMaterial(own)), q = new THREE.Quaternion(), inv = new THREE.Matrix4();
+    prop.position.set(...PROP); pane.renderOrder = 2; prop.renderOrder = 1; bars.renderOrder = 3; for (const m of [body, bars, pane, prop]) m.frustumCulled = false; root.add(body, bars, prop, pane);
     const aim = cam => { root.getWorldQuaternion(q).invert(); own.uSunL.value.copy(U.uSunDir.value).applyQuaternion(q); pane.material.uniforms.uCam.value.setFromMatrixPosition(cam.matrixWorld).applyMatrix4(inv.copy(root.matrixWorld).invert()); };
-    return { root, body, pane, prop, aim, cut: own.uCut.value, fade };
+    return { root, body, bars, pane, prop, aim, cut: own.uCut.value, fade };
   }
-  const C = craft(), rig = new THREE.Group(); rig.add(C.root); cabin.add(rig); C.root.position.set(-SEAT, 0, 0);
+  const C = craft(true), rig = new THREE.Group(); rig.add(C.root); cabin.add(rig); C.root.position.set(-SEAT, 0, 0);
 
   // ---- state ----
   const E = new THREE.Euler(0, 0, 0, 'YXZ'), Q0 = new THREE.Quaternion(), Q1 = new THREE.Quaternion(), v = new THREE.Vector3(), w = new THREE.Vector3(), lean = new THREE.Vector3(), want = new THREE.Vector3(), dir = new THREE.Vector3(), vel = new THREE.Vector3(), was = new THREE.Vector3(), acc = new THREE.Vector3(), DOWN = new THREE.Vector3(0, -1, 0), ONE = new THREE.Vector3(1, 1, 1);
   const bob = { p: new THREE.Vector3(.004, -.115, .002), v: new THREE.Vector3(), spin: .4, sv: .5 }, S = { talk: 0, yaw: 0, pitch: 0, roll: 0, jaw: 0, ty: 0, tp: 0, next: 2, vsi: 0, asi: 0, alt: 0, card: 0, dodge: 1, raised: 0, yb: 0, yp: 0, first: true };
-  const spin = (i, a) => parts[i].makeRotationZ(a), A = new THREE.Vector3(.49, -.90, -.90), D = new THREE.Vector3(2.15 - .49, .90 + WING.y + 2.15 * WING.dihedral - .075, .38).normalize();
+  const spin = (i, a) => parts[i].makeRotationZ(a), A = new THREE.Vector3(...STRUT.a), D = new THREE.Vector3(...STRUT.b).sub(A).normalize();
   
   function update(dt, t, env) {
     const h = flight.heading, raised = !!env.raised; if (!cabin.visible) return;
@@ -200,9 +201,9 @@ export function createCockpit(ctx) {
   // ---- from outside, for the title: on its wheels, facing +z ----
   let shown = null;
   function exterior() {
-    if (shown) return shown; const X = craft(), o = shown = new THREE.Group(), lift = new THREE.Group(); lift.rotation.y = Math.PI; lift.position.y = -GROUND; lift.add(X.root); o.add(lift); X.prop.material.uniforms.uSlow.value = 1; X.body.castShadow = X.body.receiveShadow = true; let last = -1;
+    if (shown) return shown; const X = craft(), o = shown = new THREE.Group(), lift = new THREE.Group(); lift.rotation.y = Math.PI; lift.position.y = -GROUND; lift.add(X.root); o.add(lift); X.prop.material.uniforms.uSlow.value = 1; X.body.castShadow = X.body.receiveShadow = X.bars.castShadow = true; let last = -1;
     X.body.onBeforeRender = (r, s, cam) => { X.aim(cam); if (U.uTime.value !== last) { if (!cabin.visible) { const dt = clamp(U.uTime.value - last, 0, .05); pilotLife(dt, U.uTime.value); } last = U.uTime.value; } }; o.userData.eye = new THREE.Vector3(-SEAT, -GROUND, 0); return o;
   }
-  const api = { update, seat: new THREE.Vector3(SEAT, 0, 0), exterior, speak(s = 2) { S.talk = Math.max(S.talk, s); S.next = 0; }, stats: { tris: g.index.count / 3 + gg.index.count / 3 + 128, ms: 0, marks } };
+  const api = { update, seat: new THREE.Vector3(SEAT, 0, 0), exterior, speak(s = 2) { S.talk = Math.max(S.talk, s); S.next = 0; }, stats: { tris: g.index.count / 3 + gg.index.count / 3 + sg.index.count / 3 + 128, ms: 0, marks } };
   api.stats.ms = performance.now() - t0; console.info('cockpit', Math.round(api.stats.ms), 'ms', api.stats.tris, 'triangles', marks.map(m => m[0] + ' ' + Math.round(m[1])).join(', ')); return api;
 }

@@ -4,8 +4,9 @@
 // Rocks are the scans themselves, simplified, with the full scan in their normal map. One draw call per kind and detail.
 //   const nature = await loadNature({ renderer, level });                       // level 0 | 1 | 2, default quality.level
 //   const p = nature.plants(2000); group.add(p.group);                          // group near the plants: positions are relative to it
-//   p.add('milkwood', x, y, z, { width, height, turn, color, tint, sun, nx, nz }); p.commit();
-//   const r = nature.rocks('boulder', 100, { far: false }); group.add(r.mesh); r.add(x, y, z, { width, height, turn, color, tint, sun }); r.commit();
+//   p.add('milkwood', x, y, z, { width, height, turn, color, tint, sun, nx, nz, born, lean }); p.commit();   // born: U.uTime at which it starts to grow; lean: metres down the wind per metre of height
+//   nature.uSeen.value = 4; nature.uEye.value = camera.position                  // plants and stones lower than so many pixels shrink away instead of popping
+//   const r = nature.rocks('boulder', 100, { far: 0 }); group.add(r.mesh); r.add(x, y, z, { width, height, turn, color, tint, sun }); r.commit();
 import * as THREE from 'three';
 import { U, quality } from '../shared.js';
 import { FOG_GLSL } from '../render/fog.js';
@@ -14,9 +15,9 @@ import { SEA_GLSL, seaUniforms } from '../world/sea.js';
 const BASE = new URL('../../assets/nature/', import.meta.url).href, AZ = 8, EL = [4, 30, 55, 82].map(e => e * Math.PI / 180), f3 = x => x.toFixed(5);
 
 
-const bitmap = async name => { const r = await fetch(BASE + name + '.webp'); if (!r.ok) throw Error(name + ' ' + r.status); return createImageBitmap(await r.blob(), { premultiplyAlpha: 'none', colorSpaceConversion: 'none' }); };
+const bitmap = async (name, w = 0, h = 0) => { const r = await fetch(BASE + name + '.webp'); if (!r.ok) throw Error(name + ' ' + r.status); return createImageBitmap(await r.blob(), { premultiplyAlpha: 'none', colorSpaceConversion: 'none', ...(w ? { resizeWidth: w, resizeHeight: h, resizeQuality: 'high' } : {}) }); };
 const setup = (t, srgb, aniso) => { t.flipY = false; t.colorSpace = srgb ? THREE.SRGBColorSpace : THREE.NoColorSpace; t.anisotropy = aniso; t.magFilter = THREE.LinearFilter; t.minFilter = THREE.LinearMipmapLinearFilter; t.generateMipmaps = true; t.needsUpdate = true; return t; };
-const nap = () => new Promise(r => setTimeout(r));
+const nap = () => new Promise(r => setTimeout(r, 14)); // about one strip a frame
 // pictures under one another in one texture, sent to the graphics card in strips so that no frame waits long
 async function stack(renderer, parts, srgb, aniso) {
   const t = setup(new THREE.FramebufferTexture(parts[0].width, parts.reduce((s, b) => s + b.height, 0)), srgb, aniso), at = new THREE.Vector2(), H = 512; let y = 0; t.generateMipmaps = false; const all = []; for (const b of parts) for (let v = 0; v < b.height; v += H) all.push([b, v]);
@@ -27,19 +28,27 @@ async function stack(renderer, parts, srgb, aniso) {
 
 // ---------------------------------------------------------------- plants
 // iP: foot, height   iQ: width, turn (0..1), kind, share of the sun left by the mountains   iC: colour multiplier, seed   iG: slope of the ground (normal x, z)
+const SEEN = /* glsl */`uniform vec3 uEye; uniform float uSeen, uPixel;
+float seenAt(vec3 foot, float size) { return clamp((size / (uPixel * distance(foot, uEye)) - uSeen) / (uSeen * .8 + .001), 0., 1.); }
+`;
 const PLANT_INST = n => /* glsl */`
-attribute vec4 iP, iQ, iC; attribute vec2 iG; uniform vec4 uKind[${n}]; uniform vec3 uWind; uniform float uTime;
+attribute vec4 iP, iQ, iC, iG; uniform vec4 uKind[${n}]; uniform vec3 uWind; uniform float uTime; // iG: also the time of birth and the lean
+${SEEN}
 mat2 turnOf(float t) { float a = t * 6.2831853; return mat2(cos(a), -sin(a), sin(a), cos(a)); } // plant to world, columns
 const float EL[4] = float[4](${EL.map(f3)});
 vec3 frameDir(float a, float r) { float t = a * ${f3(Math.PI * 2 / AZ)}, e = EL[int(r + .5)]; return vec3(sin(t) * cos(e), sin(e), cos(t) * cos(e)); }
 void basis(vec3 d, out vec3 x, out vec3 y) { x = normalize(vec3(d.z, 0., -d.x) + vec3(1e-5, 0., 0.)); y = cross(d, x); }
 `;
 const CARD = /* glsl */`
-  vec4 K = uKind[int(iQ.z + .5)]; float h = iP.w, w = iQ.x; vec3 S = vec3(w, h, w); mat2 T = turnOf(iQ.y);
+  vec4 K = uKind[int(iQ.z + .5)]; float up = seenAt((modelMatrix * vec4(iP.xyz, 1.)).xyz, max(iP.w, iQ.x * .5)) * clamp((uTime - iG.z) * 1.4, 0., 1.), h = iP.w * up + .001, w = iQ.x * up + .001; vec3 S = vec3(w, h, w); mat2 T = turnOf(iQ.y);
   vec3 v = eye; v.xz = v.xz * T; v = normalize(v / S);                                                    // the direction to the eye, as the plant was photographed: one unit high and wide
-  vec3 X, Y; basis(v, X, Y); vec3 q = (X * position.x + Y * position.y); vec3 p = q * K.w * S; p.xz = T * p.xz; p += vec3(0., .5 * h, 0.);
+  vec3 X, Y; basis(v, X, Y); vec3 q = (X * position.x + Y * position.y); vec3 p = q * K.w * S; p.xz = T * p.xz; p += vec3(0., .5 * h, 0.); p.xz += uWind.xy * iG.w * max(p.y, 0.) * (.6 + .8 * max(p.y, 0.) / h);
   float az = mod(atan(v.x, v.z) * ${f3(AZ / Math.PI / 2)} + ${AZ}., ${AZ}.), a0 = floor(az), fa = az - a0, e = asin(clamp(v.y, -1., 1.)), r0 = e < EL[1] ? 0. : e < EL[2] ? 1. : 2., fr = clamp((e - EL[int(r0)]) / (EL[int(r0) + 1] - EL[int(r0)]), 0., 1.);
-  fa = smoothstep(BLUR, 1. - BLUR, fa); fr = smoothstep(BLUR, 1. - BLUR, fr); vec2 A[4]; vec2 B[4]; vec4 F = vec4(a0, r0, mod(a0 + 1., ${AZ}.), r0 + 1.);
+  fa = smoothstep(BLUR, 1. - BLUR, fa); fr = smoothstep(BLUR, 1. - BLUR, fr);
+#ifdef LEAN_CARD
+  fr = step(.5, fr);
+#endif
+  vec2 A[4]; vec2 B[4]; vec4 F = vec4(a0, r0, mod(a0 + 1., ${AZ}.), r0 + 1.);
   for (int i = 0; i < 4; i++) { vec3 d = frameDir(i % 2 == 0 ? F.x : F.z, i < 2 ? F.y : F.w), x, y; basis(d, x, y); float k = 1. / max(dot(v, d), .2); vec2 vv = vec2(dot(v, x), dot(v, y)) * k; A[i] = vec2(dot(q, x), dot(q, y)) - vv * dot(q, d); B[i] = vv; }
 `;
 const PLANT_V = n => /* glsl */`
@@ -105,8 +114,9 @@ uniform sampler2D tColor, tNormal; uniform float uAR; varying vec4 vA0; flat var
 void main() { float a = 0.; vec2 gx = dFdx(vA0.xy) * .5 * vK.z, gy = dFdy(vA0.xy) * .5 * vK.z; gx.y *= uAR; gy.y *= uAR; for (int i = 0; i < 2; i++) { float w = vW[i]; if (w < .02) continue; vec2 uv = clamp((i == 0 ? vA0.xy : vA0.zw) * .5 + .5, .01, .99); vec2 at = (vK.xy + (vec2(i == 0 ? vF.x : vF.y, vF.z) + vec2(uv.x, 1. - uv.y)) * vK.z) * vec2(1., uAR); a += w * textureGrad(tColor, at, gx, gy).a; } if (a < .38) discard; gl_FragColor = packDepthToRGBA(gl_FragCoord.z); }`;
 // the soil under a plant sees less sky: a soft patch multiplied into the ground, laid along its slope
 const SOIL_V = /* glsl */`
-attribute vec4 iP, iQ; attribute vec2 iG; varying vec2 vU; varying vec3 vRel; varying float vH; uniform float uPixel;
-void main() { vec3 foot = (modelMatrix * vec4(iP.xyz, 1.)).xyz; vec2 fd = foot.xz - cameraPosition.xz; foot.y -= dot(fd, fd) / 14.8e6; vU = position.xy; vH = iP.w / iQ.x; vec2 o = position.xy * iQ.x * .78; vec3 P = foot + vec3(o.x, -dot(o, iG) / max(sqrt(1. - dot(iG, iG)), .3), o.y); vRel = P - cameraPosition; gl_Position = projectionMatrix * viewMatrix * vec4(P, 1.);
+attribute vec4 iP, iQ, iG; varying vec2 vU; varying vec3 vRel; varying float vH; uniform float uTime;
+${SEEN}
+void main() { float up = seenAt((modelMatrix * vec4(iP.xyz, 1.)).xyz, max(iP.w, iQ.x * .5)) * clamp((uTime - iG.z) * 1.4, 0., 1.); vec3 foot = (modelMatrix * vec4(iP.xyz, 1.)).xyz; vec2 fd = foot.xz - cameraPosition.xz; foot.y -= dot(fd, fd) / 14.8e6; vU = position.xy; vH = iP.w / iQ.x; vec2 o = position.xy * iQ.x * .78 * up; vec3 P = foot + vec3(o.x, -dot(o, iG.xy) / max(sqrt(1. - dot(iG.xy, iG.xy)), .3), o.y); vRel = P - cameraPosition; gl_Position = projectionMatrix * viewMatrix * vec4(P, 1.);
   vec4 z = projectionMatrix * viewMatrix * vec4(P - normalize(vRel) * (.25 + .06 * iQ.x), 1.); gl_Position.z = z.z / z.w * gl_Position.w; }`;
 const SOIL_F = /* glsl */`uniform vec4 fogDensity[6]; uniform vec3 fogColor; varying vec2 vU; varying vec3 vRel; varying float vH; ${FOG_GLSL}
 void main() { float r = dot(vU, vU); if (r > 1.) discard; float k = (1. - r); k *= k * mix(.62, .40, smoothstep(.8, 1.6, vH)); k *= 1. - atmosphere(cameraPosition, vRel, fogDensity).a; gl_FragColor = vec4(vec3(1.) - k * vec3(.96, 1., 1.02), 1.); }`;
@@ -119,7 +129,8 @@ varying vec3 vRel, vP; varying float vLow; varying vec2 vUv; flat varying vec4 v
 #include <fog_pars_vertex>
 #include <shadowmap_pars_vertex>
 ${ROCK_INST}
-void main() { vec3 S = vec3(iQ.x, iP.w, iQ.x), p = position * S; mat2 T = turnOf(iQ.y); p.xz = T * p.xz; vUv = uv; vLow = position.y; vCol = iC; vS = vec4(S.xy, iQ.yz); vSun = iQ.w; vP = p + iP.xyz;
+${SEEN}
+void main() { vec3 S = vec3(iQ.x, iP.w, iQ.x) * (.02 + .98 * seenAt((modelMatrix * vec4(iP.xyz, 1.)).xyz, iQ.x * .6)), p = position * S; mat2 T = turnOf(iQ.y); p.xz = T * p.xz; vUv = uv; vLow = position.y; vCol = iC; vS = vec4(S.xy, iQ.yz); vSun = iQ.w; vP = p + iP.xyz;
   vec4 worldPosition = modelMatrix * vec4(vP, 1.); vec2 far = worldPosition.xz - cameraPosition.xz; worldPosition.y -= dot(far, far) / 14.8e6; vec3 objectNormal = normalize(vec3(p.x, abs(p.y) + .3 * S.x, p.z)), transformedNormal = normalMatrix * objectNormal;
   vec4 mvPosition = viewMatrix * worldPosition; gl_Position = projectionMatrix * mvPosition; vRel = worldPosition.xyz - cameraPosition;
   #include <shadowmap_vertex>
@@ -136,11 +147,14 @@ ${FOG_GLSL}
 ${SEA_GLSL}
 void main() {
   float dist = length(vRel); vec3 V = -vRel / dist; vec4 m = texture2D(tNormal, vUv); vec3 al = texture2D(tColor, vUv).rgb * vCol.rgb, n = (m.rgb * 2. - 1.) / vec3(vS.x, vS.y, vS.x) * vS.x; { float t = vS.z * 6.2831853, c = cos(t), s = sin(t); n.xz = vec2(c * n.x + s * n.z, -s * n.x + c * n.z); } n = normalize(n);
-  vec3 w = abs(n); w /= w.x + w.y + w.z; vec4 g = texture2D(tGrain, vP.zy * .9) * w.x + texture2D(tGrain, vP.xz * .9) * w.y + texture2D(tGrain, vP.xy * .9) * w.z; float grain = (g.a - .45) * .8 + (g.r - .5) * .5; al *= clamp(1. + grain * .55, .5, 1.5) * (.92 + .16 * vCol.a); // finer than the scan holds
+  vec3 w = abs(n); w /= w.x + w.y + w.z; vec4 g = texture2D(tGrain, vP.zy * .9) * w.x + texture2D(tGrain, vP.xz * .9) * w.y + texture2D(tGrain, vP.xy * .9) * w.z; float grain = (g.a - .45) * .8 + (g.r - .5) * .5;
+  { vec2 a = dFdx(vUv), b = dFdy(vUv); float st = length(vec2(length(a), length(b))) * vS.x / max(length(vec2(length(dFdx(vP)), length(dFdy(vP)))), 1e-5), smear = smoothstep(.12, .05, st); // the scan ends in a drawn-out skirt: broken beds instead
+    if (smear > .01) { vec4 k = texture2D(tGrain, vP.xz * .23 + vP.y * .31), k2 = texture2D(tGrain, vec2(dot(vP.xz, vec2(.7)) * .11, vP.y * .9 + k.r * .6)); float bed = smoothstep(.35, .75, k2.a * .6 + k.a * .4); al = mix(al, textureLod(tColor, vUv, 4.).rgb * vCol.rgb * (.30 + .75 * bed) * (.7 + .6 * k.r), smear); m.a = mix(m.a, .35 + .6 * bed, smear); n = normalize(n + vec3(k.r - .5, (bed - .4) * 1.2, k.g - .3) * smear * 1.1); grain += (k.a - .45) * smear; } }
+  al *= clamp(1. + grain * .55, .5, 1.5) * (.92 + .16 * vCol.a); // finer than the scan holds
   { float px = uPixel * dist, hh = grain * .05; vec3 dx = dFdx(vRel), dy = dFdy(vRel), r1 = cross(dy, n), r2 = cross(n, dx); float det = dot(dx, r1); n = normalize(abs(det) * n - sign(det) * (dFdx(hh) * r1 + dFdy(hh) * r2) * (1. - smoothstep(.06, .3, px)) + 1e-9); }
-  float swash = .9 + .4 * sin(uTime * .55 + vP.x * .05) + g.r * .8, wet = vS.w * smoothstep(swash + .4, swash - .3, vP.y); al *= mix(1., .45, wet); al = mix(al, vec3(.030, .031, .018), wet * smoothstep(.6, .1, vP.y) * .5);
+  float swash = .9 + .4 * sin(uTime * .55 + vP.x * .05) + g.r * .8, face = gl_FrontFacing ? 1. : .3, wet = vS.w * smoothstep(swash + .4, swash - .3, vP.y); al *= mix(1., .45, wet); al = mix(al, vec3(.030, .031, .018), wet * smoothstep(.6, .1, vP.y) * .5);
   float sh = getShadowMask() * uSun * vSun, nl = max(dot(n, uSunDir), 0.), ao = clamp(m.a * 1.1, 0., 1.) * mix(.55, 1., smoothstep(-.02, .22, vLow));
-  vec3 col = al * (uSunColor * sh * nl * .95 * smoothstep(.0, .25, m.a + .06) + uSkyColor * (.6 + .4 * n.y) * (.10 + .92 * ao)), H = normalize(V + uSunDir), R = reflect(-V, n); float fr = .02 + .30 * pow(1. - max(dot(V, n), 0.), 5.);
+  al *= face; if (dot(n, V) < .04) n = normalize(n + V * (.04 - dot(n, V))); vec3 col = al * (uSunColor * sh * nl * .95 * smoothstep(.0, .25, m.a + .06) + uSkyColor * (.6 + .4 * n.y) * (.10 + .92 * ao)), H = normalize(V + uSunDir), R = reflect(-V, n); float fr = (.02 + .16 * pow(1. - max(dot(V, n), 0.), 5.)) * face * ao;
   col += uSunColor * sh * pow(max(dot(n, H), 0.), 12.) * .010 + wet * (uSunColor * sh * pow(max(dot(n, H), 0.), 40.) * .10 + fr * skyAt(vec3(R.x, abs(R.y), R.z), fogDensity));
   gl_FragColor = vec4(col, 1.); { vec4 f = atmosphere(cameraPosition, vRel, fogDensity); gl_FragColor.rgb = mix(gl_FragColor.rgb, f.rgb, f.a); }
 }`;
@@ -150,15 +164,15 @@ const SINK = { ledge: .22, field: .12, reef: .30, cliff: .03 }; // share of the 
 let cache = null, cacheLevel = -1;
 export function loadNature(o = {}) { const level = o.level ?? quality.level; if (!cache || cacheLevel !== level) { cacheLevel = level; cache = build(level, o).catch(e => { cache = null; throw e; }); } return cache; }
 async function build(level, { renderer }) {
-  if (!renderer) throw Error('loadNature needs the renderer'); const big = level > 1, an = [1, 2, 4][level], [meta, bin, a, b, an2, bn, rc0, rn0] = await Promise.all([fetch(BASE + 'nature.json').then(r => r.json()), fetch(BASE + 'rocks.bin').then(r => r.arrayBuffer()), ...[big ? 'trees-2' : 'trees-1', 'shrubs', big ? 'trees-n-2' : 'trees-n-1', 'shrubs-n', big ? 'rocks-2' : 'rocks-1', 'rocks-n'].map(bitmap)]);
+  if (!renderer) throw Error('loadNature needs the renderer'); const big = level > 1, an = [1, 2, 4][level], [meta, bin, a, b, an2, bn, rc0, rn0] = await Promise.all([fetch(BASE + 'nature.json').then(r => r.json()), fetch(BASE + 'rocks.bin').then(r => r.arrayBuffer()), ...(big ? [['trees-2', 3072, 2304], ['shrubs', 3072, 768], ['trees-n-2', 1536, 1152], ['shrubs-n', 1536, 384], ['rocks-1'], ['rocks-n']] : [['trees-1'], ['shrubs'], ['trees-n-1'], ['shrubs-n'], ['rocks-1'], ['rocks-n']]).map(a => bitmap(...a))]); // with mipmaps 77 MB at level 2, 69 MB below
   const pc = await stack(renderer, [a, b], true, an), pn = await stack(renderer, [an2, bn], false, 1), rc = await stack(renderer, [rc0], true, an * 2), rn = await stack(renderer, [rn0], false, 2);
-  const kinds = Object.keys(meta.plants), index = Object.fromEntries(kinds.map((k, i) => [k, i])), uSun = { value: 1 }, common = () => ({ ...THREE.UniformsUtils.clone(THREE.UniformsLib.lights), fogDensity: { value: null }, fogColor: { value: new THREE.Color() }, ...seaUniforms(), uSun });
+  const kinds = Object.keys(meta.plants), index = Object.fromEntries(kinds.map((k, i) => [k, i])), uSun = { value: 1 }, uSeen = { value: 0 }, uEye = { value: new THREE.Vector3() }, uStone = { value: 0 }, seen = { uSeen, uEye, uPixel: U.uPixel, uTime: U.uTime }, common = () => ({ ...THREE.UniformsUtils.clone(THREE.UniformsLib.lights), fogDensity: { value: null }, fogColor: { value: new THREE.Color() }, ...seaUniforms(), uSun, ...seen });
   // K: frame corner and size in widths of the atlas; uAR: its width over its height
   const uKind = { value: kinds.map(k => { const p = meta.plants[k]; return new THREE.Vector4(...(big ? p.frame : p.small), p.R); }) }, tex = { tColor: { value: pc }, tNormal: { value: pn }, uAR: { value: big ? 1 : 2 } };
-  const plantMat = new THREE.ShaderMaterial({ vertexShader: PLANT_V(kinds.length), fragmentShader: PLANT_F, lights: true, fog: true, side: THREE.DoubleSide, alphaToCoverage: true, defines: level ? { FINE: 1 } : {}, uniforms: { ...common(), ...tex, uKind, uTexel: { value: new THREE.Vector2(1 / 4096, 1 / 4096) } } });
-  const plantDepth = new THREE.ShaderMaterial({ vertexShader: PLANT_DV(kinds.length), fragmentShader: PLANT_DF, side: THREE.DoubleSide, uniforms: { ...tex, uKind, uSunDir: U.uSunDir, uWind: U.uWind, uTime: U.uTime } });
-  const soilMat = new THREE.ShaderMaterial({ vertexShader: SOIL_V, fragmentShader: SOIL_F, fog: true, transparent: true, depthWrite: false, side: THREE.DoubleSide, blending: THREE.CustomBlending, blendSrc: THREE.ZeroFactor, blendDst: THREE.SrcColorFactor, uniforms: { fogDensity: { value: null }, fogColor: { value: new THREE.Color() } } });
-  const rtex = { tColor: { value: rc }, tNormal: { value: rn } }, rockMat = new THREE.ShaderMaterial({ vertexShader: ROCK_V, fragmentShader: ROCK_F, lights: true, fog: true, side: THREE.DoubleSide, uniforms: { ...common(), ...rtex } }), rockDepth = new THREE.ShaderMaterial({ vertexShader: ROCK_DV, fragmentShader: ROCK_DF, side: THREE.DoubleSide });
+  const plantMat = new THREE.ShaderMaterial({ vertexShader: PLANT_V(kinds.length), fragmentShader: PLANT_F, lights: true, fog: true, side: THREE.DoubleSide, alphaToCoverage: true, defines: level ? { FINE: 1 } : { LEAN_CARD: 1 }, uniforms: { ...common(), ...tex, uKind, uTexel: { value: new THREE.Vector2(1 / pc.image.width, 1 / pc.image.width) } } });
+  const plantDepth = new THREE.ShaderMaterial({ vertexShader: PLANT_DV(kinds.length), fragmentShader: PLANT_DF, side: THREE.DoubleSide, uniforms: { ...tex, ...seen, uKind, uSunDir: U.uSunDir, uWind: U.uWind } });
+  const soilMat = new THREE.ShaderMaterial({ vertexShader: SOIL_V, fragmentShader: SOIL_F, fog: true, transparent: true, depthWrite: false, side: THREE.DoubleSide, blending: THREE.CustomBlending, blendSrc: THREE.ZeroFactor, blendDst: THREE.SrcColorFactor, uniforms: { ...seen, fogDensity: { value: null }, fogColor: { value: new THREE.Color() } } });
+  const rtex = { tColor: { value: rc }, tNormal: { value: rn } }, rockMat = new THREE.ShaderMaterial({ vertexShader: ROCK_V, fragmentShader: ROCK_F, lights: true, fog: true, side: THREE.DoubleSide, uniforms: { ...common(), ...rtex, uSeen: uStone } }), rockDepth = new THREE.ShaderMaterial({ vertexShader: ROCK_DV, fragmentShader: ROCK_DF, side: THREE.DoubleSide });
   // a card of three rows: the lowest is pulled out of the ground by itself
   const card = new THREE.BufferGeometry(); card.setAttribute('position', new THREE.BufferAttribute(new Float32Array([-1, -1, 0, 1, -1, 0, -1, -.35, 0, 1, -.35, 0, -1, 1, 0, 1, 1, 0]), 3)); card.setIndex([0, 1, 2, 2, 1, 3, 2, 3, 4, 4, 3, 5]);
   const quad = new THREE.BufferGeometry(); quad.setAttribute('position', new THREE.BufferAttribute(new Float32Array([-1, -1, 0, 1, -1, 0, -1, 1, 0, 1, 1, 0]), 3)); quad.setIndex([0, 2, 1, 1, 2, 3]);
@@ -167,27 +181,35 @@ async function build(level, { renderer }) {
   const pushAll = (at, n) => { for (const k in at) { const a = at[k]; a.clearUpdateRanges(); a.addUpdateRange(0, n * a.itemSize); a.needsUpdate = true; } };
 
   function plants(cap, { soil = true, cast = true } = {}) {
-    const [g, at] = inst(card, cap, [['iP', 4], ['iQ', 4], ['iC', 4], ['iG', 2]]), mesh = new THREE.Mesh(g, plantMat), group = new THREE.Group(); mesh.customDepthMaterial = plantDepth; mesh.castShadow = cast; mesh.receiveShadow = true; mesh.frustumCulled = false; mesh.name = 'nature plants'; group.add(mesh); let dark = null;
+    const [g, at] = inst(card, cap, [['iP', 4], ['iQ', 4], ['iC', 4], ['iG', 4]]), mesh = new THREE.Mesh(g, plantMat), group = new THREE.Group(); mesh.customDepthMaterial = plantDepth; mesh.castShadow = cast; mesh.receiveShadow = true; mesh.frustumCulled = false; mesh.name = 'nature plants'; group.add(mesh); let dark = null;
     if (soil) { const s = new THREE.InstancedBufferGeometry(); s.index = quad.index; s.setAttribute('position', quad.attributes.position); for (const k of ['iP', 'iQ', 'iG']) s.setAttribute(k, at[k]); s.instanceCount = 0; dark = new THREE.Mesh(s, soilMat); dark.frustumCulled = false; dark.renderOrder = -1; dark.name = 'nature soil'; group.add(dark); }
     const set = { group, mesh, soil: dark, cap, n: 0, attributes: at,
       clear() { set.n = 0; }, // width and height in metres (default: the scan's own); turn 0..1; color: mean albedo wanted, linear rgb; tint: plain multiplier; sun 0..1; nx, nz: normal of the ground
-      put(i, kind, x, y, z, o = {}) { const k = typeof kind === 'number' ? kind : index[kind], m = meta.plants[kinds[k]], w = o.width ?? (o.height ? o.height * m.width / m.height : m.width), h = o.height ?? w * m.height / m.width; mult(m.mean, o, M); const r = o.seed ?? ((i * .618034) % 1); at.iP.setXYZW(i, x, y, z, h); at.iQ.setXYZW(i, w, o.turn ?? r, k, o.sun ?? 1); at.iC.setXYZW(i, M[0], M[1], M[2], r); at.iG.setXY(i, o.nx || 0, o.nz || 0); },
+      put(i, kind, x, y, z, o = {}) { const k = typeof kind === 'number' ? kind : index[kind], m = meta.plants[kinds[k]], w = o.width ?? (o.height ? o.height * m.width / m.height : m.width), h = o.height ?? w * m.height / m.width; mult(m.mean, o, M); const r = o.seed ?? ((i * .618034) % 1); at.iP.setXYZW(i, x, y, z, h); at.iQ.setXYZW(i, w, o.turn ?? r, k, o.sun ?? 1); at.iC.setXYZW(i, M[0], M[1], M[2], r); at.iG.setXYZW(i, o.nx || 0, o.nz || 0, o.born ?? -9, o.lean || 0); },
       add(kind, x, y, z, o) { if (set.n >= cap) return -1; set.put(set.n, kind, x, y, z, o); return set.n++; },
       commit() { g.instanceCount = set.n; if (dark) dark.geometry.instanceCount = set.n; mesh.visible = set.n > 0; pushAll(at, set.n); }, dispose() { g.dispose(); dark?.geometry.dispose(); } };
     return set;
   }
-  const geos = {}; function rockGeometry(kind, far) {
-    const id = kind + (far ? '_' : ''); if (geos[id]) return geos[id]; const m = meta.rocks[kind], g = geos[id] = new THREE.BufferGeometry(); let o = m.at; const base = geos[kind + (far ? '' : '_')];
-    if (base) { g.setAttribute('position', base.attributes.position); g.setAttribute('uv', base.attributes.uv); } else { const p = new Int16Array(bin, o, m.verts * 3), q = new Float32Array(p.length); for (let i = 0; i < q.length; i++) q[i] = p[i] / 32000; g.setAttribute('position', new THREE.BufferAttribute(q, 3)); g.setAttribute('uv', new THREE.BufferAttribute(new Uint16Array(bin.slice(o + m.verts * 6, o + m.verts * 10)), 2, true)); }
-    o += m.verts * 10; g.setIndex(new THREE.BufferAttribute(new Uint16Array(bin.slice(far ? o + m.near * 2 : o, far ? o + (m.near + m.far) * 2 : o + m.near * 2)), 1)); return g;
+  // detail 0: as scanned and simplified, 1: a third of it, 2: a handful of faces for stones of a few pixels
+  const geos = {}; function rockGeometry(kind, lod) {
+    const id = kind + lod; if (geos[id]) return geos[id]; const m = meta.rocks[kind], base = geos[kind], g = geos[id] = new THREE.BufferGeometry(); let o = m.at;
+    if (base) { g.setAttribute('position', base.position); g.setAttribute('uv', base.uv); } else { const p = new Int16Array(bin, o, m.verts * 3), q = new Float32Array(p.length); for (let i = 0; i < q.length; i++) q[i] = p[i] / 32000; bury(q, new Uint16Array(bin, o + m.verts * 10, m.near), m.height); g.setAttribute('position', new THREE.BufferAttribute(q, 3)); g.setAttribute('uv', new THREE.BufferAttribute(new Uint16Array(bin.slice(o + m.verts * 6, o + m.verts * 10)), 2, true)); geos[kind] = g.attributes; }
+    o += m.verts * 10; let ix = new Uint16Array(bin.slice(lod ? o + m.near * 2 : o, lod ? o + (m.near + m.far) * 2 : o + m.near * 2)); if (lod > 1) ix = coarse(ix, g.attributes.position.array, g.attributes.uv.array); g.setIndex(new THREE.BufferAttribute(ix, 1)); return g;
   }
-  function rocks(kind, cap, { far = false, cast = true } = {}) {
-    const m = meta.rocks[kind], [g, at] = inst(rockGeometry(kind, far), cap, [['iP', 4], ['iQ', 4], ['iC', 4]]), mesh = new THREE.Mesh(g, rockMat); mesh.customDepthMaterial = rockDepth; mesh.castShadow = cast; mesh.receiveShadow = true; mesh.frustumCulled = false; mesh.name = 'nature ' + kind;
+  // a scan of a ledge is an open sheet: its rim goes down into the ground, or one sees under it. Corners are told apart by place, since the picture's seams double them
+  function bury(p, ix, h) {
+    const id = i => p[i * 3] + '_' + p[i * 3 + 1] + '_' + p[i * 3 + 2], E = new Map(), rim = new Set(); for (let t = 0; t < ix.length; t += 3) for (let k = 0; k < 3; k++) { const a = id(ix[t + k]), b = id(ix[t + (k + 1) % 3]), e = a < b ? a + '|' + b : b + '|' + a; E.set(e, (E.get(e) || 0) + 1); }
+    for (const [e, n] of E) if (n === 1) for (const v of e.split('|')) rim.add(v); if (!rim.size) return; for (let i = 0; i < p.length / 3; i++) if (rim.has(id(i))) p[i * 3 + 1] = -.12 * h; }
+  function coarse(ix, p, uv) { // corners that share a cube a fifth of the stone wide, and a corner of the picture, become one
+    let lo = 1e9, hi = -1e9; for (let i = 1; i < p.length; i += 3) { lo = Math.min(lo, p[i]); hi = Math.max(hi, p[i]); } const kh = Math.max(3, Math.round((hi - lo) * 5)) / (hi - lo + 1e-6), first = new Map(), rep = i => { const k = [p[i * 3] * 5, (p[i * 3 + 1] - lo) * kh, p[i * 3 + 2] * 5, uv[i * 2] / 9000, uv[i * 2 + 1] / 9000].map(Math.floor).join(); if (!first.has(k)) first.set(k, i); return first.get(k); }, out = [], seen = new Set();
+    for (let t = 0; t < ix.length; t += 3) { const a = rep(ix[t]), b = rep(ix[t + 1]), c = rep(ix[t + 2]); if (a === b || b === c || a === c) continue; const k = [a, b, c].sort((x, y) => x - y).join(); if (seen.has(k)) continue; seen.add(k); out.push(a, b, c); } return out.length > 60 ? new Uint16Array(out) : ix; }
+  function rocks(kind, cap, { far = 0, cast = true } = {}) {
+    const m = meta.rocks[kind], [g, at] = inst(rockGeometry(kind, +far), cap, [['iP', 4], ['iQ', 4], ['iC', 4]]), mesh = new THREE.Mesh(g, rockMat); mesh.customDepthMaterial = rockDepth; mesh.castShadow = cast; mesh.receiveShadow = true; mesh.frustumCulled = false; mesh.name = 'nature ' + kind;
     const set = { mesh, cap, n: 0, attributes: at, tris: g.index.count / 3, clear() { set.n = 0; },
       put(i, x, y, z, o = {}) { const w = o.width ?? m.width, h = o.height ?? w * m.height, r = o.seed ?? ((i * .618034) % 1); mult(m.mean, o, M); at.iP.setXYZW(i, x, y - (o.sink ?? SINK[kind] ?? .06) * h, z, h / m.height); at.iQ.setXYZW(i, w, o.turn ?? r, o.sea ? 1 : 0, o.sun ?? 1); at.iC.setXYZW(i, M[0], M[1], M[2], r); }, // positions are in units of the width: the height is scaled by h / m.height
       add(x, y, z, o) { if (set.n >= cap) return -1; set.put(set.n, x, y, z, o); return set.n++; },
       commit() { g.instanceCount = set.n; mesh.visible = set.n > 0; pushAll(at, set.n); }, dispose() { g.dispose(); } };
     return set;
   }
-  return { meta, kinds, index, rockKinds: Object.keys(meta.rocks), plants, rocks, uSun, materials: { plantMat, plantDepth, soilMat, rockMat, rockDepth }, dispose() { for (const t of [pc, pn, rc, rn]) t.dispose(); for (const m of [plantMat, plantDepth, soilMat, rockMat, rockDepth]) m.dispose(); for (const k in geos) geos[k].dispose(); if (cacheLevel === level) cache = null; } };
+  return { meta, kinds, uSeen, uStone, uEye, index, rockKinds: Object.keys(meta.rocks), plants, rocks, uSun, materials: { plantMat, plantDepth, soilMat, rockMat, rockDepth }, dispose() { for (const t of [pc, pn, rc, rn]) t.dispose(); for (const m of [plantMat, plantDepth, soilMat, rockMat, rockDepth]) m.dispose(); for (const k in geos) geos[k].dispose?.(); if (cacheLevel === level) cache = null; } };
 }

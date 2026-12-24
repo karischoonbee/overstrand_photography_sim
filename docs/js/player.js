@@ -5,17 +5,19 @@ import { clamp, damp, lerp, smooth, noise2, angleDelta } from './shared.js';
 export const fovOf = mm => 2 * Math.atan(12 / mm) * 180 / Math.PI, mmOf = fov => 12 / Math.tan(fov * Math.PI / 360);
 const EYE = 60;
 export function createPlayer({ camera, canvas, view, flight, terrain, ui, settings }) {
-  const P = { raised: false, yaw: -1.35, pitch: -.2, mm: 200, want: 200, k: 0, aim: new THREE.Vector3(), aimDist: 500, target: null, enabled: false, steady: false, hurry: false, shake: 0, moved: 0 };
+  const P = { raised: false, yaw: -1.05, pitch: -.35, auto: true, mm: 200, want: 200, k: 0, aim: new THREE.Vector3(), aimDist: 500, target: null, enabled: false, steady: false, hurry: false, shake: 0, moved: 0 };
   const dir = new THREE.Vector3(), e = new THREE.Euler(0, 0, 0, 'YXZ'), q = new THREE.Quaternion(), v = new THREE.Vector3(), old = new THREE.Vector3(), world = { yaw: 0, pitch: 0 };
   const toDir = (y, p, out) => out.set(-Math.sin(y) * Math.cos(p), Math.sin(p), -Math.cos(y) * Math.cos(p));
   // where the line of sight meets land or sea
   function hit(d, out) { const o = camera.position; if (d.y > -.004) return out.copy(o).addScaledVector(d, 15000); const far = Math.min(16000, o.y / -d.y); let a = 0, b = far, s = Math.max(40, far / 40); for (let r = s; r < far; r += s) { if (terrain.heightAt(o.x + d.x * r, o.z + d.z * r) > o.y + d.y * r) { a = r - s; b = r; for (let i = 0; i < 7; i++) { const m = (a + b) / 2; if (terrain.heightAt(o.x + d.x * m, o.z + d.z * m) > o.y + d.y * m) b = m; else a = m; } break; } } return out.copy(o).addScaledVector(d, b); }
   const reaim = () => { toDir(world.yaw, world.pitch, dir); hit(dir, P.aim); P.aimDist = P.aim.distanceTo(camera.position); };
-  P.raise = (up, at) => { if (up === P.raised) return; P.raised = up; if (up) { if (P.want < 150 || P.want > 600) P.want = 200; P.mm = Math.max(120, P.want * .7); world.yaw = flight.heading + P.yaw; world.pitch = P.pitch; if (at) { v.copy(at).sub(camera.position); world.yaw = Math.atan2(-v.x, -v.z); world.pitch = Math.atan2(v.y, Math.hypot(v.x, v.z)); } reaim(); } else { P.yaw = clamp(angleDelta(flight.heading, world.yaw), -2.9, 2.9); P.pitch = clamp(world.pitch, -1.2, .6); P.target = null; } P.onRaise?.(up); };
+  P.raise = (up, at) => { if (up === P.raised) return; P.raised = up; P.auto = false; if (up) { if (P.want < 150 || P.want > 600) P.want = 200; P.mm = Math.max(120, P.want * .7); world.yaw = flight.heading + P.yaw; world.pitch = P.pitch; if (at) { v.copy(at).sub(camera.position); world.yaw = Math.atan2(-v.x, -v.z); world.pitch = Math.atan2(v.y, Math.hypot(v.x, v.z)); } reaim(); } else { P.yaw = clamp(angleDelta(flight.heading, world.yaw), -2.9, 2.9); P.pitch = clamp(world.pitch, -1.2, .6); P.target = null; } P.onRaise?.(up); };
+  // where she would look herself: along the runway, then down the line of the beach, on the way home across at the coast. Until the player looks round.
+  P.rest = (dt = 0) => { const [y, p] = flight.s < 700 || flight.s > flight.LEN - 700 ? [-1.12, -.10] : flight.outward ? [-1.05, -.35] : [-1.22, -.23]; if (!dt) { P.auto = true; P.yaw = y; P.pitch = p; return; } P.yaw = damp(P.yaw, y, .7, dt); P.pitch = damp(P.pitch, p, .7, dt); };
   P.zoom = f => { if (!P.raised) { if (f > 1) P.raise(true); return; } const w = P.want * f; if (w < 140 && f < 1 && P.mm < 158) return P.raise(false); P.want = clamp(w, 150, 600); P.onZoom?.(); };
   P.turn = (dx, dy) => { // pixels
     P.moved += Math.abs(dx) + Math.abs(dy); const s = camera.fov * Math.PI / 180 / canvas.clientHeight * (P.raised ? .9 : 1.25) * settings.speed;
-    if (P.raised) { world.yaw -= dx * s; world.pitch = clamp(world.pitch - dy * s, -1.35, .5); reaim(); } else { P.yaw = clamp(P.yaw - dx * s, -2.9, 2.9); P.pitch = clamp(P.pitch - dy * s, -1.25, .7); } };
+    if (P.raised) { world.yaw -= dx * s; world.pitch = clamp(world.pitch - dy * s, -1.35, .5); reaim(); } else { P.auto = false; P.yaw = clamp(P.yaw - dx * s, -2.9, 2.9); P.pitch = clamp(P.pitch - dy * s, -1.25, .7); } };
   P.face = at => { v.copy(at).sub(flight.pos); P.yaw = clamp(angleDelta(flight.heading, Math.atan2(-v.x, -v.z)), -2.9, 2.9); P.pitch = clamp(Math.atan2(v.y, Math.hypot(v.x, v.z)), -1.2, .6); };
 
   // ---- mouse, keys, touch ----
@@ -49,7 +51,7 @@ export function createPlayer({ camera, canvas, view, flight, terrain, ui, settin
       P.mm = lerp(P.mm, P.want, 1 - Math.exp(-dt * 8)); camera.fov = fovOf(P.mm);
       const h = (P.steady ? .25 : 1) * .00055 * (settings.calm ? .4 : 1), sx = (noise2(t * 1.7, 5) - .5 + (noise2(t * 5.1, 8) - .5) * .35) * h * 2, sy = (noise2(t * 1.5, 15) - .5 + (noise2(t * 4.7, 18) - .5) * .35) * h * 2; e.set(world.pitch + sy, world.yaw + sx, flight.bank * .12); camera.quaternion.setFromEuler(e);
     } else {
-      P.target = null; e.set(P.pitch, P.yaw, 0); q.setFromEuler(e); e.set(flight.pitch * .5, flight.heading, flight.bank * .45); camera.quaternion.setFromEuler(e).multiply(q); camera.fov = damp(camera.fov, EYE + (camera.aspect < 1 ? 14 : 0), 9, dt);
+      P.target = null; if (P.auto && dt) P.rest(dt); e.set(P.pitch, P.yaw, 0); q.setFromEuler(e); e.set(flight.pitch * .5, flight.heading, flight.bank * .45); camera.quaternion.setFromEuler(e).multiply(q); camera.fov = damp(camera.fov, EYE + (camera.aspect < 1 ? 14 : 0), 9, dt);
     }
     camera.updateProjectionMatrix(); camera.updateMatrixWorld(); camera.getWorldDirection(dir); if (P.raised) view.focusAt.copy(P.aim); else hit(dir, view.focusAt); if (view.focusAt.distanceTo(camera.position) > 2500) view.focusAt.copy(camera.position).addScaledVector(dir, 2500).setY(0);
     P.lookYaw = P.raised ? angleDelta(flight.heading, world.yaw) : P.yaw; P.worldYaw = P.raised ? world.yaw : flight.heading + P.yaw;

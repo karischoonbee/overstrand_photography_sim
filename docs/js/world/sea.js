@@ -54,26 +54,27 @@ export const seaUniforms = () => ({ tWave: { value: waveTile() }, tGrain: { valu
 export const SEA_GLSL = /* glsl */`
 uniform sampler2D tWave, tGrain; uniform vec2 uWaveOff[5]; uniform vec3 uWind, uSunDir, uSunColor, uSkyColor, uZen, uMid; uniform float uTime, uPixel, uSwell; uniform vec3 uOrg;
 vec2 org(float L) { return fract(uOrg.xz / L); }                         // where the anchor lies in a tile of L metres: with it noise stays put when the anchor moves
-struct Sea { vec2 slope; vec2 broad; float h; float pinch; float var; };         // slope of the surface, height -3..3, crest sharpness 0..1, slope variance lost below a pixel
+struct Sea { vec2 slope; vec2 broad; vec2 fine; float h; float pinch; float var; };         // slope of the surface, height -3..3, crest sharpness 0..1, slope variance lost below a pixel
 vec4 seaLayer(vec2 p, float L, float turn, int i, vec2 dx, vec2 dy) {
   float b = atan(uWind.y, uWind.x) + turn, c = cos(b), s = sin(b); mat2 R = mat2(c, -s, s, c); vec2 off = i == 0 ? uWaveOff[0] : i == 1 ? uWaveOff[1] : i == 2 ? uWaveOff[2] : i == 3 ? uWaveOff[3] : uWaveOff[4];
   vec4 t = textureGrad(tWave, R * p / L + off, R * dx / L, R * dy / L) - .5; return vec4(t.xy * R, t.z, t.w) * 7.;   // t.xy * R turns the slope back into world axes
 }
 // expo: 0 a sheltered lagoon, 1 the open ocean
 Sea seaGrad(vec2 p, float expo, vec2 dx, vec2 dy) {
-  float px = max(length(dx), length(dy)), k = mix(.22, 1., expo) * uSwell, w = .6 + .8 * uWind.z;
-  vec2 p0 = p; { vec2 h = vec2(textureLod(tGrain, p / 2900. + org(2900.), 3.).r, textureLod(tGrain, p / 1900. + org(1900.) + .6, 3.).a) - .5; p += h * 150.; k *= clamp(1. + h.x * 2.2, .5, 1.6); } // the trains bend and swell and die down, so that from high up no pattern repeats
-  float gust = .65 + .7 * textureGrad(tGrain, p / 2300. + org(2300.) + uTime * .0006, dx / 2300., dy / 2300.).r;   // cat's paws: patches of rough and smooth
+  float px = max(length(dx), length(dy)), flat_ = smoothstep(1.5, 25., px), k = mix(.22, 1., expo) * uSwell, w = .6 + .8 * uWind.z;
+  vec2 p0 = p; { vec2 h = vec2(textureLod(tGrain, p / 2900. + org(2900.), 3.).r, textureLod(tGrain, p / 1900. + org(1900.) + .6, 3.).a) - .5; p += h * 150.; k *= mix(clamp(1. + h.x * 2.2, .5, 1.6), 1., flat_); } // the trains bend and swell and die down, so that from high up no pattern repeats
+  float gust = .65 + .7 * textureGrad(tGrain, p / 2300. + org(2300.) + uTime * .0006, dx / 2300., dy / 2300.).r; gust = mix(gust, 1., flat_ * .75);   // cat's paws: patches of rough and smooth. Seen flat they would pile up into bands, so far away they fade
   vec4 g = vec4(.030 * k, .045 * k, .062 * w * gust * mix(.5, 1., expo), .066 * w * gust * mix(.7, 1., expo));
   float q1 = textureLod(tGrain, p / 173. + org(173.), 2.5).r, q2 = textureLod(tGrain, p / 97. + org(97.) + .37, 2.5).r, q3 = textureGrad(tGrain, p / 23. + org(23.) + .11, dx / 23., dy / 23.).r; // no wave train is even: patches where each size of wave is strong or missing, so that the tiles never show
-  vec2 ps = p + (vec2(q1, q2) - .5) * 9.;
-  vec4 a = seaLayer(p, ${LAYERS[0][0]}., ${LAYERS[0][1]}, 0, dx, dy), b = seaLayer(p, ${LAYERS[1][0]}., ${LAYERS[1][1]}, 1, dx, dy), c = seaLayer(ps, ${LAYERS[2][0]}., ${LAYERS[2][1]}, 2, dx, dy), d = seaLayer(ps, ${LAYERS[3][0]}, ${LAYERS[3][1]}, 3, dx, dy), e = seaLayer(ps, ${LAYERS[4][0]}, ${LAYERS[4][1]}, 4, dx, dy);
-  c *= .35 + 1.3 * smoothstep(.3, .7, q1); d *= .2 + 1.6 * smoothstep(.32, .68, q2); e *= .2 + 1.6 * smoothstep(.32, .68, mix(q3, q1, .4));
-  float g5 = g.w * .8, g6 = .028 * sqrt(w * gust) * mix(.6, 1., expo), l6 = smoothstep(.02, .35, max(px * .35, min(length(dx), length(dy))) / 1.28 * 6.); vec2 f = vec2(0.);   // a hand's breadth: cat's-paw ripples, only for the long lens. The turn is 3:4:5 and the tile 128 cm, so it fits the 64 m steps of the anchor
-  if (l6 < 1.) { mat2 R = mat2(.6, .8, -.8, .6); f = ((textureGrad(tWave, R * p / 1.28 + vec2(-fract(uTime * .4), 0.), R * dx / 1.28, R * dy / 1.28).xy - .5) * 7.) * R * g6 * (.45 + 1.1 * smoothstep(.3, .7, q3)); }
-  Sea s; s.broad = a.xy * g.x + b.xy * g.y + c.xy * g.z * .8 + d.xy * g.w * .25; s.slope = a.xy * g.x + b.xy * g.y + c.xy * g.z + d.xy * g.w + e.xy * g5 + f; s.h = a.z * .45 + b.z * .35 + c.z * .2; s.pinch = clamp(.5 + (b.w * .3 + c.w * .4 + d.w * .3) * .45, 0., 1.);
+  vec2 ps = p + (vec2(q1, q2) - .5) * 9. + (vec2(q3, q2 + q1 - q3) - .5) * 2.6;
+  vec4 a = seaLayer(p, ${LAYERS[0][0]}., ${LAYERS[0][1]}, 0, dx, dy), b = seaLayer(p, ${LAYERS[1][0]}., ${LAYERS[1][1]}, 1, dx, dy), c = seaLayer(ps, ${LAYERS[2][0]}., ${LAYERS[2][1]}, 2, dx, dy), d = seaLayer(ps, ${LAYERS[3][0]}, ${LAYERS[3][1]}, 3, dx, dy), e = seaLayer(ps + (vec2(q2, q3) - .5) * 1.4, ${LAYERS[4][0]}, ${LAYERS[4][1]}, 4, dx, dy);
+  a.xy *= 1. - .7 * flat_; b.xy *= 1. - .6 * flat_; c *= .35 + 1.3 * smoothstep(.3, .7, q1); d *= .2 + 1.6 * smoothstep(.32, .68, q2); e *= .2 + 1.6 * smoothstep(.32, .68, mix(q3, q1, .4));
+  float mp = sqrt(length(dx) * length(dy)); vec3 seen = 1. - smoothstep(vec3(.22, .07, .09), vec3(.62, .20, .26), vec3(mp)); d *= seen.x; e *= seen.y;   // a small tile seen from far keeps only its longest waves, and those would weave a cloth: let it go before that
+  Sea s; float g5 = g.w * .8, g6 = .028 * sqrt(w * gust) * mix(.6, 1., expo), l6 = smoothstep(.02, .35, max(px * .35, min(length(dx), length(dy))) / 1.28 * 6.); vec2 f = vec2(0.);   // a hand's breadth: cat's-paw ripples, only for the long lens. The turn is 3:4:5 and the tile 128 cm, so it fits the 64 m steps of the anchor
+  s.fine = vec2(0.); if (l6 < 1.) { mat2 Q = mat2(.8, -.6, .6, .8); vec2 r = p + (vec2(q3, q2) - .5) * 1.3; s.fine = ((textureGrad(tWave, Q * r / 3.2 + vec2(-fract(uTime * .22), 0.), Q * dx / 3.2, Q * dy / 3.2).xy - .5) * 7.) * Q * .045 * seen.z * sqrt(w * gust) * mix(.6, 1., expo) * (.35 + 1.3 * smoothstep(.3, .7, q2)); mat2 R = mat2(.6, .8, -.8, .6); f = ((textureGrad(tWave, R * p / 1.28 + vec2(-fract(uTime * .4), 0.), R * dx / 1.28, R * dy / 1.28).xy - .5) * 7.) * R * g6 * (.45 + 1.1 * smoothstep(.3, .7, q3)); }
+  s.broad = a.xy * g.x + b.xy * g.y + c.xy * g.z * .8 + d.xy * g.w * .25; s.slope = a.xy * g.x + b.xy * g.y + c.xy * g.z + d.xy * g.w + e.xy * g5 + f + s.fine; s.fine += e.xy * g5 * .7 + f; s.h = a.z * .45 + b.z * .35 + c.z * .2; s.pinch = clamp(.5 + (b.w * .3 + c.w * .4 + d.w * .3) * .45, 0., 1.);
   vec4 lost = smoothstep(vec4(.02), vec4(.35), px / vec4(${LAYERS[1][0]}., ${LAYERS[2][0]}., ${LAYERS[3][0]}, ${LAYERS[4][0]}) * 6.); // how much of each layer the mip levels have averaged away
-  s.var = .00016 + dot(lost, vec4(g.y * g.y, g.z * g.z, g.w * g.w, g5 * g5)) * 1.1 + l6 * g6 * g6 * 1.1; return s;
+  lost.zw = max(lost.zw, 1. - seen.xy); s.var = .00016 + dot(lost, vec4(g.y * g.y, g.z * g.z, g.w * g.w, g5 * g5)) * 1.1 + l6 * g6 * g6 * 1.1; return s;
 }
 Sea sea(vec2 p, float expo) { return seaGrad(p, expo, dFdx(p), dFdy(p)); }
 vec3 skyAt(vec3 d, vec4 F[6]) { float y = max(d.y, 0.); vec3 c = mix(hazeColor(normalize(vec3(d.x, .02, d.z)), F), uMid, 1. - exp(-y * 6.5)); return mix(c, uZen, 1. - exp(-y * 1.7)); }
@@ -85,7 +86,9 @@ vec3 seaLight(vec3 body, Sea s, vec3 V, float shade, vec4 F[6]) {
   vec3 R = reflect(-V, n); R.y = abs(R.y) + rough * .6 + .05; body *= clamp(1. + s.h * .07 - 2.4 * dot(s.broad, uSunDir.xz) * shade, .45, 1.8); vec3 col = body * (uSunColor * (.18 + .82 * shade) * max(uSunDir.y + .12, 0.) * .75 + uSkyColor * .85);
   float back = pow(max(dot(-V.xz, uSunDir.xz), 0.), 3.); col += body * uSunColor * shade * back * clamp(s.h * .35 + .1, 0., 1.) * .5;   // sun through the shoulders of the waves
   col = mix(col, skyAt(normalize(R), F), clamp(fr, 0., 1.));
+  { vec2 to = normalize(V.xz * .6 - uSunDir.xz * .8 + 1e-4); float w = dot(s.fine, to); col *= 1. + clamp(w * 2.6, -.24, .34) * smoothstep(.12, .5, V.y); }   // straight down the mirror is weak, yet every wavelet still tips towards brighter or darker sky and bends the light below it
   vec3 H = normalize(V + uSunDir); vec2 hs = -H.xz / max(H.y, .05), e = hs - s.slope; float v2 = s.var * 2., p = exp(-dot(e, e) / v2) / (3.14159 * v2), vh = max(dot(V, H), 0.), Fs = .02 + .98 * pow(1. - vh, 5.);
+  col += uSunColor * shade * smoothstep(.125, .21, dot(s.fine, normalize(hs))) * .22 * smoothstep(1.6, .5, length(hs));   // here and there a wavelet steep enough to flash
   return col + uSunColor * shade * min(p * Fs / (4. * max(V.y, .06) * pow(max(H.y, .2), 4.)), 16.) * .5;
 }
 `;

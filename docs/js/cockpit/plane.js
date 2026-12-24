@@ -8,6 +8,9 @@ import { smooth, noise2 } from '../shared.js';
 const PI = Math.PI, WHITE = '#f0eee8', PZ = -.74, SLOPE = .86, rbox = (w, h, d, r = .006, s = 1) => new RoundedBoxGeometry(w, h, d, s, r), zs = (a, b, n) => Array.from({ length: n + 1 }, (_, i) => a + (b - a) * i / n);
 export const WING = { le: -.80, y: .548, dihedral: .030, half: 4.7, chord: 1.30 }, GROUND = -1.62;
 const wingY = x => WING.y + Math.abs(x) * WING.dihedral;
+// one slim strut a side, raked forward: from the photographer's seat it stands to the left of the picture, not in the middle of it
+export const STRUT = { a: [.49, -.90, -1.09], b: [1.46, WING.y + 1.46 * WING.dihedral - .070, -.78] };
+export function struts(b) { const { a, b: c } = STRUT, at = (s, q) => [s * (a[0] + (c[0] - a[0]) * q), a[1] + (c[1] - a[1]) * q, a[2] + (c[2] - a[2]) * q]; for (const s of [-1, 1]) { b.add(tube([at(s, 0), at(s, 1)], .024, { ns: 6, nr: 16, flat: .42, up: [0, 1, 0] }), { ins: 0, k: K.PAINT, c: WHITE }); for (const t of [.03, .97]) b.add(tube([at(s, t - .03), at(s, t + .03)], .031, { ns: 3, nr: 12, flat: .55, up: [0, 1, 0] }), { ins: 0, k: K.PAINT, c: '#d9d7d1' }); } }
 export const scr = (x, s, inset = 0) => { const z = -1.12 + s / SLOPE * .5; return [x, shellY(x, z, inset), z]; };       // a point of the windscreen
 
 export function outside(b) {
@@ -22,7 +25,6 @@ export function outside(b) {
   b.add(foil([-.22, 0, .3, .6, .85, .95, .985].map((y, i) => { const t = (y + .22) / 1.2, c = 1.28 - t * .66 - (i > 4 ? (i - 4) * .09 : 0); return { at: [0, y, 3.06 + t * .72 + (i > 4 ? (i - 4) * .05 : 0)], chord: c, thick: .11 * (i > 5 ? .35 : 1) }; }), 'x', 20, 0), { ...o, k: K.TAIL, c: '#e2614c' });
   for (const s of [-1, 1]) {
     // struts, gear
-    b.add(tube([[s * .49, -.90, -.90], [s * 2.15, wingY(2.15) - .075, -.52]], .037, { ns: 6, nr: 14, flat: .42, up: [0, 1, 0] }), { ...o, k: K.PAINT, c: WHITE }); for (const [t, l] of [[.045, .05], [.965, .05]]) b.add(tube([t - l * .7, t + l].map(q => [s * (.49 + 1.66 * q), -.90 + (wingY(2.15) + .825) * q, -.90 + .38 * q]), .046, { ns: 3, nr: 12, flat: .55, up: [0, 1, 0] }), { ...o, k: K.PAINT, c: '#d9d7d1' });
     b.add(tube([[s * .30, -.985, .26], [s * .62, -1.13, .29], [s * .93, -1.40, .32]], .045, { ns: 12, nr: 10, flat: .32, up: [s * .5, .8, 0] }), { ...o, k: K.PAINT, c: WHITE });
     wheel(b, s * 1.02, GROUND + .19, .32, .19, .062); b.add(tube([[s * .92, -1.41, .32], [s * 1.08, -1.43, .32]], .018, { ns: 2 }), { ...o, k: K.METAL, c: '#b9bab8' });
     b.add(tube([[s * .60, -1.10, .335], [s * .80, -1.27, .345], [s * .95, -1.40, .37]], .005, { ns: 8, nr: 6 }), { ...o, k: K.RUBBER, c: '#1c1c1c' });

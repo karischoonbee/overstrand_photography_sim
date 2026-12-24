@@ -9,18 +9,20 @@ export async function createFlight() {
   const headingAt = (s, w = 60) => { path(s - w, v0); path(s + w, v1); return Math.atan2(-(v1.x - v0.x), -(v1.z - v0.z)); }; // 0 faces north (-z), positive turns left
   // nearest point of a leg to a place: { s, d metres, side: +1 right-hand window, -1 left }
   function nearest(x, z, from = 0, to = LEN) { let best = 0, bd = 1e12; for (let i = Math.max(0, from / ST | 0); i < Math.min(N, to / ST + 1); i++) { const d = (P[i][0] - x) ** 2 + (P[i][1] - z) ** 2; if (d < bd) { bd = d; best = i; } } const s = best * ST, h = headingAt(s), dx = x - P[best][0], dz = z - P[best][1]; return { s, d: Math.sqrt(bd), side: Math.sign(dx * Math.cos(h) - dz * Math.sin(h)) || 1 }; }
+  const ROLL = 255, LIFT = 620, STOP = 250; // the run starts at ROLL and leaves the ground at LIFT; home again, she stops STOP metres before the end of the line
   const F = {
     LEN, TURN, route: P, path, headingAt, nearest, pos: new THREE.Vector3(), heading: 0, bank: 0, pitch: 0, s: 0, speed: 0, warp: 0, hour: 5.75, orbit: null, quat: new THREE.Quaternion(), airborne: false, vel: new THREE.Vector3(),
     outward: true,
     // want: { slow: something worth looking at is near or the camera is up, hurry: fly on }
     update(dt, t, want) {
-      const up = smooth(500, 1500, F.s) * smooth(LEN - 700, LEN - 2600, F.s), cruise = 46, target = F.orbit ? (want.raised ? 36 : 42) : F.s >= LEN - 60 ? 0 : F.s < 700 ? 8 + F.s * .06 : LEN - F.s < 1300 ? Math.max(6, 40 * (LEN - F.s) / 1300) : want.hurry && !want.slow ? lerp(60, 900, up) : want.slow ? (want.raised ? 34 : cruise) : lerp(52, want.cruise || 330, up);
-      F.speed = damp(F.speed, target, target < F.speed ? 1.5 : .55, dt); F.warp = smooth(70, 320, F.speed);
+      const left = LEN - STOP - F.s, up = smooth(1150, 3600, F.s) * smooth(LEN - 1100, LEN - 3000, F.s), cruise = 46, landing = left < 350, target = F.orbit ? (want.raised ? 36 : 42) : landing ? Math.sqrt(6 * Math.max(0, left)) : F.s < LIFT + 80 ? 60 : LEN - F.s < 1100 || F.s < 1150 ? 48 : want.hurry && !want.slow ? lerp(60, 900, up) : want.slow ? (want.raised ? 34 : cruise) : lerp(52, want.cruise || 330, up);
+      const v = damp(F.speed, target, landing ? 9 : target < F.speed ? 1.5 : 1.1, dt); F.speed = Math.min(v, F.speed + (3.6 + (F.s > LIFT ? 2.5 : 0) + Math.max(0, F.speed - 44) * (want.hurry ? .7 : .4)) * dt); // she gathers speed evenly, as an engine does
+      F.warp = smooth(70, 320, F.speed);
       if (F.orbit) fly(F.speed, dt); else F.s = Math.min(LEN, F.s + F.speed * dt);
       place(dt, t);
     },
     set(s) { F.s = clamp(s, 0, LEN); F.orbit = null; F.speed = 46; F.heading = headingAt(F.s); F.bank = 0; place(0, 0); F.outward = F.s < TURN; },
-    takeoff() { F.set(0); F.speed = 0; },
+    takeoff() { F.set(ROLL); F.speed = 0; },
     // Ask for a full circle round a place. She always turns right-handed, so whatever it is ends up in the photographer's window, also when it was on
     // her own side; once round, she picks the line up again. Answers 'no' (on the ground, or in a turn already), 'high' (a mountain in the way) or 'yes'.
     circle(x, z, live = null) { // live: the position of something that moves
@@ -29,7 +31,7 @@ export async function createFlight() {
       F.orbit = { x, z, r, live, h: F.heading, w: 0, y: base, a: Math.atan2(F.pos.z - z, F.pos.x - x), swept: 0, need: (x - F.pos.x) * Math.cos(F.heading) - (z - F.pos.z) * Math.sin(F.heading) > 0 ? 5.9 : 3.4, home: false, back: 0, blend: 0, off: new THREE.Vector3(), px: F.pos.x, pz: F.pos.z, alt: base, vy: 0 }; return 'yes';
     },
     ground: () => 0,
-    done: () => F.s >= LEN - 75 && F.speed < .5, // she brakes over the last sixty metres and stops short of the end of the line
+    done: () => F.s >= LEN - STOP - .5,
   };
   // Off the line she steers by eye: towards the ring, round it, and back to the line. Turn rate and climb are those of a small aeroplane.
   function fly(v, dt) {
@@ -55,7 +57,7 @@ export async function createFlight() {
     else turn = angleDelta(headingAt(F.s - 40), headingAt(F.s + 140)) / 180 * 46;
     F.airborne = F.s > 900 && F.s < LEN - 900; const air = smooth(700, 1500, F.s) * smooth(LEN - 500, LEN - 1500, F.s), b = (noise2(t * .31, 3.3) - .5), p = (noise2(t * .37, 9.1) - .5);
     F.heading += angleDelta(F.heading, h) * (dt ? 1 - Math.exp(-dt * 3) : 1); F.bank = damp(F.bank, clamp(turn * 3.2, -.5, .5) * air + b * .05 * air, 1.4, dt); path(F.s + 80, v1); path(F.s - 20, v0); F.pitch = damp(F.pitch, F.orbit ? .02 : clamp((v1.y - v0.y) / 100, -.12, .16) + p * .03 * air, 1.5, dt);
-    base = F.pos.y; F.pos.y += (noise2(t * .23, 1.7) - .5) * 5 * air; e.set(F.pitch, F.heading, F.bank); F.quat.setFromEuler(e);
+    base = F.pos.y; F.pos.y += (noise2(t * .23, 1.7) - .5) * 5 * air + (1 - air) * (noise2(t * 9, 4.4) - .5) * Math.min(.05, F.speed * .0016); e.set(F.pitch, F.heading, F.bank); F.quat.setFromEuler(e);
     if (dt > 0) F.vel.copy(F.pos).sub(was).divideScalar(dt); F.outward = F.s < TURN; F.hour = lerp(5.75, 8.9, Math.pow(F.s / LEN, .9));
   }
   F.set(0); F.speed = 0; return F;

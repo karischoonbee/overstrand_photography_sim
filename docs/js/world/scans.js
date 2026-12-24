@@ -84,14 +84,16 @@ vec4 ${set}Texel(vec4 t, vec4 A) { float s = A.x + A.y * t.r; return vec4(s * s 
 // plain tiling, 1 fetch: roofs, sheets, small things. p in metres
 Scan ${set}Plain(int i, vec2 p, vec2 dx, vec2 dy) { vec4 B = u${P}B[i]; return scanOf(${set}Texel(textureGrad(t${P}Scan, vec3(p * B.z, float(i)), dx * B.z, dy * B.z), u${P}A[i]), B.xy); }
 // never repeats: triangular patches, each cut and turned at random from the scan; the third and weakest is dropped without a jump. 1 fetch inside a patch, 2 at the borders
-Scan ${set}(int i, vec2 p, vec2 dx, vec2 dy) {
-  vec4 A = u${P}A[i], B = u${P}B[i], O = u${P}O[i]; vec2 q = p * B.z * ${HEX}, s = vec2(q.x - .57735027 * q.y, 1.15470054 * q.y) + O.xy, c = floor(s), f = s - c; float z = 1. - f.x - f.y;
+Scan ${set}From(int i, vec2 p, vec2 dx, vec2 dy, vec4 O) {
+  vec4 A = u${P}A[i], B = u${P}B[i]; vec2 q = p * B.z * ${HEX}, s = vec2(q.x - .57735027 * q.y, 1.15470054 * q.y) + O.xy, c = floor(s), f = s - c; float z = 1. - f.x - f.y;
   vec2 v0, v1 = vec2(1., 0.), v2 = vec2(0., 1.); vec3 w; if (z > 0.) { v0 = vec2(0.); w = vec3(z, f.x, f.y); } else { v0 = vec2(1.); w = vec3(-z, 1. - f.y, 1. - f.x); }
   if (w.x < w.y) { w.xy = w.yx; vec2 t = v0; v0 = v1; v1 = t; } if (w.y < w.z) { w.yz = w.zy; vec2 t = v1; v1 = v2; v2 = t; } if (w.x < w.y) { w.xy = w.yx; vec2 t = v0; v0 = v1; v1 = t; }
   vec2 k = w.xy - w.z; k *= k; k *= k; k /= k.x + k.y; k.y = max(k.y - .02, 0.); k.x = 1. - k.y; vec4 r = vec4(0.); dx *= B.z; dy *= B.z;
   for (int j = 0; j < 2; j++) { float kj = j == 0 ? k.x : k.y; if (kj <= 0.) break; vec2 v = j == 0 ? v0 : v1, e = f - v; e.y /= 1.15470054; e.x += .57735027 * e.y; e /= ${HEX}; vec3 h = scanCell(c + v + O.zw); float t = (h.z * 2. - 1.) * B.w; mat2 R = mat2(cos(t), sin(t), -sin(t), cos(t));
     vec4 d = ${set}Texel(textureGrad(t${P}Scan, vec3(R * e + h.xy, float(i)), R * dx, R * dy), A); d.zw = d.zw * R; r += d * kj; }
   return scanOf(r / sqrt(dot(k, k)), B.xy); }
+Scan ${set}(int i, vec2 p, vec2 dx, vec2 dy) { return ${set}From(i, p, dx, dy, u${P}O[i]); }
+Scan ${set}Wall(int i, vec2 p, vec2 dx, vec2 dy) { return ${set}From(i, p, dx, dy, vec4(0.)); } // seen from the side: p = (metres along, height), not relative to the anchor
 Scan ${set}(int i, vec2 p) { return ${set}(i, p, dFdx(p), dFdy(p)); }
 Scan ${set}Plain(int i, vec2 p) { return ${set}Plain(i, p, dFdx(p), dFdy(p)); }
 `;
