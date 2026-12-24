@@ -1,7 +1,8 @@
-// From Mabamba by soldierinwhite (GPL-3.0); the lens is now a 150-600 mm f/5-6.3.
+// From Mabamba by soldierinwhite (GPL-3.0); the lens is now a 150-1200 mm f/5-9.
 // Everything after the scene: depth of field, bloom, light shafts, and one combined finishing pass.
 import * as THREE from 'three';
 import { P } from './palette.js';
+import { fNumber } from '../shared.js';
 import { pass, draw, target, v } from './pass.js';
 
 const LIN = 'float viewZ(sampler2D t, vec2 uv){ float z = texture2D(t, uv).r; return uNF.x * uNF.y / (uNF.y - z * (uNF.y - uNF.x)); }\n';
@@ -80,7 +81,7 @@ export function createPost({ renderer, level, bytes }) {
       scene.value = rt.texture; depth.value = rt.depthTexture; nf.value.set(camera.near, camera.far); const f = fin.uniforms;
       f.uDof.value = 0;
       if (focus && this.dofOn) { // thin lens, 24 mm high sensor
-        this.dofTargets(); const fl = .012 / Math.tan(camera.fov * Math.PI / 360), S = Math.max(fl * 1.5, focus), N = 5 + 1.3 * Math.min(1, fl / .6), c = fl / N * fl * S / (S - fl) / .024 * (H >> 1) * .5;
+        this.dofTargets(); const fl = .012 / Math.tan(camera.fov * Math.PI / 360), S = Math.max(fl * 1.5, focus), N = fNumber(fl * 1000), c = fl / N * fl * S / (S - fl) / .024 * (H >> 1) * .5;
         lens.value.set(c, S, (H >> 1) * .05, 0); f.uDof.value = 1; const a = T.d0.width, b = T.d0.height;
         draw(renderer, dofDown, T.d0); dofTile.uniforms.tS.value = T.d0.texture; dofTile.uniforms.uPx.value.set(1 / a, 1 / b); draw(renderer, dofTile, T.t0);
         dofDilate.uniforms.tS.value = T.t0.texture; dofDilate.uniforms.uPx.value.set(1 / T.t0.width, 1 / T.t0.height); draw(renderer, dofDilate, T.t1);

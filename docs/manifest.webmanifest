@@ -1,7 +1,7 @@
 {
   "name": "Cape of Good Shots",
   "short_name": "Good Shots",
-  "description": "Hang out of a small aeroplane with a 150-600 mm lens and photograph the Overstrand coast of South Africa at first light, from Stellenbosch to Arniston and back.",
+  "description": "Hang out of a small aeroplane with a 150-1200 mm lens and photograph the Overstrand coast of South Africa at first light, from Stellenbosch to Arniston and back.",
   "id": "./", "start_url": "./", "scope": "./",
   "display": "fullscreen", "display_override": ["fullscreen", "standalone"], "orientation": "landscape",
   "background_color": "#0c1f2b", "theme_color": "#0c1f2b", "lang": "en", "categories": ["games"],

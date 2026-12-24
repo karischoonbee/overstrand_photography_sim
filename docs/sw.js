@@ -21,4 +21,5 @@ addEventListener('fetch', e => {
   })());
 });
 // the very first visit loads before this worker is in charge, so the page hands over the list of what it used
-addEventListener('message', e => { if (!Array.isArray(e.data?.keep)) return; e.waitUntil(Promise.allSettled(e.data.keep.map(async x => { const u = new URL(x); if (wanted(u) && !await stored(u.href)) await keep(u.href, await fetch(u.href, { mode: 'cors', credentials: 'omit' })); })).then(() => e.source?.postMessage({ kept: true }))); });
+addEventListener('message', e => { if (!Array.isArray(e.data?.keep)) return; const todo = e.data.keep.map(x => [x, 0]), one = async () => { for (let j; (j = todo.shift());) try { const u = new URL(j[0]); if (wanted(u) && !await stored(u.href)) await keep(u.href, await fetch(u.href, { mode: 'cors', credentials: 'omit' })); } catch { if (++j[1] < 4) { await new Promise(r => setTimeout(r, 500 * j[1])); todo.push(j); } } }; // six at a time, and again if the line drops one
+  e.waitUntil(Promise.all(Array.from({ length: 6 }, one)).then(() => e.source?.postMessage({ kept: true }))); });

@@ -26,6 +26,8 @@ export function rng(seed = 1) {
 }
 export const clamp = (x, a = 0, b = 1) => x < a ? a : x > b ? b : x;
 export const lerp = (a, b, t) => a + (b - a) * t;
+export const LENS = { min: 150, max: 1200 };  // the zoom, in millimetres on full frame
+export const fNumber = mm => 5 + 1.3 * clamp(mm / 600) + 2.7 * clamp((mm - 600) / 600); // wide open: f/5 .. 6.3 at 600 mm .. 9 at 1200 mm
 export const smooth = (a, b, x) => { const t = clamp((x - a) / (b - a)); return t * t * (3 - 2 * t); };
 export const damp = (a, b, rate, dt) => a + (b - a) * (1 - Math.exp(-rate * dt));
 export const angleDelta = (a, b) => { let d = (b - a) % (Math.PI * 2); if (d > Math.PI) d -= Math.PI * 2; if (d < -Math.PI) d += Math.PI * 2; return d; };

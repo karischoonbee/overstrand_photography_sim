@@ -2,7 +2,7 @@
 // Frame: shadow -> world and cockpit into one multisampled float target -> post. The cockpit is squeezed into the nearest sliver of the depth range, so nothing outside can poke into the cabin.
 import * as THREE from 'three';
 import { FOG } from './render/fog.js';            // must stay first: patches the shader chunks
-import { U, quality } from './shared.js';
+import { U, quality, clamp } from './shared.js';
 import { P, palette } from './render/palette.js';
 import { createSky } from './render/sky.js';
 import { createPost } from './render/post.js';
@@ -61,7 +61,7 @@ export function createView({ canvas, scene, camera, cabin }) { // cabin: a secon
 
   const lx = new THREE.Vector3(), ly = new THREE.Vector3(), c = new THREE.Vector3(), UP = new THREE.Vector3(0, 1, 0);
   function placeSun() { // the box sits on what the camera looks at, grows with the view, and moves in whole texels so shadow edges never crawl
-    const want = Math.min(900, Math.max(45, camera.position.distanceTo(focusAt) * Math.tan(camera.fov * Math.PI / 360) * Math.max(1, camera.aspect) * 1.5)), snap = Math.pow(1.25, Math.ceil(Math.log(want) / Math.log(1.25)));
+    const want = Math.min(900, Math.max(clamp(camera.fov * 20, 26, 45), camera.position.distanceTo(focusAt) * Math.tan(camera.fov * Math.PI / 360) * Math.max(1, camera.aspect) * 1.5)), snap = Math.pow(1.25, Math.ceil(Math.log(want) / Math.log(1.25)));
     if (Math.abs(Math.log(snap / box)) > .3 || snap > box) box = snap;
     const s = sun.shadow.camera; if (s.right !== box) { Object.assign(s, { left: -box, right: box, top: box, bottom: -box, far: 1200 + box * 4 }); s.updateProjectionMatrix(); sun.shadow.normalBias = .02 + box * .0006; groundSink.value = .06 + box * 5 / cfg.sm; }
     const d = P.lightDir, tx = box * 2 / cfg.sm; sun.shadow.bias = level ? -.00006 : -.00006 - .9 * tx * Math.sqrt(1 - d.y * d.y) / d.y / (1200 + box * 4); // coarse texels under a low sun stripe the ground unless they are held off it

@@ -4,7 +4,7 @@
 
 **Play it here: https://karischoonbee.github.io/overstrand_photography_sim/**
 
-An open window, a long lens, and the Overstrand at first light. You sit in the right-hand seat of a small two-seater. Tannie Bets flies. She takes off from Stellenbosch Airfield, follows the real coast past Hangklip, Hermanus, Dyer Island and Cape Agulhas to Arniston, turns round over the dunes, and brings you home. All you have to do is work the camera: a mirrorless with a 150-600 mm.
+An open window, a long lens, and the Overstrand at first light. You sit in the right-hand seat of a small two-seater. Tannie Bets flies. She takes off from Stellenbosch Airfield, follows the real coast past Hangklip, Hermanus, Dyer Island and Cape Agulhas to Arniston, turns round over the dunes, and brings you home. All you have to do is work the camera: a mirrorless with a 150-1200 mm.
 
 There are 32 subjects for the notebook: whales, sharks, dolphins, seals, seabirds, lighthouses, wrecks, surfers and early walkers on the beach. And a few things nobody will believe without a picture.
 
@@ -24,7 +24,7 @@ This game is **based on [Mabamba](https://github.com/soldierinwhite/mabamba) by 
 |---|---|---|
 | Look around | Mouse | Drag |
 | Raise or lower the camera | Space or right button | Camera button |
-| Zoom 150-600 mm | Wheel | Pinch or slider |
+| Zoom 150-1200 mm | Wheel | Pinch or slider |
 | Take a picture, hold for a burst | Click | White button |
 | Hold steadier | Shift | |
 | Fly on faster | Hold F | Hold the double arrow |
@@ -50,7 +50,7 @@ Tannie Bets, the aeroplane ZS-SNP and most of the secrets are made up.
 
 ## How it is made
 
-Plain JavaScript modules and [three.js](https://threejs.org) (MIT), no build step. The animals, people, buildings, boats and every sound are made by code; there are no recordings. Ground surfaces, plants and rocks come from scans by [Poly Haven](https://polyhaven.com) (CC0). Fonts: Big Shoulders Display and Instrument Sans (SIL Open Font License), from Google Fonts.
+Plain JavaScript modules and [three.js](https://threejs.org) (MIT), no build step. The animals, people, buildings, boats, the camera sounds and the music are made by code. The aeroplane, the air, the sea and most animal voices are real recordings under CC0, public domain or CC BY 4.0, listed with their makers in [CREDITS.md](docs/assets/sound/CREDITS.md). Ground surfaces, plants and rocks come from scans by [Poly Haven](https://polyhaven.com) (CC0). Fonts: Big Shoulders Display and Instrument Sans (SIL Open Font License), from Google Fonts.
 
 ```
 docs/            the game, served by GitHub Pages

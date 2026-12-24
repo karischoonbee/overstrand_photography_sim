@@ -53,6 +53,7 @@ void main() {
   dPx = dFdx(vP); dPy = dFdy(vP); vec2 dUx = dFdx(vUv0), dUy = dFdy(vUv0);
   vec2 dY = vec2(dFdx(vY), dFdy(vY)); float dist = length(vRel), px = uPixel * dist; vec3 V = -vRel / dist;
   vec4 aux = uOpen > .5 ? vec4(0., 1., 0., 1.) : texture2D(tAux, vUv0 * uTX.xy + uTX.zw);
+  if (uOpen < .5) { vec2 n = vec2(textureSize(tAux, 0)), q = (vUv0 * uTX.xy + uTX.zw) * n - .5, d = fwidth(q); if (max(d.x, d.y) < .03) { ivec2 i = ivec2(floor(q)), m = ivec2(n) - 1; vec2 f = fract(q); ivec2 a = clamp(i, ivec2(0), m), b = clamp(i + 1, ivec2(0), m); aux = mix(mix(texelFetch(tAux, a, 0), texelFetch(tAux, ivec2(b.x, a.y), 0), f.x), mix(texelFetch(tAux, ivec2(a.x, b.y), 0), texelFetch(tAux, b, 0), f.x), f.y); } } // through the long lens the graphics card's 256 steps between two points of the map would show as stairs
   float s = (aux.r * 255. - 128.) * 2.;                             // metres to the shore, positive on land
   vec2 vG = vP + uOrg.xz; float k0 = noise(vP, 331.).r, k1 = noise(vP + 12., 61.).a; vec4 g1 = grain(vP, 47., k0), g2 = textureLod(tGrain, vec2(0.), 9.), g3 = g2; if (px < 9.) g2 = grain(vP, 6.3, k1); if (px < 2.5) g3 = grain(vP, 1.9, fract(g1.r + k1 * 1.3)); // farther off they are even anyway
   s += (g1.r - .5) * 7. + (g2.r - .5) * 1.6;                         // a shoreline is never smooth

@@ -60,9 +60,10 @@ vec4 seaLayer(vec2 p, float L, float turn, int i, vec2 dx, vec2 dy) {
   vec4 t = textureGrad(tWave, R * p / L + off, R * dx / L, R * dy / L) - .5; return vec4(t.xy * R, t.z, t.w) * 7.;   // t.xy * R turns the slope back into world axes
 }
 // expo: 0 a sheltered lagoon, 1 the open ocean
+vec4 grain3(vec2 u) { ivec2 n = textureSize(tGrain, 3); vec2 q = fract(u) * vec2(n) - .5, i = floor(q), f = q - i; ivec2 a = (ivec2(i) + n) % n, b = (a + 1) % n; return mix(mix(texelFetch(tGrain, a, 3), texelFetch(tGrain, ivec2(b.x, a.y), 3), f.x), mix(texelFetch(tGrain, ivec2(a.x, b.y), 3), texelFetch(tGrain, b, 3), f.x), f.y); } // blended in full precision: the graphics card's own 256 steps show as cracks at 1200 mm
 Sea seaGrad(vec2 p, float expo, vec2 dx, vec2 dy) {
   float px = max(length(dx), length(dy)), flat_ = smoothstep(1.5, 25., px), k = mix(.22, 1., expo) * uSwell, w = .6 + .8 * uWind.z;
-  vec2 p0 = p; { vec2 h = vec2(textureLod(tGrain, p / 2900. + org(2900.), 3.).r, textureLod(tGrain, p / 1900. + org(1900.) + .6, 3.).a) - .5; p += h * 150.; k *= mix(clamp(1. + h.x * 2.2, .5, 1.6), 1., flat_); } // the trains bend and swell and die down, so that from high up no pattern repeats
+  vec2 p0 = p; { vec2 h = vec2(grain3(p / 2900. + org(2900.)).r, grain3(p / 1900. + org(1900.) + .6).a) - .5; p += h * 150.; k *= mix(clamp(1. + h.x * 2.2, .5, 1.6), 1., flat_); } // the trains bend and swell and die down, so that from high up no pattern repeats
   float gust = .65 + .7 * textureGrad(tGrain, p / 2300. + org(2300.) + uTime * .0006, dx / 2300., dy / 2300.).r; gust = mix(gust, 1., flat_ * .75);   // cat's paws: patches of rough and smooth. Seen flat they would pile up into bands, so far away they fade
   vec4 g = vec4(.030 * k, .045 * k, .062 * w * gust * mix(.5, 1., expo), .066 * w * gust * mix(.7, 1., expo));
   float q1 = textureLod(tGrain, p / 173. + org(173.), 2.5).r, q2 = textureLod(tGrain, p / 97. + org(97.) + .37, 2.5).r, q3 = textureGrad(tGrain, p / 23. + org(23.) + .11, dx / 23., dy / 23.).r; // no wave train is even: patches where each size of wave is strong or missing, so that the tiles never show

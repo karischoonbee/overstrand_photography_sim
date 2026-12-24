@@ -5,7 +5,7 @@ for(const id of ids){try{const L=G.items.filter(i=>i.id===id);if(!L.length){out[
  const c=L.map(i=>{const p=i.center,f=F.nearest(p.x,p.z,back?F.TURN+3000:1500,back?F.LEN-1500:F.TURN);return[i,f]}).sort((a,b)=>a[1].d-b[1].d);let best=null,tries=0;
  for(const[it,f]of c.slice(0,3)){if(best&&best.stars>=3)break;const s0=id==='gripen'?F.TURN+16300:f.s-420;F.set(Math.max(s0,1300));G.pilot.jumped();P.raise(false);G.step(.3);await G.terrain.settle(3500);for(let k=0;k<5;k++){G.step(.7);await nap(90)}
   const T0=performance.now();for(let k=0;k<44&&performance.now()-T0<11000;k++){if(!P.raised&&it.dist<2600){P.raise(true,it.center)}
-   if(P.raised){const q=it.points(),a=q[0];let x=0,y=0,z=0;for(const p of q){x+=p.x;y+=p.y;z+=p.z}P.aim.set(x/q.length,y/q.length,z/q.length);P.want=Math.max(150,Math.min(600,.5*24*it.dist/Math.max(.4,IDZ(it))))}
+   if(P.raised){const q=it.points(),a=q[0];let x=0,y=0,z=0;for(const p of q){x+=p.x;y+=p.y;z+=p.z}P.aim.set(x/q.length,y/q.length,z/q.length);P.want=Math.max(150,Math.min(1200,.5*24*it.dist/Math.max(.4,IDZ(it))))}
    G.step(.5);await nap(25);const u=G.photo.subject;if(P.raised&&u&&u.id===id&&(it.visible??1)>.3&&(it.special||k>26||!S(id))&&k%2===0&&tries<9){tries++;const o=G.photos[id]?.score||0;delete G.photos[id];await P.onShutter(false);await nap(230);const r=G.photos[id];if(r&&(!best||r.score>best.score))best={...r,url:G.view.capture(960,640),title:it.title,d:Math.round(it.dist),mm:Math.round(P.mm),k};if(best&&best.stars>=4)break}
   }if(!best)best=null;if(!best)out[id]={err:'no picture',d:Math.round(it.dist),vis:it.visible,sub:G.photo.subject?.id,state:G.photo.state,url:G.view.capture(960,640)}}
  if(best)out[id]=best}catch(e){out[id]={err:String(e.stack||e).slice(0,300)}}}return JSON.stringify(out)})()"""
